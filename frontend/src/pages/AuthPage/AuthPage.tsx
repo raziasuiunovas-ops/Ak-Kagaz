@@ -318,7 +318,7 @@ export function AuthPage() {
                     className={styles.input}
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    placeholder={t('auth.firstNamePlaceholder')}
+                    placeholder={locale === 'ru' ? 'Иван' : 'Асан'}
                     required
                     disabled={registerMutation.isPending}
                   />
@@ -334,7 +334,7 @@ export function AuthPage() {
                     className={styles.input}
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    placeholder={t('auth.lastNamePlaceholder')}
+                    placeholder={locale === 'ru' ? 'Иванов' : 'Асанов'}
                     required
                     disabled={registerMutation.isPending}
                   />

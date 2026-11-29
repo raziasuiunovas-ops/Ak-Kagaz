@@ -103,16 +103,13 @@ export const router = createBrowserRouter([
         element: <AuthRoute redirectToLoginOnMobile><CheckoutPage /></AuthRoute>,
       },
 
-      // Customer authentication pages share the storefront shell.
-      { path: 'auth', element: <AuthPage /> },
+      // Legacy redirects for old auth routes
       { path: 'login', element: <Navigate to="/auth?tab=login" replace /> },
       { path: 'register', element: <Navigate to="/auth?tab=register" replace /> },
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'auth/google/callback', element: <GoogleCallbackPage /> },
 
-      // Auth - moved outside RootLayout
-
-      // Profile (Future: Add auth protection)
+      // Profile
       {
         path: 'profile',
         element: <AuthRoute><ProfilePage /></AuthRoute>,
@@ -162,6 +159,11 @@ export const router = createBrowserRouter([
   {
     path: '/payment/failed',
     element: <PaymentResultPage variant="failed" />,
+  },
+  // Auth routes (outside RootLayout - no header, footer, scroll-to-top, AI chat)
+  {
+    path: '/auth',
+    element: <AuthPage />,
   },
   // Admin routes (outside RootLayout)
   {
