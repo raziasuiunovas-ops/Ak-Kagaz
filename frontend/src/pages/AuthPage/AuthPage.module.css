@@ -270,17 +270,20 @@
 
 .submitBtn:hover:not(:disabled) {
   background-color: var(--color-primary-dark);
+  color: white;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px var(--color-primary-alpha);
+  box-shadow: 0 4px 12px rgba(255, 112, 0, 0.3);
 }
 
 .submitBtn:active:not(:disabled) {
   transform: translateY(0);
+  background-color: var(--color-primary-dark);
 }
 
 .submitBtn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  background-color: var(--color-primary);
 }
 
 .divider {
