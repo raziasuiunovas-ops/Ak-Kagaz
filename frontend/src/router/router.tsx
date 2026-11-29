@@ -9,6 +9,7 @@ const CategoryPage = lazy(() => import('@/pages/CategoryPage/CategoryPage').then
 const ProductPage = lazy(() => import('@/pages/ProductPage/ProductPage').then((module) => ({ default: module.ProductPage })));
 const BundlesPage = lazy(() => import('@/pages/BundlesPage/BundlesPage').then((module) => ({ default: module.BundlesPage })));
 const BundleDetailPage = lazy(() => import('@/pages/BundleDetailPage/BundleDetailPage').then((module) => ({ default: module.BundleDetailPage })));
+const CampaignsPage = lazy(() => import('@/pages/CampaignsPage/CampaignsPage').then((module) => ({ default: module.CampaignsPage })));
 const CartPage = lazy(() => import('@/pages/CartPage/CartPage').then((module) => ({ default: module.CartPage })));
 const FavoritesPage = lazy(() => import('@/pages/FavoritesPage/FavoritesPage').then((module) => ({ default: module.FavoritesPage })));
 const CheckoutPage = lazy(() => import('@/pages/CheckoutPage/CheckoutPage').then((module) => ({ default: module.CheckoutPage })));
@@ -87,6 +88,12 @@ export const router = createBrowserRouter([
       {
         path: 'bundles/:slug',
         element: <BundleDetailPage />,
+      },
+
+      // Campaigns
+      {
+        path: 'campaigns',
+        element: <CampaignsPage />,
       },
 
       // Shopping
