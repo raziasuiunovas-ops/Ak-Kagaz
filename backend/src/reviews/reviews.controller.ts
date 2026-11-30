@@ -1,6 +1,6 @@
-import { Controller, Get, Post, Put, Body, Param, Query, UseGuards, Request } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Request } from '@nestjs/common';
 import { ReviewsService } from './reviews.service';
-import { CreateReviewDto } from './dto';
+import { CreateReviewDto, UpdateReviewDto, ApproveReviewDto, RejectReviewDto } from './dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -9,21 +9,64 @@ import { Roles } from '../auth/decorators/roles.decorator';
 export class ReviewsController {
   constructor(private readonly service: ReviewsService) {}
 
+  // Public endpoint - создание отзыва (может быть с авторизацией или без)
   @Post()
-  @UseGuards(JwtAuthGuard)
   async create(@Body() dto: CreateReviewDto, @Request() req: any) {
-    return this.service.create(dto, req.user.userId);
+    const userId = req.user?.userId; // Опционально - если пользователь авторизован
+    return this.service.create(dto, userId);
   }
 
+  // Public endpoint - получение одобренных отзывов (для главной страницы)
+  @Get('approved')
+  async findApproved(@Query('limit') limit?: string) {
+    return this.service.findApproved(limit ? +limit : 10);
+  }
+
+  // Admin endpoints
   @Get()
-  async findAll(@Query('page') page?: string, @Query('limit') limit?: string, @Query('productId') productId?: string, @Query('status') status?: string) {
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  async findAll(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('productId') productId?: string,
+    @Query('status') status?: string
+  ) {
     return this.service.findAll(page ? +page : 1, limit ? +limit : 20, productId, status);
+  }
+
+  @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  async findOne(@Param('id') id: string) {
+    return this.service.findOne(id);
+  }
+
+  @Put(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  async update(@Param('id') id: string, @Body() dto: UpdateReviewDto, @Request() req: any) {
+    return this.service.update(id, dto, req.user.userId);
   }
 
   @Put(':id/approve')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN')
-  async approve(@Param('id') id: string) {
-    return this.service.approve(id);
+  async approve(@Param('id') id: string, @Body() dto: ApproveReviewDto, @Request() req: any) {
+    return this.service.approve(id, req.user.userId, dto.moderationNotes);
+  }
+
+  @Put(':id/reject')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  async reject(@Param('id') id: string, @Body() dto: RejectReviewDto, @Request() req: any) {
+    return this.service.reject(id, req.user.userId, dto.moderationNotes);
+  }
+
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  async remove(@Param('id') id: string) {
+    return this.service.remove(id);
   }
 }

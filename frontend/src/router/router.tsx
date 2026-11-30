@@ -24,6 +24,7 @@ const DeliveryPage = lazy(() => import('@/pages/DeliveryPage/DeliveryPage').then
 const InstallmentPage = lazy(() => import('@/pages/InstallmentPage/InstallmentPage').then((module) => ({ default: module.InstallmentPage })));
 const TermsPage = lazy(() => import('@/pages/LegalPages/TermsPage').then((module) => ({ default: module.TermsPage })));
 const PrivacyPage = lazy(() => import('@/pages/LegalPages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })));
+const WriteReviewPage = lazy(() => import('@/pages/WriteReviewPage').then((module) => ({ default: module.WriteReviewPage })));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
 const AdminVerify2FAPage = lazy(() => import('@/pages/AdminVerify2FAPage').then((module) => ({ default: module.AdminVerify2FAPage })));
 import { AdminLayout } from '@/layouts/AdminLayout';
@@ -150,6 +151,12 @@ export const router = createBrowserRouter([
       {
         path: 'privacy',
         element: <PrivacyPage />,
+      },
+
+      // Reviews
+      {
+        path: 'write-review',
+        element: <WriteReviewPage />,
       },
 
       // 404 - catch all

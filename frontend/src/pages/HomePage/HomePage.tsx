@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Star } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { CategoryCard } from '@/components/CategoryCard/CategoryCard';
 import { RecommendationsBlock } from '@/components/RecommendationsBlock';
@@ -8,6 +8,7 @@ import { ErrorState } from '@/components/ErrorState';
 import { CampaignBanner } from '@/components/CampaignBanner';
 import { RepeatPurchases } from '@/components/RepeatPurchases';
 import { HeroSection } from '@/components/Hero';
+import { ReviewsCarousel } from '@/components/ReviewsCarousel';
 import { useLocale } from '@/contexts/LocaleContext';
 import { usePageMetadata } from '@/hooks/usePageMetadata';
 import {
@@ -227,35 +228,7 @@ export function HomePage() {
       </section>
 
       {/* Customer Reviews Section */}
-      <section className={styles.section}>
-        <Container size="wide">
-          <div className={styles.sectionHeader}>
-            <h2 className={styles.sectionTitle}>{t('home.reviews.title')}</h2>
-          </div>
-          <div className={styles.reviewsGrid}>
-            {/* Future: Dynamic reviews from API */}
-            {Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className={styles.reviewCardPlaceholder}>
-                <div className={styles.reviewRating}>
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className={styles.reviewStar} />
-                  ))}
-                </div>
-                <p className={styles.reviewText}>
-                  Отличный магазин! Большой выбор товаров и быстрая доставка.
-                </p>
-                <div className={styles.reviewAuthor}>
-                  <div className={styles.reviewAvatar} />
-                  <div className={styles.reviewAuthorInfo}>
-                    <p className={styles.reviewAuthorName}>Покупатель</p>
-                    <p className={styles.reviewDate}>Дата отзыва</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
+      <ReviewsCarousel />
     </div>
   );
 }
