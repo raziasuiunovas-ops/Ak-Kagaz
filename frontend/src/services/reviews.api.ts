@@ -94,8 +94,18 @@ export const reviewsApi = {
     status?: string;
   }): Promise<ReviewsResponse> => {
     console.log('[ReviewsAPI] getAllReviews called with params:', params);
+    
+    // Удаляем undefined/пустые параметры
+    const cleanParams: Record<string, any> = {};
+    if (params?.page) cleanParams.page = params.page;
+    if (params?.limit) cleanParams.limit = params.limit;
+    if (params?.productId) cleanParams.productId = params.productId;
+    if (params?.status) cleanParams.status = params.status;
+    
+    console.log('[ReviewsAPI] Clean params:', cleanParams);
+    
     try {
-      const response = await apiClient.get<ReviewsResponse>('reviews', { params });
+      const response = await apiClient.get<ReviewsResponse>('reviews', { params: cleanParams });
       console.log('[ReviewsAPI] getAllReviews response:', {
         dataLength: response.data?.length || 0,
         meta: response.meta

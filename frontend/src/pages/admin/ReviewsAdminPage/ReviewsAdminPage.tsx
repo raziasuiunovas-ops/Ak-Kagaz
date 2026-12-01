@@ -26,7 +26,7 @@ export function ReviewsAdminPage() {
       console.log('[ReviewsAdmin] Loading reviews with params:', {
         page,
         limit: 20,
-        status: filterStatus || 'all'
+        status: filterStatus || undefined
       });
       
       const response = await reviewsApi.getAllReviews({
@@ -48,6 +48,7 @@ export function ReviewsAdminPage() {
       console.error('[ReviewsAdmin] Failed to load reviews:', error);
       // Показываем ошибку пользователю
       alert('Ошибка при загрузке отзывов. Проверьте консоль браузера.');
+      setReviews([]); // Очищаем список при ошибке
     } finally {
       setLoading(false);
     }
