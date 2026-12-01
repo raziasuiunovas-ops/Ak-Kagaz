@@ -75,25 +75,39 @@ export class AuthController {
   @Get('google/callback')
   @UseGuards(AuthGuard('google'))
   async googleCallback(@Request() req: any, @Res() res: Response) {
-    const result = await this.authService.loginWithGoogle(req.user);
-    
-    // Determine frontend URL based on environment
+    try {
+      // Check if user data exists
+      if (!req.user) {
+        const frontendUrl = this.getFrontendUrl();
+        return res.redirect(`${frontendUrl}/auth?tab=login&error=google_auth_failed&reason=no_user_data`);
+      }
+
+      const result = await this.authService.loginWithGoogle(req.user);
+      const frontendUrl = this.getFrontendUrl();
+
+      if ('requires2FA' in result && result.userId) {
+        return res.redirect(`${frontendUrl}/login?oauth2fa=${encodeURIComponent(result.userId)}`);
+      }
+
+      if ('token' in result && result.token) {
+        return res.redirect(`${frontendUrl}/auth/google/callback#token=${encodeURIComponent(result.token)}`);
+      }
+
+      return res.redirect(`${frontendUrl}/auth?tab=login&error=google_auth_failed&reason=no_token`);
+    } catch (error) {
+      console.error('[GoogleCallback] Error:', error);
+      const frontendUrl = this.getFrontendUrl();
+      const errorMessage = error instanceof Error ? error.message : 'unknown_error';
+      return res.redirect(`${frontendUrl}/auth?tab=login&error=google_auth_failed&reason=${encodeURIComponent(errorMessage)}`);
+    }
+  }
+
+  private getFrontendUrl(): string {
     const nodeEnv = this.config.get<string>('NODE_ENV');
     const isProduction = nodeEnv === 'production';
-    
-    const frontendUrl = isProduction
+    return isProduction
       ? this.config.get<string>('NEXT_PUBLIC_SITE_URL') || 'https://ak-kagaz.vercel.app'
       : this.config.get<string>('NEXTAUTH_URL') || 'http://localhost:3000';
-
-    if ('requires2FA' in result && result.userId) {
-      return res.redirect(`${frontendUrl}/login?oauth2fa=${encodeURIComponent(result.userId)}`);
-    }
-
-    if ('token' in result && result.token) {
-      return res.redirect(`${frontendUrl}/auth/google/callback#token=${encodeURIComponent(result.token)}`);
-    }
-
-    return res.redirect(`${frontendUrl}/login?oauthError=google`);
   }
 
   @Post('verify-2fa')

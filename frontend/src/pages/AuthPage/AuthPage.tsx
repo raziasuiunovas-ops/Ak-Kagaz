@@ -180,7 +180,9 @@ export function AuthPage() {
             <form onSubmit={handleLoginSubmit} className={styles.form}>
               {(searchParams.get('oauthError') || searchParams.get('error')) && (
                 <div className={styles.errorMessage} role="alert">
-                  {searchParams.get('error') === 'google_auth_failed' && 'Google authentication failed. Please try again or use email/password.'}
+                  {searchParams.get('reason') === 'no_user_data' && 'Google authentication failed: No user data received.'}
+                  {searchParams.get('reason') === 'no_token' && 'Google authentication failed: No token generated.'}
+                  {searchParams.get('error') === 'google_auth_failed' && !searchParams.get('reason') && 'Google authentication failed. Please try again or use email/password.'}
                   {searchParams.get('error') === 'no_token' && 'No authentication token received from Google.'}
                   {searchParams.get('error') === 'auth_exception' && 'An error occurred during authentication.'}
                   {!searchParams.get('error') && t('auth.googleError')}

@@ -18,9 +18,20 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     const callbackURL = config.get<string>('GOOGLE_CALLBACK_URL') 
       || `${baseUrl}/api/auth/google/callback`;
 
+    const clientID = config.get<string>('GOOGLE_CLIENT_ID');
+    const clientSecret = config.get<string>('GOOGLE_CLIENT_SECRET');
+
+    // Check if credentials are configured
+    if (!clientID || !clientSecret) {
+      console.error('[GoogleStrategy] Missing Google OAuth credentials');
+      console.error('[GoogleStrategy] GOOGLE_CLIENT_ID:', clientID ? 'set' : 'NOT SET');
+      console.error('[GoogleStrategy] GOOGLE_CLIENT_SECRET:', clientSecret ? 'set' : 'NOT SET');
+      console.error('[GoogleStrategy] Please configure these in Vercel environment variables');
+    }
+
     super({
-      clientID: config.get<string>('GOOGLE_CLIENT_ID') || '',
-      clientSecret: config.get<string>('GOOGLE_CLIENT_SECRET') || '',
+      clientID: clientID || 'missing',
+      clientSecret: clientSecret || 'missing',
       callbackURL,
       scope: ['email', 'profile'],
     });
