@@ -9,20 +9,29 @@ import { Roles } from '../auth/decorators/roles.decorator';
 export class ReviewsController {
   constructor(private readonly service: ReviewsService) {}
 
-  // Public endpoint - создание отзыва (может быть с авторизацией или без)
+  // ============================================================
+  // PUBLIC ENDPOINTS
+  // ============================================================
+
+  // Получение одобренных отзывов (для главной страницы)
+  // ВАЖНО: должно быть ДО @Get() с query параметрами!
+  @Get('approved')
+  async findApproved(@Query('limit') limit?: string) {
+    return this.service.findApproved(limit ? +limit : 10);
+  }
+
+  // Создание отзыва (может быть с авторизацией или без)
   @Post()
   async create(@Body() dto: CreateReviewDto, @Request() req: any) {
     const userId = req.user?.userId; // Опционально - если пользователь авторизован
     return this.service.create(dto, userId);
   }
 
-  // Public endpoint - получение одобренных отзывов (для главной страницы)
-  @Get('approved')
-  async findApproved(@Query('limit') limit?: string) {
-    return this.service.findApproved(limit ? +limit : 10);
-  }
+  // ============================================================
+  // ADMIN ENDPOINTS
+  // ============================================================
 
-  // Admin endpoints
+  // Список всех отзывов с фильтрацией (для админки)
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN')
@@ -35,20 +44,7 @@ export class ReviewsController {
     return this.service.findAll(page ? +page : 1, limit ? +limit : 20, productId, status);
   }
 
-  @Get(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('SUPER_ADMIN', 'ADMIN')
-  async findOne(@Param('id') id: string) {
-    return this.service.findOne(id);
-  }
-
-  @Put(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('SUPER_ADMIN', 'ADMIN')
-  async update(@Param('id') id: string, @Body() dto: UpdateReviewDto, @Request() req: any) {
-    return this.service.update(id, dto, req.user.userId);
-  }
-
+  // Одобрение отзыва
   @Put(':id/approve')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN')
@@ -56,6 +52,7 @@ export class ReviewsController {
     return this.service.approve(id, req.user.userId, dto.moderationNotes);
   }
 
+  // Отклонение отзыва
   @Put(':id/reject')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN')
@@ -63,6 +60,23 @@ export class ReviewsController {
     return this.service.reject(id, req.user.userId, dto.moderationNotes);
   }
 
+  // Получение одного отзыва по ID
+  @Get(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  async findOne(@Param('id') id: string) {
+    return this.service.findOne(id);
+  }
+
+  // Обновление отзыва
+  @Put(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  async update(@Param('id') id: string, @Body() dto: UpdateReviewDto, @Request() req: any) {
+    return this.service.update(id, dto, req.user.userId);
+  }
+
+  // Удаление отзыва
   @Delete(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN')
