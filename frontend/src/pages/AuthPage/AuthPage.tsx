@@ -178,8 +178,13 @@ export function AuthPage() {
           {/* LOGIN FORM */}
           {mode === 'login' && (
             <form onSubmit={handleLoginSubmit} className={styles.form}>
-              {searchParams.get('oauthError') && (
-                <div className={styles.errorMessage} role="alert">{t('auth.googleError')}</div>
+              {(searchParams.get('oauthError') || searchParams.get('error')) && (
+                <div className={styles.errorMessage} role="alert">
+                  {searchParams.get('error') === 'google_auth_failed' && 'Google authentication failed. Please try again or use email/password.'}
+                  {searchParams.get('error') === 'no_token' && 'No authentication token received from Google.'}
+                  {searchParams.get('error') === 'auth_exception' && 'An error occurred during authentication.'}
+                  {!searchParams.get('error') && t('auth.googleError')}
+                </div>
               )}
               {(loginMutation.isError || adminLoginMutation.isError || verify2FAMutation.isError) && (
                 <div className={styles.errorMessage}>

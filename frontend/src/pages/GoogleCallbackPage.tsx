@@ -16,67 +16,104 @@ export function GoogleCallbackPage() {
   useEffect(() => {
     const handleCallback = async () => {
       try {
-        // Check for error in query params (backend error response)
-        const errorParam = searchParams.get('error');
-        const statusCode = searchParams.get('statusCode');
+        console.log('[GoogleCallback] Starting authentication flow');
+        console.log('[GoogleCallback] Current URL:', window.location.href);
+        console.log('[GoogleCallback] Hash:', window.location.hash);
+        console.log('[GoogleCallback] Search:', window.location.search);
         
-        if (errorParam || statusCode === '500') {
-          console.error('Google OAuth error:', errorParam);
-          setError(errorParam || 'Authentication failed');
+        // Check for ANY error indicators
+        const errorParam = searchParams.get('error');
+        const errorDescription = searchParams.get('error_description');
+        const statusCode = searchParams.get('statusCode');
+        const oauthError = searchParams.get('oauthError');
+        
+        // If ANY error parameter exists, show error
+        if (errorParam || statusCode || oauthError || errorDescription) {
+          const errorMessage = errorDescription || errorParam || `OAuth error (${oauthError || statusCode || 'unknown'})`;
+          console.error('[GoogleCallback] Error detected:', errorMessage);
+          setError(errorMessage);
           setLoading(false);
-          // Redirect to auth page after showing error
+          
+          // Auto-redirect to login after 4 seconds
           setTimeout(() => {
-            navigate('/auth?tab=login', { replace: true });
-          }, 3000);
+            navigate('/auth?tab=login&error=google_auth_failed', { replace: true });
+          }, 4000);
           return;
         }
 
-        // Check for token in hash (success response)
+        // Try to get token from multiple sources
+        // 1. Hash (most common for OAuth)
         const hashToken = new URLSearchParams(window.location.hash.slice(1)).get('token');
         
-        // Check for token in query params (alternative success response)
+        // 2. Query params (alternative)
         const queryToken = searchParams.get('token');
         
-        const token = hashToken || queryToken;
+        // 3. Fragment after hash
+        const fragmentMatch = window.location.hash.match(/token=([^&]+)/);
+        const fragmentToken = fragmentMatch ? fragmentMatch[1] : null;
+
+        const token = hashToken || queryToken || fragmentToken;
+
+        console.log('[GoogleCallback] Token sources:', {
+          hashToken: hashToken ? 'found' : 'not found',
+          queryToken: queryToken ? 'found' : 'not found',
+          fragmentToken: fragmentToken ? 'found' : 'not found',
+          finalToken: token ? 'found' : 'NOT FOUND'
+        });
 
         if (!token) {
-          setError('No authentication token received');
+          console.error('[GoogleCallback] No authentication token received');
+          setError('No authentication token received. Please try again.');
           setLoading(false);
           setTimeout(() => {
-            navigate('/auth?tab=login', { replace: true });
-          }, 3000);
+            navigate('/auth?tab=login&error=no_token', { replace: true });
+          }, 4000);
           return;
         }
 
         // Set token and fetch user profile
+        console.log('[GoogleCallback] Setting token and fetching profile...');
         setToken(token);
         
         const response = await fetch(`${API_BASE_URL}/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: { 
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
         });
 
+        console.log('[GoogleCallback] Profile fetch response:', response.status, response.statusText);
+
         if (!response.ok) {
-          throw new Error('Unable to load profile');
+          throw new Error(`Failed to load profile: ${response.status} ${response.statusText}`);
         }
 
         const payload = await response.json();
         const user = payload.data ?? payload;
         
+        console.log('[GoogleCallback] User profile loaded:', user.email);
+        
         queryClient.setQueryData(['auth', 'user'], user);
         
+        // Check if user is admin
         const isAdmin = user.userRoles?.some(({ role }: { role: { name: string } }) =>
           ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE'].includes(role.name),
         );
         
+        console.log('[GoogleCallback] Is admin:', isAdmin);
+        console.log('[GoogleCallback] Redirecting to:', isAdmin ? '/admin' : '/profile');
+        
         // Successful login - redirect
         navigate(isAdmin ? '/admin' : '/profile', { replace: true });
+        
       } catch (err) {
-        console.error('Google callback error:', err);
-        setError('Authentication failed');
+        console.error('[GoogleCallback] Exception caught:', err);
+        const errorMessage = err instanceof Error ? err.message : 'Authentication failed';
+        setError(errorMessage);
         setLoading(false);
         setTimeout(() => {
-          navigate('/auth?tab=login', { replace: true });
-        }, 3000);
+          navigate('/auth?tab=login&error=auth_exception', { replace: true });
+        }, 4000);
       }
     };
 
@@ -96,48 +133,109 @@ export function GoogleCallbackPage() {
         padding: '2rem',
         textAlign: 'center',
         backgroundColor: '#f9fafb',
+        fontFamily: 'system-ui, -apple-system, sans-serif'
       }}
     >
       {loading ? (
         <>
           <div style={{ 
-            width: '48px', 
-            height: '48px', 
+            width: '56px', 
+            height: '56px', 
             border: '4px solid #e5e7eb',
             borderTopColor: '#3b82f6',
             borderRadius: '50%',
-            animation: 'spin 1s linear infinite',
-            marginBottom: '1rem'
+            animation: 'spin 0.8s linear infinite',
+            marginBottom: '1.5rem'
           }} />
-          <p style={{ fontSize: '1.125rem', color: '#6b7280' }}>
+          <h2 style={{ 
+            fontSize: '1.25rem', 
+            fontWeight: '600',
+            color: '#111827',
+            marginBottom: '0.5rem'
+          }}>
             {t('common.loading')}
+          </h2>
+          <p style={{ fontSize: '0.875rem', color: '#6b7280' }}>
+            Authenticating with Google...
           </p>
         </>
       ) : (
         <>
           <div style={{
-            width: '48px',
-            height: '48px',
+            width: '64px',
+            height: '64px',
             borderRadius: '50%',
             backgroundColor: '#fef2f2',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            marginBottom: '1rem'
+            marginBottom: '1.5rem',
+            border: '2px solid #fecaca'
           }}>
-            <span style={{ fontSize: '24px', color: '#dc2626' }}>✕</span>
+            <svg 
+              width="32" 
+              height="32" 
+              viewBox="0 0 24 24" 
+              fill="none" 
+              stroke="#dc2626" 
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="15" y1="9" x2="9" y2="15"/>
+              <line x1="9" y1="9" x2="15" y2="15"/>
+            </svg>
           </div>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: '600', color: '#111827', marginBottom: '0.5rem' }}>
+          
+          <h2 style={{ 
+            fontSize: '1.5rem', 
+            fontWeight: '700', 
+            color: '#111827', 
+            marginBottom: '0.75rem' 
+          }}>
             {t('auth.googleError')}
           </h2>
-          <p style={{ fontSize: '1rem', color: '#6b7280', marginBottom: '0.5rem' }}>
-            {error}
+          
+          <p style={{ 
+            fontSize: '1rem', 
+            color: '#6b7280', 
+            marginBottom: '0.5rem',
+            maxWidth: '400px'
+          }}>
+            {error || 'Google authentication failed'}
           </p>
-          <p style={{ fontSize: '0.875rem', color: '#9ca3af' }}>
-            Redirecting to login...
+          
+          <p style={{ 
+            fontSize: '0.875rem', 
+            color: '#9ca3af',
+            marginTop: '1rem'
+          }}>
+            Redirecting to login page...
           </p>
+          
+          <button
+            onClick={() => navigate('/auth?tab=login', { replace: true })}
+            style={{
+              marginTop: '2rem',
+              padding: '0.75rem 1.5rem',
+              backgroundColor: '#3b82f6',
+              color: 'white',
+              border: 'none',
+              borderRadius: '0.5rem',
+              fontSize: '0.875rem',
+              fontWeight: '600',
+              cursor: 'pointer',
+              transition: 'background-color 0.2s'
+            }}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#2563eb'}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#3b82f6'}
+          >
+            Go to Login Now
+          </button>
         </>
       )}
+      
       <style>{`
         @keyframes spin {
           to { transform: rotate(360deg); }
