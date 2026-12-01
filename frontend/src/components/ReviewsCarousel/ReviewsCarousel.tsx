@@ -1,9 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { reviewsApi, Review } from '@/services/reviews.api';
+import { useLocale } from '@/contexts/LocaleContext';
 import styles from './ReviewsCarousel.module.css';
 
 export function ReviewsCarousel() {
+  const { t } = useLocale();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -26,17 +28,28 @@ export function ReviewsCarousel() {
     }
   };
 
+  const goToNext = useCallback(() => {
+    setCurrentIndex((prev) => (prev === reviews.length - 1 ? 0 : prev + 1));
+  }, [reviews.length]);
+
   const goToPrevious = () => {
     setCurrentIndex((prev) => (prev === 0 ? reviews.length - 1 : prev - 1));
-  };
-
-  const goToNext = () => {
-    setCurrentIndex((prev) => (prev === reviews.length - 1 ? 0 : prev + 1));
   };
 
   const goToSlide = (index: number) => {
     setCurrentIndex(index);
   };
+
+  // Автоплей каждые 6 секунд
+  useEffect(() => {
+    if (reviews.length === 0) return;
+    
+    const interval = setInterval(() => {
+      goToNext();
+    }, 6000);
+
+    return () => clearInterval(interval);
+  }, [reviews.length, goToNext]);
 
   const renderStars = (rating: number) => {
     return (
@@ -59,6 +72,15 @@ export function ReviewsCarousel() {
     });
   };
 
+  // Определяем размер карточки на основе длины комментария
+  const getCardSize = (comment: string | null) => {
+    if (!comment) return styles.small;
+    const length = comment.length;
+    if (length < 100) return styles.small;
+    if (length < 200) return styles.medium;
+    return styles.large;
+  };
+
   if (loading) {
     return (
       <div className={styles.loadingContainer}>
@@ -68,20 +90,31 @@ export function ReviewsCarousel() {
   }
 
   if (error || reviews.length === 0) {
-    return null; // Не показываем секцию если нет отзывов
+    return null;
   }
+
+  // Получаем индексы для отображения (предыдущий, текущий, следующий)
+  const getPrevIndex = () => (currentIndex === 0 ? reviews.length - 1 : currentIndex - 1);
+  const getNextIndex = () => (currentIndex === reviews.length - 1 ? 0 : currentIndex + 1);
+  
+  const prevReview = reviews[getPrevIndex()];
+  const currentReview = reviews[currentIndex];
+  const nextReview = reviews[getNextIndex()];
+
+  if (!currentReview) return null;
 
   return (
     <section className={styles.reviewsSection}>
       <div className={styles.container}>
         <div className={styles.header}>
-          <h2 className={styles.title}>Отзывы наших клиентов</h2>
+          <h2 className={styles.title}>{t('home.reviews.title')}</h2>
           <Link to="/write-review" className={styles.writeReviewBtn}>
-            Написать отзыв
+            {t('reviews.writeReview')}
           </Link>
         </div>
 
         <div className={styles.carouselWrapper}>
+          {/* Навигационные стрелки */}
           <button
             onClick={goToPrevious}
             className={`${styles.navBtn} ${styles.navBtnPrev}`}
@@ -91,44 +124,88 @@ export function ReviewsCarousel() {
           </button>
 
           <div className={styles.carousel}>
-            <div
-              className={styles.carouselTrack}
-              style={{
-                transform: `translateX(-${currentIndex * 100}%)`,
-              }}
-            >
-              {reviews.map((review) => (
-                <div key={review.id} className={styles.reviewCard}>
+            {/* Левый заблюренный отзыв */}
+            {reviews.length > 1 && prevReview && (
+              <div className={`${styles.reviewCard} ${styles.sideCard} ${styles.leftCard} ${getCardSize(prevReview.comment)}`}>
+                <div className={styles.blur}>
                   <div className={styles.reviewHeader}>
                     <div className={styles.authorInfo}>
                       <div className={styles.avatar}>
-                        {(review.user?.profile?.firstName?.[0] || 'А').toUpperCase()}
+                        {(prevReview.user?.profile?.firstName?.[0] || 'А').toUpperCase()}
                       </div>
                       <div>
                         <h3 className={styles.authorName}>
-                          {review.user?.profile?.firstName || 'Аноним'}{' '}
-                          {review.user?.profile?.lastName || ''}
+                          {prevReview.user?.profile?.firstName || 'Аноним'}{' '}
+                          {prevReview.user?.profile?.lastName || ''}
                         </h3>
-                        <p className={styles.reviewDate}>{formatDate(review.createdAt)}</p>
+                        <p className={styles.reviewDate}>{formatDate(prevReview.createdAt)}</p>
                       </div>
                     </div>
-                    {renderStars(review.rating)}
+                    {renderStars(prevReview.rating)}
                   </div>
-
-                  {review.title && <h4 className={styles.reviewTitle}>{review.title}</h4>}
-
-                  {review.comment && (
-                    <p className={styles.reviewComment}>{review.comment}</p>
-                  )}
-
-                  {review.verifiedPurchase && (
-                    <div className={styles.verifiedBadge}>
-                      <span className={styles.checkIcon}>✓</span> Проверенная покупка
-                    </div>
-                  )}
+                  {prevReview.title && <h4 className={styles.reviewTitle}>{prevReview.title}</h4>}
+                  {prevReview.comment && <p className={styles.reviewComment}>{prevReview.comment}</p>}
                 </div>
-              ))}
+              </div>
+            )}
+
+            {/* Центральный активный отзыв */}
+            <div className={`${styles.reviewCard} ${styles.activeCard} ${getCardSize(currentReview.comment)}`}>
+              <div className={styles.reviewHeader}>
+                <div className={styles.authorInfo}>
+                  <div className={styles.avatar}>
+                    {(currentReview.user?.profile?.firstName?.[0] || 'А').toUpperCase()}
+                  </div>
+                  <div>
+                    <h3 className={styles.authorName}>
+                      {currentReview.user?.profile?.firstName || 'Аноним'}{' '}
+                      {currentReview.user?.profile?.lastName || ''}
+                    </h3>
+                    <p className={styles.reviewDate}>{formatDate(currentReview.createdAt)}</p>
+                  </div>
+                </div>
+                {renderStars(currentReview.rating)}
+              </div>
+
+              {currentReview.title && (
+                <h4 className={styles.reviewTitle}>{currentReview.title}</h4>
+              )}
+
+              {currentReview.comment && (
+                <p className={styles.reviewComment}>{currentReview.comment}</p>
+              )}
+
+              {currentReview.verifiedPurchase && (
+                <div className={styles.verifiedBadge}>
+                  <span className={styles.checkIcon}>✓</span> Проверенная покупка
+                </div>
+              )}
             </div>
+
+            {/* Правый заблюренный отзыв */}
+            {reviews.length > 2 && nextReview && (
+              <div className={`${styles.reviewCard} ${styles.sideCard} ${styles.rightCard} ${getCardSize(nextReview.comment)}`}>
+                <div className={styles.blur}>
+                  <div className={styles.reviewHeader}>
+                    <div className={styles.authorInfo}>
+                      <div className={styles.avatar}>
+                        {(nextReview.user?.profile?.firstName?.[0] || 'А').toUpperCase()}
+                      </div>
+                      <div>
+                        <h3 className={styles.authorName}>
+                          {nextReview.user?.profile?.firstName || 'Аноним'}{' '}
+                          {nextReview.user?.profile?.lastName || ''}
+                        </h3>
+                        <p className={styles.reviewDate}>{formatDate(nextReview.createdAt)}</p>
+                      </div>
+                    </div>
+                    {renderStars(nextReview.rating)}
+                  </div>
+                  {nextReview.title && <h4 className={styles.reviewTitle}>{nextReview.title}</h4>}
+                  {nextReview.comment && <p className={styles.reviewComment}>{nextReview.comment}</p>}
+                </div>
+              </div>
+            )}
           </div>
 
           <button
@@ -140,7 +217,7 @@ export function ReviewsCarousel() {
           </button>
         </div>
 
-        {/* Dots indicator */}
+        {/* Индикаторы (точки) */}
         <div className={styles.dotsContainer}>
           {reviews.map((_, index) => (
             <button

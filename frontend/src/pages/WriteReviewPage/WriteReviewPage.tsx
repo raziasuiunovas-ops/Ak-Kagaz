@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Container } from '@/components/Container';
 import { reviewsApi } from '@/services/reviews.api';
+import { useLocale } from '@/contexts/LocaleContext';
 import styles from './WriteReviewPage.module.css';
 
 export function WriteReviewPage() {
   const navigate = useNavigate();
+  const { t } = useLocale();
   const [formData, setFormData] = useState({
     authorName: '',
     rating: 5,
@@ -20,12 +22,12 @@ export function WriteReviewPage() {
     e.preventDefault();
     
     if (!formData.authorName.trim()) {
-      setError('Пожалуйста, введите ваше имя');
+      setError(t('reviews.errorName'));
       return;
     }
 
     if (!formData.comment.trim()) {
-      setError('Пожалуйста, напишите отзыв');
+      setError(t('reviews.errorComment'));
       return;
     }
 
@@ -43,7 +45,7 @@ export function WriteReviewPage() {
         navigate('/');
       }, 3000);
     } catch (err) {
-      setError('Не удалось отправить отзыв. Попробуйте позже.');
+      setError(t('reviews.errorGeneral'));
       console.error('Failed to create review:', err);
     } finally {
       setLoading(false);
@@ -54,22 +56,37 @@ export function WriteReviewPage() {
     setFormData((prev) => ({ ...prev, rating }));
   };
 
+  const getRatingText = (rating: number) => {
+    const ratings: Record<number, string> = {
+      5: t('reviews.ratingExcellent'),
+      4: t('reviews.ratingGood'),
+      3: t('reviews.ratingAverage'),
+      2: t('reviews.ratingPoor'),
+      1: t('reviews.ratingVeryPoor'),
+    };
+    return ratings[rating] || '';
+  };
+
   if (success) {
     return (
       <div className={styles.page}>
         <Container>
           <div className={styles.successContainer}>
-            <div className={styles.successIcon}>✓</div>
-            <h1 className={styles.successTitle}>Спасибо за ваш отзыв!</h1>
+            <div className={styles.successIcon}>
+              <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="40" cy="40" r="40" fill="#10b981"/>
+                <path d="M25 40L35 50L55 30" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+            <h1 className={styles.successTitle}>{t('reviews.successTitle')}</h1>
             <p className={styles.successMessage}>
-              Ваш отзыв отправлен на модерацию. После проверки администратором он будет
-              опубликован на сайте.
+              {t('reviews.successMessage')}
             </p>
             <p className={styles.redirectMessage}>
-              Вы будете перенаправлены на главную страницу через несколько секунд...
+              {t('reviews.redirectMessage')}
             </p>
             <button onClick={() => navigate('/')} className={styles.backButton}>
-              Вернуться на главную
+              {t('reviews.backToHome')}
             </button>
           </div>
         </Container>
@@ -82,9 +99,9 @@ export function WriteReviewPage() {
       <Container>
         <div className={styles.content}>
           <div className={styles.header}>
-            <h1 className={styles.title}>Оставить отзыв</h1>
+            <h1 className={styles.title}>{t('reviews.title')}</h1>
             <p className={styles.subtitle}>
-              Мы ценим ваше мнение! Поделитесь своим опытом покупок в АК КАГАЗ.
+              {t('reviews.subtitle')}
             </p>
           </div>
 
@@ -92,7 +109,7 @@ export function WriteReviewPage() {
             {/* Rating */}
             <div className={styles.formGroup}>
               <label className={styles.label}>
-                Оценка <span className={styles.required}>*</span>
+                {t('reviews.rating')} <span className={styles.required}>*</span>
               </label>
               <div className={styles.ratingContainer}>
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -112,11 +129,7 @@ export function WriteReviewPage() {
                   </button>
                 ))}
                 <span className={styles.ratingText}>
-                  {formData.rating === 5 && 'Отлично!'}
-                  {formData.rating === 4 && 'Хорошо'}
-                  {formData.rating === 3 && 'Средне'}
-                  {formData.rating === 2 && 'Плохо'}
-                  {formData.rating === 1 && 'Очень плохо'}
+                  {getRatingText(formData.rating)}
                 </span>
               </div>
             </div>
@@ -124,7 +137,7 @@ export function WriteReviewPage() {
             {/* Author Name */}
             <div className={styles.formGroup}>
               <label htmlFor="authorName" className={styles.label}>
-                Ваше имя <span className={styles.required}>*</span>
+                {t('reviews.authorName')} <span className={styles.required}>*</span>
               </label>
               <input
                 type="text"
@@ -134,7 +147,7 @@ export function WriteReviewPage() {
                   setFormData((prev) => ({ ...prev, authorName: e.target.value }))
                 }
                 className={styles.input}
-                placeholder="Введите ваше имя"
+                placeholder={t('reviews.namePlaceholder')}
                 required
               />
             </div>
@@ -142,7 +155,7 @@ export function WriteReviewPage() {
             {/* Title (optional) */}
             <div className={styles.formGroup}>
               <label htmlFor="title" className={styles.label}>
-                Заголовок отзыва (необязательно)
+                {t('reviews.reviewTitleOptional')}
               </label>
               <input
                 type="text"
@@ -150,14 +163,14 @@ export function WriteReviewPage() {
                 value={formData.title}
                 onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                 className={styles.input}
-                placeholder="Краткое описание вашего опыта"
+                placeholder={t('reviews.titlePlaceholder')}
               />
             </div>
 
             {/* Comment */}
             <div className={styles.formGroup}>
               <label htmlFor="comment" className={styles.label}>
-                Ваш отзыв <span className={styles.required}>*</span>
+                {t('reviews.comment')} <span className={styles.required}>*</span>
               </label>
               <textarea
                 id="comment"
@@ -166,18 +179,20 @@ export function WriteReviewPage() {
                   setFormData((prev) => ({ ...prev, comment: e.target.value }))
                 }
                 className={styles.textarea}
-                placeholder="Расскажите о вашем опыте покупок..."
+                placeholder={t('reviews.commentPlaceholder')}
                 rows={6}
                 required
               />
               <p className={styles.helperText}>
-                Минимум 10 символов. Пожалуйста, будьте честными и конструктивными.
+                {t('reviews.helperText')}
               </p>
             </div>
 
             {error && (
               <div className={styles.errorAlert}>
-                <span className={styles.errorIcon}>⚠</span>
+                <svg className={styles.errorIcon} width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path d="M10 0C4.48 0 0 4.48 0 10C0 15.52 4.48 20 10 20C15.52 20 20 15.52 20 10C20 4.48 15.52 0 10 0ZM11 15H9V13H11V15ZM11 11H9V5H11V11Z" fill="#ef4444"/>
+                </svg>
                 {error}
               </div>
             )}
@@ -189,25 +204,25 @@ export function WriteReviewPage() {
                 className={styles.cancelButton}
                 disabled={loading}
               >
-                Отмена
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 className={styles.submitButton}
                 disabled={loading || !formData.authorName.trim() || !formData.comment.trim()}
               >
-                {loading ? 'Отправка...' : 'Отправить отзыв'}
+                {loading ? t('reviews.submitting') : t('reviews.submit')}
               </button>
             </div>
           </form>
 
           <div className={styles.info}>
-            <h3 className={styles.infoTitle}>📝 Правила публикации отзывов</h3>
+            <h3 className={styles.infoTitle}>{t('reviews.rulesTitle')}</h3>
             <ul className={styles.infoList}>
-              <li>Отзывы проходят модерацию перед публикацией</li>
-              <li>Запрещены нецензурные выражения и оскорбления</li>
-              <li>Отзыв должен быть связан с вашим опытом использования наших услуг</li>
-              <li>Мы оставляем за собой право не публиковать отзывы, нарушающие правила</li>
+              <li>{t('reviews.rule1')}</li>
+              <li>{t('reviews.rule2')}</li>
+              <li>{t('reviews.rule3')}</li>
+              <li>{t('reviews.rule4')}</li>
             </ul>
           </div>
         </div>

@@ -4,7 +4,7 @@
 }
 
 .container {
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 0 1rem;
 }
@@ -25,22 +25,28 @@
 
 .writeReviewBtn {
   padding: 0.75rem 1.5rem;
-  background: #3b82f6;
+  background: #059669;
   color: white;
   text-decoration: none;
   border-radius: 0.5rem;
   font-weight: 600;
   font-size: 0.875rem;
-  transition: all 0.2s;
+  transition: all 0.3s ease;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.2);
 }
 
 .writeReviewBtn:hover {
-  background: #2563eb;
+  background: #047857;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.3);
+}
+
+.writeReviewBtn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.2);
 }
 
 .carouselWrapper {
@@ -50,24 +56,58 @@
   gap: 1rem;
 }
 
+/* Center-focused grid layout */
 .carousel {
   flex: 1;
-  overflow: hidden;
-  border-radius: 1rem;
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 1rem;
+  align-items: center;
+  min-height: 400px;
 }
 
 .carouselTrack {
-  display: flex;
-  transition: transform 0.5s ease-in-out;
+  display: contents;
 }
 
+/* Base card styles */
 .reviewCard {
-  min-width: 100%;
   background: white;
   padding: 2rem;
   border-radius: 1rem;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
   border: 1px solid #e5e7eb;
+  transition: all 0.5s ease;
+  position: relative;
+}
+
+/* Side cards - blurred and smaller */
+.reviewCard.sideCard {
+  filter: blur(2px);
+  opacity: 0.6;
+  transform: scale(0.85);
+}
+
+/* Active card - center focused */
+.reviewCard.activeCard {
+  filter: blur(0);
+  opacity: 1;
+  transform: scale(1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+}
+
+/* Adaptive card sizes based on content */
+.reviewCard.small {
+  min-height: 200px;
+}
+
+.reviewCard.medium {
+  min-height: 280px;
+}
+
+.reviewCard.large {
+  min-height: 360px;
 }
 
 .reviewHeader {
@@ -155,6 +195,7 @@
   font-size: 1rem;
 }
 
+/* Navigation buttons */
 .navBtn {
   width: 3rem;
   height: 3rem;
@@ -170,6 +211,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   transition: all 0.2s;
   flex-shrink: 0;
+  z-index: 20;
 }
 
 .navBtn:hover {
@@ -182,6 +224,18 @@
   transform: scale(0.95);
 }
 
+.navBtn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.navBtn:disabled:hover {
+  background: white;
+  color: #3b82f6;
+  transform: scale(1);
+}
+
+/* Dots navigation */
 .dotsContainer {
   display: flex;
   justify-content: center;
@@ -210,6 +264,7 @@
   border-radius: 9999px;
 }
 
+/* Loading state */
 .loadingContainer {
   display: flex;
   justify-content: center;
@@ -233,6 +288,17 @@
 }
 
 /* Responsive */
+@media (max-width: 1024px) {
+  .carousel {
+    grid-template-columns: 0.5fr 2fr 0.5fr;
+  }
+  
+  .reviewCard.sideCard {
+    transform: scale(0.75);
+    filter: blur(3px);
+  }
+}
+
 @media (max-width: 768px) {
   .reviewsSection {
     padding: 3rem 0;
@@ -256,6 +322,15 @@
 
   .carouselWrapper {
     gap: 0.5rem;
+  }
+
+  /* Mobile: show only center card */
+  .carousel {
+    grid-template-columns: 1fr;
+  }
+
+  .reviewCard.sideCard {
+    display: none;
   }
 
   .reviewCard {
@@ -287,5 +362,17 @@
 
   .title {
     font-size: 1.25rem;
+  }
+
+  .carouselWrapper {
+    flex-direction: column;
+  }
+
+  .navBtn {
+    display: none;
+  }
+
+  .dotsContainer {
+    margin-top: 1.5rem;
   }
 }
