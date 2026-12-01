@@ -87,13 +87,24 @@ export const reviewsApi = {
   },
 
   // Admin endpoints
-  getAllReviews: (params?: {
+  getAllReviews: async (params?: {
     page?: number;
     limit?: number;
     productId?: string;
     status?: string;
   }): Promise<ReviewsResponse> => {
-    return apiClient.get<ReviewsResponse>('reviews', { params });
+    console.log('[ReviewsAPI] getAllReviews called with params:', params);
+    try {
+      const response = await apiClient.get<ReviewsResponse>('reviews', { params });
+      console.log('[ReviewsAPI] getAllReviews response:', {
+        dataLength: response.data?.length || 0,
+        meta: response.meta
+      });
+      return response;
+    } catch (error) {
+      console.error('[ReviewsAPI] getAllReviews error:', error);
+      throw error;
+    }
   },
 
   getReviewById: (id: string): Promise<Review> => {

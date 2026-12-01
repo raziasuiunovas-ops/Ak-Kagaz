@@ -23,15 +23,31 @@ export function ReviewsAdminPage() {
   const loadReviews = async () => {
     try {
       setLoading(true);
+      console.log('[ReviewsAdmin] Loading reviews with params:', {
+        page,
+        limit: 20,
+        status: filterStatus || 'all'
+      });
+      
       const response = await reviewsApi.getAllReviews({
         page,
         limit: 20,
         status: filterStatus || undefined,
       });
-      setReviews(response.data);
-      setTotalPages(response.meta.totalPages);
+      
+      console.log('[ReviewsAdmin] API Response:', {
+        dataLength: response.data?.length || 0,
+        total: response.meta?.total || 0,
+        page: response.meta?.page || 0,
+        totalPages: response.meta?.totalPages || 0
+      });
+      
+      setReviews(response.data || []);
+      setTotalPages(response.meta?.totalPages || 1);
     } catch (error) {
-      console.error('Failed to load reviews:', error);
+      console.error('[ReviewsAdmin] Failed to load reviews:', error);
+      // Показываем ошибку пользователю
+      alert('Ошибка при загрузке отзывов. Проверьте консоль браузера.');
     } finally {
       setLoading(false);
     }
