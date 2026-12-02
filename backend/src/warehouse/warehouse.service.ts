@@ -36,17 +36,21 @@ export class WarehouseService {
    * Check if products are available in stock across all warehouses
    * Returns insufficient stock items if any
    */
-  async checkAvailability(items: Array<{ productId: string; quantity: number }>) {
+  async checkAvailability(
+    items: Array<{ productId: string; quantity: number }>,
+    tx?: any,
+  ) {
     const insufficientStock: Array<{ productId: string; requested: number; available: number }> = [];
+    const prisma = tx || this.prisma;
 
     for (const item of items) {
       // Sum available quantity across all warehouses
-      const stocks = await this.prisma.stock.findMany({
+      const stocks = await prisma.stock.findMany({
         where: { productId: item.productId },
         select: { quantity: true, reserved: true },
       });
 
-      const totalAvailable = stocks.reduce((sum, stock) => sum + (stock.quantity - stock.reserved), 0);
+      const totalAvailable = stocks.reduce((sum: number, stock: any) => sum + (stock.quantity - stock.reserved), 0);
 
       if (totalAvailable < item.quantity) {
         insufficientStock.push({

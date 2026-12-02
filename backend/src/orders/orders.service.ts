@@ -115,7 +115,7 @@ export class OrdersService {
         quantity: item.quantity,
       }));
 
-      const insufficientStock = await this.warehouseService.checkAvailability(stockItems);
+      const insufficientStock = await this.warehouseService.checkAvailability(stockItems, tx);
       if (insufficientStock.length > 0) {
         const details = insufficientStock
           .map((s) => `Product ${s.productId}: requested ${s.requested}, available ${s.available}`)
@@ -179,7 +179,12 @@ export class OrdersService {
       });
 
       // Reserve stock for order (CRITICAL: within same transaction)
-      await this.warehouseService.reserveStockForOrder(order.id, stockItems, tx);
+      try {
+        await this.warehouseService.reserveStockForOrder(order.id, stockItems, tx);
+      } catch (error) {
+        console.error('❌ Stock reservation failed:', error);
+        throw error;
+      }
 
       // Create status history
       await tx.orderStatusHistory.create({
