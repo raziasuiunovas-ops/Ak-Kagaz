@@ -45,6 +45,13 @@ export function CheckoutPage() {
     queryFn: () => apiClient.get<PickupLocation[]>('/orders/pickup-locations'),
   });
 
+  // Функция для создания нового заказа (очистка старого)
+  const handleCreateNewOrder = () => {
+    sessionStorage.removeItem('ak-kagaz-pending-checkout-order');
+    setCreatedOrderId('');
+    setSubmitError(false);
+  };
+
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let value = e.target.value;
     
@@ -172,7 +179,18 @@ export function CheckoutPage() {
         <h1 className={styles.title}>{t('checkout.title')}</h1>
         {submitError && <p className={styles.submitError} role="alert">{t('checkout.paymentError')}</p>}
         <form onSubmit={(event) => void handleSubmit(event)} className={styles.checkoutForm}>
-          {createdOrderId ? <p className={styles.pendingNotice}>{t('checkout.pendingOrderNotice')}</p> : <>
+          {createdOrderId ? (
+            <div className={styles.pendingOrderBlock}>
+              <p className={styles.pendingNotice}>{t('checkout.pendingOrderNotice')}</p>
+              <button 
+                type="button" 
+                onClick={handleCreateNewOrder}
+                className={styles.newOrderButton}
+              >
+                {locale === 'ru' ? 'Создать новый заказ' : 'Жаңы буюртма түзүү'}
+              </button>
+            </div>
+          ) : <>
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>{t('checkout.deliveryType')}</h2>
             <div className={styles.deliveryTypeGroup}>
