@@ -38,6 +38,14 @@ export class PaymentsController {
   @Post('webhook/finik')
   @HttpCode(HttpStatus.OK)
   async handleFinikWebhook(@Request() req: any) {
+    // Логируем ВСЕ что приходит
+    console.log('='.repeat(80));
+    console.log('🔔 FINIK WEBHOOK RECEIVED AT:', new Date().toISOString());
+    console.log('Headers:', JSON.stringify(req.headers, null, 2));
+    console.log('Body:', JSON.stringify(req.body, null, 2));
+    console.log('Query:', JSON.stringify(req.query, null, 2));
+    console.log('='.repeat(80));
+    
     return this.paymentsService.handleFinikWebhook(
       req.body,
       req.headers,
