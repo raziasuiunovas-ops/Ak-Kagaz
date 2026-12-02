@@ -87,10 +87,10 @@ export function CheckoutPage() {
     event.preventDefault();
     setIsSubmitting(true);
     setSubmitError(false);
-    const form = new FormData(event.currentTarget);
     try {
       let currentOrderId = createdOrderId;
       if (!currentOrderId) {
+        const form = new FormData(event.currentTarget);
         let selectedAddressId = '';
         if (deliveryType === 'delivery') {
           const address = await apiClient.post<Address>('/users/me/addresses', {
@@ -123,7 +123,8 @@ export function CheckoutPage() {
       }
       const payment = await apiClient.post<{ paymentUrl: string }>('/payments/finik', { orderId: currentOrderId, locale });
       window.location.assign(payment.paymentUrl);
-    } catch {
+    } catch (error) {
+      console.error('Checkout error:', error);
       setSubmitError(true);
       setIsSubmitting(false);
     }
