@@ -1,0 +1,74 @@
+import { apiClient } from './api';
+
+export interface StoreSetting {
+  id: string;
+  key: string;
+  value: string;
+  type: string;
+  description: string | null;
+  isPublic: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SiteSettings {
+  phones: string[];
+  email: string;
+  address: string;
+  workingHours: string;
+  social: {
+    instagram?: string;
+    whatsapp?: string;
+    '2gis'?: string;
+  };
+  description: {
+    ru: string;
+    ky: string;
+  };
+}
+
+export const settingsApi = {
+  // Public API - no auth required
+  getPublic: () => apiClient.get<StoreSetting[]>('/settings/public'),
+
+  // Admin API - requires auth
+  getAll: () => apiClient.get<StoreSetting[]>('/settings'),
+  
+  getOne: (key: string) => apiClient.get<StoreSetting>(`/settings/${key}`),
+  
+  create: (data: { key: string; value: string; type: string; description?: string; isPublic?: boolean }) =>
+    apiClient.post<StoreSetting>('/settings', data),
+  
+  update: (key: string, value: string) =>
+    apiClient.put<StoreSetting>(`/settings/${key}`, { value }),
+  
+  bulkUpdate: (settings: { key: string; value: string; type: string; description?: string; isPublic?: boolean }[]) =>
+    apiClient.post<StoreSetting[]>('/settings/bulk', { settings }),
+  
+  delete: (key: string) => apiClient.delete(`/settings/${key}`),
+};
+
+// Helper to convert flat settings to structured format
+export function parseSettings(settings: StoreSetting[]): SiteSettings {
+  const settingsMap = new Map(settings.map(s => [s.key, s.value]));
+  
+  return {
+    phones: [
+      settingsMap.get('site.phone.1'),
+      settingsMap.get('site.phone.2'),
+      settingsMap.get('site.phone.3'),
+    ].filter(Boolean) as string[],
+    email: settingsMap.get('site.email') || '',
+    address: settingsMap.get('site.address') || '',
+    workingHours: settingsMap.get('site.working_hours') || '',
+    social: {
+      instagram: settingsMap.get('social.instagram'),
+      whatsapp: settingsMap.get('social.whatsapp'),
+      '2gis': settingsMap.get('social.2gis'),
+    },
+    description: {
+      ru: settingsMap.get('site.description.ru') || '',
+      ky: settingsMap.get('site.description.ky') || '',
+    },
+  };
+}

@@ -200,3 +200,82 @@
     min-height: 14rem;
   }
 }
+
+.phoneLink,
+.emailLink {
+  color: #26577c;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.phoneLink:hover,
+.emailLink:hover {
+  color: #1e4460;
+  text-decoration: underline;
+}
+
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: #26577c;
+  color: white;
+  text-decoration: none;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background 0.15s ease;
+}
+
+.linkButton:hover {
+  background: #1e4460;
+}
+
+.linkIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.whatsappBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: 0.5rem;
+  background: #25d366;
+  color: white;
+  border-radius: 50%;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.whatsappBadge:hover {
+  transform: scale(1.1);
+  background: #20ba5a;
+}
+
+.whatsappBadge svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+[data-theme="dark"] .phoneLink,
+[data-theme="dark"] .emailLink {
+  color: var(--color-primary);
+}
+
+[data-theme="dark"] .phoneLink:hover,
+[data-theme="dark"] .emailLink:hover {
+  color: #3d7fab;
+}
+
+[data-theme="dark"] .linkButton {
+  background: var(--color-primary);
+}
+
+[data-theme="dark"] .linkButton:hover {
+  background: #3d7fab;
+}
