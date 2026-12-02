@@ -1,5 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MapPin, Clock } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
 import { ErrorState } from '@/components/ErrorState';
@@ -18,20 +19,12 @@ interface Address {
   region: string | null;
 }
 
-interface PickupLocation {
-  id: string;
-  name: string;
-  address: string;
-  city: string;
-}
-
 export function CheckoutPage() {
   const { t, locale } = useLocale();
   const navigate = useNavigate();
   const cart = useCart();
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
   const [createdOrderId, setCreatedOrderId] = useState(() => sessionStorage.getItem('ak-kagaz-pending-checkout-order') ?? '');
-  const [pickupLocationId, setPickupLocationId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(false);
   const [phone, setPhone] = useState('+996 ');
@@ -39,10 +32,6 @@ export function CheckoutPage() {
   const addresses = useQuery({
     queryKey: ['checkout', 'addresses'],
     queryFn: () => apiClient.get<Address[]>('/users/me/addresses'),
-  });
-  const locations = useQuery({
-    queryKey: ['checkout', 'pickup-locations'],
-    queryFn: () => apiClient.get<PickupLocation[]>('/orders/pickup-locations'),
   });
 
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -114,7 +103,10 @@ export function CheckoutPage() {
         
         const order = await apiClient.post<{ id: string }>('/orders', {
           fulfillmentType: deliveryType === 'delivery' ? 'DELIVERY' : 'PICKUP',
-          ...(deliveryType === 'delivery' ? { deliveryAddressId: selectedAddressId } : { pickupLocationId }),
+          ...(deliveryType === 'delivery' 
+            ? { deliveryAddressId: selectedAddressId } 
+            : { pickupLocationId: 'ak-kagaz-osh-main' }
+          ),
           ...contactInfo, // Добавляем контактные данные в заказ
         });
         currentOrderId = order.id;
@@ -129,13 +121,11 @@ export function CheckoutPage() {
     }
   };
 
-  if (cart.isLoading || addresses.isLoading || locations.isLoading) return <LoadingState />;
+  if (cart.isLoading || addresses.isLoading) return <LoadingState />;
   if (cart.error) return <ErrorState message={t('checkout.loadError')} onRetry={() => void cart.refetch()} />;
   if (!cart.data?.items.length && !createdOrderId) {
     return <div className={styles.checkoutPage}><Container size="narrow"><BackButton fallback="/cart" /><ErrorState message={t('checkout.emptyCart')} onRetry={() => navigate('/cart')} /></Container></div>;
   }
-
-  const pickupLocations = locations.data ?? [];
 
   return (
     <div className={styles.checkoutPage}>
@@ -185,12 +175,27 @@ export function CheckoutPage() {
           ) : (
             <section className={styles.section}>
               <h2 className={styles.sectionTitle}>{t('checkout.pickupLocation')}</h2>
-              {pickupLocations.length ? pickupLocations.map((location) => (
-                <label className={styles.radioLabel} key={location.id}>
-                  <input type="radio" name="pickupLocation" required checked={pickupLocationId === location.id} onChange={() => setPickupLocationId(location.id)} className={styles.radio} />
-                  <span>{location.name} — {location.address}, {location.city}</span>
-                </label>
-              )) : <p role="status">{t('checkout.noPickupLocations')}</p>}
+              <div className={styles.pickupInfo}>
+                <div className={styles.pickupAddress}>
+                  <MapPin className={styles.pickupIcon} />
+                  <div>
+                    <p className={styles.pickupAddressText}>
+                      <a 
+                        href="https://maps.google.com/?q=ул. Аскара Шакирова, 258, Ош, Кыргызстан" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className={styles.pickupAddressLink}
+                      >
+                        ул. Аскара Шакирова, 258, Ош, Кыргызстан
+                      </a>
+                    </p>
+                    <p className={styles.pickupHours}>
+                      <Clock className={styles.pickupIconSmall} />
+                      {t('checkout.workingHours')}: {t('checkout.dailyHours')}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </section>
           )}
           </>}
@@ -238,7 +243,7 @@ export function CheckoutPage() {
             </div>
           </section>}
 
-          <button type="submit" className={styles.submitBtn} disabled={isSubmitting || (deliveryType === 'pickup' && pickupLocations.length === 0)}>
+          <button type="submit" className={styles.submitBtn} disabled={isSubmitting}>
             {isSubmitting ? t('checkout.redirecting') : createdOrderId ? t('payment.retry') : t('checkout.placeOrder')}
           </button>
         </form>
