@@ -240,6 +240,10 @@ export class PaymentsService {
     path: string,
     query: Record<string, string | string[] | undefined>,
   ) {
+    this.logger.log('🔔 Finik webhook received');
+    this.logger.log('Body:', JSON.stringify(body));
+    this.logger.log('Headers:', JSON.stringify(headers));
+    
     const normalizedHeaders = Object.fromEntries(Object.entries(headers).flatMap(([key, value]) =>
       value === undefined ? [] : [[key.toLowerCase(), Array.isArray(value) ? value.join(',') : value]],
     ));
@@ -316,6 +320,7 @@ export class PaymentsService {
           where: { id: payment.id, status: expiredCancellation ? PaymentStatus.CANCELLED : { in: [PaymentStatus.PENDING, PaymentStatus.PROCESSING] } },
           data: { status: PaymentStatus.COMPLETED, providerTransactionId: transactionId, completedAt: new Date() },
         });
+        this.logger.log(`✅ Payment status updated, changed count: ${changed.count}`);
         if (changed.count === 0) return;
         await tx.paymentTransaction.create({
           data: { paymentId: payment.id, type: TransactionType.CAPTURE, amount: payment.amount, currency: payment.currency, providerTransactionId: transactionId, status: PaymentStatus.COMPLETED, metadata: JSON.stringify({ finikEventId: eventId }) },
@@ -324,11 +329,13 @@ export class PaymentsService {
           await tx.order.update({ where: { id: payment.orderId }, data: { status: 'CONFIRMED', activePaymentId: null } });
           await tx.orderStatusHistory.create({ data: { orderId: payment.orderId, status: 'CONFIRMED', notes: 'Payment confirmed by Finik' } });
           orderUpdated = true;
+          this.logger.log(`📦 Order ${payment.orderId} status updated to CONFIRMED`);
         }
       });
       
       // Отправляем уведомление в Telegram после успешной оплаты
       if (orderUpdated) {
+        this.logger.log(`📱 Sending Telegram notification for order ${payment.orderId}`);
         this.sendOrderTelegramNotification(payment.orderId).catch((error) => {
           this.logger.error(`Failed to send Telegram notification for order ${payment.orderId}`, error);
         });
