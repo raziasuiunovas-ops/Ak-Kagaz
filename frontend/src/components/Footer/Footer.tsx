@@ -47,7 +47,7 @@ export function Footer() {
 
                 {/* WhatsApp */}
                 <a
-                  href="https://wa.me/996507343454"
+                  href="https://wa.me/996706343365"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.socialLink}
@@ -159,7 +159,7 @@ export function Footer() {
               <p className={styles.developerTagline}>{t('footer.developer.tagline')}</p>
               
               <a 
-                href="https://wa.me/996507343454" 
+                href="https://wa.me/996706343365" 
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.whatsappButton}
