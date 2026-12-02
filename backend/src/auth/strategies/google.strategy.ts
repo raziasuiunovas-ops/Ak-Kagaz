@@ -38,6 +38,28 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       scope: ['email', 'profile'],
     });
   }
+
+  validate(
+    _accessToken: string,
+    _refreshToken: string,
+    profile: Profile,
+  ) {
+    const email = profile.emails?.[0];
+    if (!email?.value || !email.verified) {
+      return null;
+    }
+
+    const [firstName, ...lastNameParts] = (profile.displayName || '').split(' ');
+    return {
+      providerAccountId: profile.id,
+      email: email.value.toLowerCase(),
+      emailVerified: true,
+      firstName: firstName || '',
+      lastName: lastNameParts.join(' '),
+      avatarUrl: profile.photos?.[0]?.value,
+    };
+  }
+}
   }
 
   validate(
