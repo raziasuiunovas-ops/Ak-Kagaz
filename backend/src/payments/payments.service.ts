@@ -108,12 +108,11 @@ export class PaymentsService {
     const paymentId = randomUUID();
     const orderTotal = Number(order.total);
     
-    // ВРЕМЕННО: Для тестирования используем 1 сом вместо реальной суммы
+    // Для тестирования используем 1 сом
     const testAmount = 1;
-    this.logger.log(`Creating payment for order ${order.orderNumber}: real amount ${orderTotal} KGS, test amount ${testAmount} KGS`);
     
     const body: Record<string, unknown> = {
-      Amount: testAmount, // Тестовая сумма 1 сом
+      Amount: testAmount,
       Currency: 'KGS',
       CardType: 'FINIK_QR',
       PaymentId: paymentId,
