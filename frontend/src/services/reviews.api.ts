@@ -7,6 +7,8 @@ export interface Review {
   rating: number;
   title: string | null;
   comment: string | null;
+  authorName: string;
+  source: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
   verifiedPurchase: boolean;
   helpful: number;
@@ -51,12 +53,15 @@ export interface CreateReviewDto {
   title?: string;
   comment?: string;
   authorName: string;
+  source?: string;
 }
 
 export interface UpdateReviewDto {
   rating?: number;
   title?: string;
   comment?: string;
+  authorName?: string;
+  source?: string;
   moderationNotes?: string;
 }
 

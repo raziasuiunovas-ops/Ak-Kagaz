@@ -7,12 +7,15 @@ export class CreateReviewDto {
   @IsString() @IsOptional() title?: string;
   @IsString() @IsOptional() comment?: string;
   @IsString() @IsNotEmpty() authorName: string;
+  @IsString() @IsOptional() source?: string;
 }
 
 export class UpdateReviewDto {
   @IsInt() @Min(1) @Max(5) @IsOptional() rating?: number;
   @IsString() @IsOptional() title?: string;
   @IsString() @IsOptional() comment?: string;
+  @IsString() @IsOptional() authorName?: string;
+  @IsString() @IsOptional() source?: string;
   @IsString() @IsOptional() moderationNotes?: string;
 }
 

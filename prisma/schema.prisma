@@ -1089,6 +1089,8 @@ model Review {
   rating           Int
   title            String?
   comment          String?
+  authorName       String
+  source           String       @default("Вживую")
   status           ReviewStatus @default(PENDING)
   verifiedPurchase Boolean      @default(false)
   helpful          Int          @default(0)

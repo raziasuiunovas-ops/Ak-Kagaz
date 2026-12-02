@@ -40,6 +40,8 @@ export class ReviewsService {
         rating: dto.rating,
         title: dto.title,
         comment: dto.comment,
+        authorName: dto.authorName,
+        source: dto.source || 'Вживую',
         status: 'PENDING',
       },
       include: {

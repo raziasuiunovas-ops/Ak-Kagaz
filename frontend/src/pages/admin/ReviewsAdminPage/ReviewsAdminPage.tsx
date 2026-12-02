@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect } from 'react';
 import { StatCard } from '@/components/StatCard';
 import { reviewsApi, Review, ReviewStats } from '@/services/reviews.api';
+import { ReviewFormModal } from './ReviewFormModal';
 import styles from './ReviewsAdminPage.module.css';
 
 export function ReviewsAdminPage() {
@@ -12,6 +13,8 @@ export function ReviewsAdminPage() {
   const [filterStatus, setFilterStatus] = useState<string>('');
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [showFormModal, setShowFormModal] = useState(false);
+  const [editingReview, setEditingReview] = useState<Review | null>(null);
   const [moderationNotes, setModerationNotes] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
 
@@ -125,6 +128,36 @@ export function ReviewsAdminPage() {
     setShowModal(true);
   };
 
+  const handleCreateReview = () => {
+    setEditingReview(null);
+    setShowFormModal(true);
+  };
+
+  const handleEditReview = (review: Review) => {
+    setEditingReview(review);
+    setShowFormModal(true);
+  };
+
+  const handleFormSubmit = async (data: {
+    authorName: string;
+    source: string;
+    rating: number;
+    title?: string;
+    comment?: string;
+  }) => {
+    if (editingReview) {
+      // Редактирование существующего отзыва
+      await reviewsApi.updateReview(editingReview.id, data);
+    } else {
+      // Создание нового отзыва
+      await reviewsApi.createReview(data);
+    }
+    await loadReviews();
+    await loadStats();
+    setShowFormModal(false);
+    setEditingReview(null);
+  };
+
   const getStatusBadge = (status: string) => {
     const badges = {
       PENDING: { text: 'На модерации', className: styles.badgePending },
@@ -151,6 +184,9 @@ export function ReviewsAdminPage() {
     <div className={styles.page}>
       <div className={styles.header}>
         <h1 className={styles.title}>Управление отзывами</h1>
+        <button onClick={handleCreateReview} className={styles.btnCreate}>
+          + Создать отзыв
+        </button>
       </div>
 
       {/* Statistics Cards */}
@@ -209,6 +245,7 @@ export function ReviewsAdminPage() {
             <thead>
               <tr>
                 <th>Автор</th>
+                <th>Источник</th>
                 <th>Оценка</th>
                 <th>Отзыв</th>
                 <th>Товар</th>
@@ -220,9 +257,9 @@ export function ReviewsAdminPage() {
             <tbody>
               {reviews.map((review) => (
                 <tr key={review.id}>
+                  <td>{review.authorName}</td>
                   <td>
-                    {review.user?.profile?.firstName || 'Аноним'}{' '}
-                    {review.user?.profile?.lastName || ''}
+                    <span className={styles.sourceBadge}>{review.source}</span>
                   </td>
                   <td>{renderStars(review.rating)}</td>
                   <td className={styles.commentCell}>
@@ -237,6 +274,13 @@ export function ReviewsAdminPage() {
                   <td>{getStatusBadge(review.status)}</td>
                   <td>{new Date(review.createdAt).toLocaleDateString('ru-RU')}</td>
                   <td className={styles.actions}>
+                    <button
+                      onClick={() => handleEditReview(review)}
+                      className={styles.btnEdit}
+                      title="Редактировать"
+                    >
+                      ✎
+                    </button>
                     {review.status === 'PENDING' && (
                       <>
                         <button
@@ -358,6 +402,18 @@ export function ReviewsAdminPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Review Form Modal (Create/Edit) */}
+      {showFormModal && (
+        <ReviewFormModal
+          review={editingReview}
+          onClose={() => {
+            setShowFormModal(false);
+            setEditingReview(null);
+          }}
+          onSubmit={handleFormSubmit}
+        />
       )}
     </div>
   );

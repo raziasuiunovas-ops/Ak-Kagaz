@@ -31,11 +31,10 @@ export function CheckoutPage() {
   const cart = useCart();
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
   const [createdOrderId, setCreatedOrderId] = useState(() => sessionStorage.getItem('ak-kagaz-pending-checkout-order') ?? '');
-  const [addressId, setAddressId] = useState('');
   const [pickupLocationId, setPickupLocationId] = useState('');
-  const [useNewAddress, setUseNewAddress] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(false);
+  const [phone, setPhone] = useState('+996 ');
 
   const addresses = useQuery({
     queryKey: ['checkout', 'addresses'],
@@ -46,6 +45,44 @@ export function CheckoutPage() {
     queryFn: () => apiClient.get<PickupLocation[]>('/orders/pickup-locations'),
   });
 
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let value = e.target.value;
+    
+    // Если пользователь пытается удалить все, оставляем +996
+    if (value.length < 5) {
+      setPhone('+996 ');
+      return;
+    }
+    
+    // Если пользователь начинает вводить не с +996, добавляем его
+    if (!value.startsWith('+996')) {
+      value = '+996 ' + value.replace(/^\+?\d{0,3}\s*/, '');
+    }
+    
+    // Убираем все нецифровые символы кроме + и пробелов
+    value = value.replace(/[^\d+\s]/g, '');
+    
+    // Форматируем номер: +996 XXX XXX XXX
+    if (value.length > 5) {
+      const numbers = value.substring(5).replace(/\s/g, '');
+      let formatted = '+996 ';
+      
+      if (numbers.length > 0) {
+        formatted += numbers.substring(0, 3);
+      }
+      if (numbers.length > 3) {
+        formatted += ' ' + numbers.substring(3, 6);
+      }
+      if (numbers.length > 6) {
+        formatted += ' ' + numbers.substring(6, 9);
+      }
+      
+      setPhone(formatted);
+    } else {
+      setPhone(value);
+    }
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSubmitting(true);
@@ -54,8 +91,8 @@ export function CheckoutPage() {
     try {
       let currentOrderId = createdOrderId;
       if (!currentOrderId) {
-        let selectedAddressId = addressId;
-        if (deliveryType === 'delivery' && (useNewAddress || !selectedAddressId)) {
+        let selectedAddressId = '';
+        if (deliveryType === 'delivery') {
           const address = await apiClient.post<Address>('/users/me/addresses', {
             label: String(form.get('label') || ''),
             addressLine1: String(form.get('addressLine1') || ''),
@@ -98,7 +135,6 @@ export function CheckoutPage() {
     return <div className={styles.checkoutPage}><Container size="narrow"><BackButton fallback="/cart" /><ErrorState message={t('checkout.emptyCart')} onRetry={() => navigate('/cart')} /></Container></div>;
   }
 
-  const savedAddresses = addresses.data ?? [];
   const pickupLocations = locations.data ?? [];
 
   return (
@@ -124,26 +160,27 @@ export function CheckoutPage() {
           {deliveryType === 'delivery' ? (
             <section className={styles.section}>
               <h2 className={styles.sectionTitle}>{t('checkout.address')}</h2>
-              {savedAddresses.length > 0 && !useNewAddress && (
-                <>
-                  <label className={styles.formGroup}>
-                    <span className={styles.label}>{t('checkout.savedAddress')}</span>
-                    <select className={styles.input} value={addressId || savedAddresses[0]?.id || ''} onChange={(event) => setAddressId(event.target.value)}>
-                      {savedAddresses.map((address) => <option key={address.id} value={address.id}>{address.label || address.addressLine1}, {address.city}</option>)}
-                    </select>
-                  </label>
-                  <button type="button" className={styles.textButton} onClick={() => setUseNewAddress(true)}>{t('checkout.addAddress')}</button>
-                </>
-              )}
-              {(useNewAddress || savedAddresses.length === 0) && (
-                <div className={styles.formGrid}>
-                  <label className={styles.formGroup}><span className={styles.label}>{t('checkout.addressLabel')}</span><input className={styles.input} name="label" maxLength={50} /></label>
-                  <label className={styles.formGroup}><span className={styles.label}>{t('checkout.city')}</span><input className={styles.input} name="city" required maxLength={100} /></label>
-                  <label className={`${styles.formGroup} ${styles.fullWidth}`}><span className={styles.label}>{t('checkout.streetAddress')}</span><input className={styles.input} name="addressLine1" required maxLength={200} autoComplete="street-address" /></label>
-                  <label className={styles.formGroup}><span className={styles.label}>{t('checkout.region')}</span><input className={styles.input} name="region" maxLength={100} /></label>
-                  {savedAddresses.length > 0 && <button type="button" className={styles.textButton} onClick={() => setUseNewAddress(false)}>{t('checkout.useSavedAddress')}</button>}
-                </div>
-              )}
+              <div className={styles.formGrid}>
+                <label className={`${styles.formGroup} ${styles.fullWidth}`}>
+                  <span className={styles.label}>{t('checkout.streetAddress')}</span>
+                  <input 
+                    className={styles.input} 
+                    name="addressLine1" 
+                    required 
+                    maxLength={200} 
+                    autoComplete="street-address"
+                    placeholder={t('checkout.addressPlaceholder')}
+                  />
+                </label>
+                <label className={styles.formGroup}>
+                  <span className={styles.label}>{t('checkout.city')}</span>
+                  <input className={styles.input} name="city" required maxLength={100} />
+                </label>
+                <label className={styles.formGroup}>
+                  <span className={styles.label}>{t('checkout.region')}</span>
+                  <input className={styles.input} name="region" maxLength={100} />
+                </label>
+              </div>
             </section>
           ) : (
             <section className={styles.section}>
@@ -171,7 +208,18 @@ export function CheckoutPage() {
               </label>
               <label className={`${styles.formGroup} ${styles.fullWidth}`}>
                 <span className={styles.label}>{t('checkout.phone')}</span>
-                <input className={styles.input} name="phone" type="tel" required maxLength={20} autoComplete="tel" placeholder="+996 XXX XXX XXX" />
+                <input 
+                  className={styles.input} 
+                  name="phone" 
+                  type="tel" 
+                  required 
+                  value={phone}
+                  onChange={handlePhoneChange}
+                  minLength={14}
+                  maxLength={16}
+                  autoComplete="tel" 
+                  placeholder="+996 XXX XXX XXX" 
+                />
               </label>
               <label className={`${styles.formGroup} ${styles.fullWidth}`}>
                 <span className={styles.label}>{t('checkout.comment')}</span>
