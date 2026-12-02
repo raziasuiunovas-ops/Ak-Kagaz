@@ -296,13 +296,26 @@ export class PaymentsService {
 
     const payment = await this.prisma.payment.findUnique({ where: { providerPaymentId: paymentId }, include: { order: true } });
     if (!payment || payment.provider !== PaymentProvider.FINIK) throw new NotFoundException('Payment not found');
+    
     const receivedAmount = Number(body.amount ?? body.fields?.amount);
     const fieldAmount = Number(body.fields?.amount ?? body.amount);
     const transactionTime = Number(body.transactionDate);
     const transactionIsInWindow = Number.isFinite(transactionTime) && transactionTime >= payment.createdAt.getTime() && (!payment.expiresAt || transactionTime <= payment.expiresAt.getTime());
+    
+    this.logger.log('💰 Payment validation:');
+    this.logger.log(`  Received amount: ${receivedAmount}`);
+    this.logger.log(`  Expected amount: ${Number(payment.amount)}`);
+    this.logger.log(`  Field amount: ${fieldAmount}`);
+    this.logger.log(`  Currency: ${body.currency}`);
+    this.logger.log(`  Transaction in window: ${transactionIsInWindow}`);
+    this.logger.log(`  Payment status: ${payment.status}`);
+    
     if (!Number.isFinite(receivedAmount) || receivedAmount !== Number(payment.amount) || fieldAmount !== Number(payment.amount) || (body.currency !== undefined && body.currency !== 'KGS') || !transactionIsInWindow || payment.currency !== payment.order.currency || payment.currency !== 'KGS') {
+      this.logger.error('❌ Payment validation failed');
       throw new BadRequestException('Payment amount or currency does not match the order');
     }
+    
+    this.logger.log('✅ Payment validation passed');
 
     try {
       let orderUpdated = false;
