@@ -92,16 +92,26 @@ export function CheckoutPage() {
       if (!currentOrderId) {
         const form = new FormData(event.currentTarget);
         let selectedAddressId = '';
+        
+        console.log('=== CREATING ORDER ===');
+        console.log('Delivery type:', deliveryType);
+        console.log('Pickup location ID:', pickupLocationId);
+        
         if (deliveryType === 'delivery') {
-          const address = await apiClient.post<Address>('/users/me/addresses', {
+          console.log('Creating delivery address...');
+          const addressData = {
             label: String(form.get('label') || ''),
             addressLine1: String(form.get('addressLine1') || ''),
             city: String(form.get('city') || ''),
             region: String(form.get('region') || ''),
             country: 'KG',
             isDefault: addresses.data?.length === 0,
-          });
+          };
+          console.log('Address data:', addressData);
+          
+          const address = await apiClient.post<Address>('/users/me/addresses', addressData);
           selectedAddressId = address.id;
+          console.log('Address created:', selectedAddressId);
         }
         
         // Собираем контактные данные и комментарий
@@ -111,20 +121,37 @@ export function CheckoutPage() {
           phone: String(form.get('phone') || ''),
           comment: String(form.get('comment') || ''),
         };
+        console.log('Contact info:', contactInfo);
         
-        const order = await apiClient.post<{ id: string }>('/orders', {
+        const orderData = {
           fulfillmentType: deliveryType === 'delivery' ? 'DELIVERY' : 'PICKUP',
           ...(deliveryType === 'delivery' ? { deliveryAddressId: selectedAddressId } : { pickupLocationId }),
-          ...contactInfo, // Добавляем контактные данные в заказ
-        });
+          ...contactInfo,
+        };
+        console.log('Creating order with data:', orderData);
+        
+        const order = await apiClient.post<{ id: string }>('/orders', orderData);
         currentOrderId = order.id;
+        console.log('Order created:', currentOrderId);
         sessionStorage.setItem('ak-kagaz-pending-checkout-order', currentOrderId);
         setCreatedOrderId(currentOrderId);
       }
+      
+      console.log('Creating payment for order:', currentOrderId);
       const payment = await apiClient.post<{ paymentUrl: string }>('/payments/finik', { orderId: currentOrderId, locale });
+      console.log('Payment URL received:', payment.paymentUrl);
       window.location.assign(payment.paymentUrl);
-    } catch (error) {
-      console.error('Checkout error:', error);
+    } catch (error: any) {
+      console.error('=== CHECKOUT ERROR ===');
+      console.error('Error object:', error);
+      console.error('Error message:', error?.message);
+      console.error('Error response:', error?.response);
+      console.error('Error data:', error?.response?.data);
+      console.error('=====================');
+      
+      // Показываем более детальную ошибку пользователю
+      alert(`Ошибка оформления заказа:\n${error?.message || error?.response?.data?.message || 'Неизвестная ошибка'}\n\nПроверьте консоль браузера (F12) для подробностей.`);
+      
       setSubmitError(true);
       setIsSubmitting(false);
     }
