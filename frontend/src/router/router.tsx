@@ -18,6 +18,7 @@ const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPasswordPage').then(
 const GoogleCallbackPage = lazy(() => import('@/pages/GoogleCallbackPage').then((module) => ({ default: module.GoogleCallbackPage })));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage/ProfilePage').then((module) => ({ default: module.ProfilePage })));
 const OrderHistoryPage = lazy(() => import('@/pages/OrderHistoryPage/OrderHistoryPage').then((module) => ({ default: module.OrderHistoryPage })));
+const OrderDetailPage = lazy(() => import('@/pages/OrderDetailPage/OrderDetailPage').then((module) => ({ default: module.OrderDetailPage })));
 const AboutPage = lazy(() => import('@/pages/AboutPage/AboutPage').then((module) => ({ default: module.AboutPage })));
 const ContactsPage = lazy(() => import('@/pages/ContactsPage/ContactsPage').then((module) => ({ default: module.ContactsPage })));
 const DeliveryPage = lazy(() => import('@/pages/DeliveryPage/DeliveryPage').then((module) => ({ default: module.DeliveryPage })));
@@ -125,6 +126,10 @@ export const router = createBrowserRouter([
       {
         path: 'profile/orders',
         element: <AuthRoute><OrderHistoryPage /></AuthRoute>,
+      },
+      {
+        path: 'profile/orders/:orderId',
+        element: <AuthRoute><OrderDetailPage /></AuthRoute>,
       },
 
       // Info Pages

@@ -1,0 +1,247 @@
+.orderDetailPage {
+  padding: 2rem 0;
+  min-height: 60vh;
+}
+
+.header {
+  margin: 1.5rem 0 2rem;
+}
+
+.headerTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.date {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: #6b7280;
+}
+
+.statusBadge {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  white-space: nowrap;
+}
+
+.statusPENDING {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.statusCONFIRMED {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.statusPROCESSING {
+  background-color: #e0e7ff;
+  color: #3730a3;
+}
+
+.statusSHIPPED {
+  background-color: #fce7f3;
+  color: #831843;
+}
+
+.statusDELIVERED {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.statusCANCELLED {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.section {
+  padding: 1.5rem;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+}
+
+.sectionTitle {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.infoItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.infoLabel {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.infoValue {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: #f9fafb;
+  border-radius: 0.5rem;
+}
+
+.itemImage {
+  width: 5rem;
+  height: 5rem;
+  background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+  border-radius: 0.5rem;
+  flex-shrink: 0;
+}
+
+.itemInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.itemName {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #2563eb;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: color 0.15s ease;
+}
+
+.itemName:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.itemQuantity {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.itemTotal {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 400px;
+  margin-left: auto;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  font-size: 0.9375rem;
+  color: #6b7280;
+}
+
+.summaryRow span:last-child {
+  font-weight: 600;
+  color: #111827;
+}
+
+.summaryTotal {
+  padding-top: 0.75rem;
+  border-top: 2px solid #e5e7eb;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.summaryTotal span:last-child {
+  color: #2563eb;
+}
+
+@media (max-width: 600px) {
+  .orderDetailPage {
+    padding: 1.25rem 0 2rem;
+  }
+
+  .header {
+    margin: 1rem 0 1.5rem;
+  }
+
+  .headerTop {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .title {
+    font-size: clamp(1.25rem, 6vw, 1.75rem);
+  }
+
+  .statusBadge {
+    align-self: flex-start;
+  }
+
+  .section {
+    padding: 1rem;
+  }
+
+  .infoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .item {
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .itemImage {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .summary {
+    max-width: 100%;
+  }
+}
