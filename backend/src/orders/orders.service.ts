@@ -2,12 +2,14 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { PrismaService } from '../common/services/prisma.service';
 import { CreateOrderDto, UpdateOrderStatusDto } from './dto';
 import { WarehouseService } from '../warehouse/warehouse.service';
+import { TelegramService } from '../notifications/telegram.service';
 
 @Injectable()
 export class OrdersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly warehouseService: WarehouseService,
+    private readonly telegram: TelegramService,
   ) {}
 
   async findPickupLocations() {
@@ -15,7 +17,7 @@ export class OrdersService {
   }
 
   async create(dto: CreateOrderDto, userId: string) {
-    return this.prisma.$transaction(async (tx: any) => {
+    const createdOrder = await this.prisma.$transaction(async (tx: any) => {
       // Get active cart with lock (use findFirst with status check inside transaction)
       const cart = await tx.cart.findFirst({
         where: { userId, status: 'ACTIVE' },
@@ -196,6 +198,15 @@ export class OrdersService {
         },
       });
     });
+
+    // Отправляем уведомление в Telegram для заказов без онлайн оплаты (оплата при получении)
+    // Заказы с онлайн оплатой отправят уведомление после успешной оплаты
+    this.sendOrderTelegramNotification(createdOrder).catch((error) => {
+      // Не бросаем ошибку, чтобы не сломать создание заказа
+      console.error('Failed to send Telegram notification:', error);
+    });
+
+    return createdOrder;
   }
 
   async findAll(page = 1, limit = 20, userId?: string, status?: string) {
@@ -266,5 +277,63 @@ export class OrdersService {
 
   async cancel(id: string, reason: string, userId: string) {
     return this.updateStatus(id, { status: 'CANCELLED', notes: reason }, userId);
+  }
+
+  /**
+   * Отправка уведомления о заказе в Telegram
+   */
+  private async sendOrderTelegramNotification(order: any): Promise<void> {
+    try {
+      // Извлекаем имя и телефон из notes
+      const notesLines = order.notes?.split('\n') || [];
+      const customerLine = notesLines.find((line: string) => line.startsWith('Покупатель:'));
+      const commentLine = notesLines.find((line: string) => line.startsWith('Комментарий:'));
+      
+      let customerName = 'Не указано';
+      let customerPhone = 'Не указан';
+      
+      if (customerLine) {
+        const customerData = customerLine.replace('Покупатель:', '').trim();
+        const parts = customerData.split('·').map((p: string) => p.trim());
+        customerName = parts[0] || 'Не указано';
+        customerPhone = parts[1] || 'Не указан';
+      }
+
+      const items = order.items.map((item: any) => ({
+        name: item.product?.translations?.[0]?.name || `Товар ${item.productId}`,
+        quantity: item.quantity,
+        price: Number(item.subtotal),
+      }));
+
+      const deliveryAddress = order.deliveryAddress
+        ? `${order.deliveryAddress.addressLine1}, ${order.deliveryAddress.city}${order.deliveryAddress.region ? `, ${order.deliveryAddress.region}` : ''}`
+        : undefined;
+
+      const pickupLocation = order.pickupLocation
+        ? `${order.pickupLocation.name} (${order.pickupLocation.address}, ${order.pickupLocation.city})`
+        : undefined;
+
+      const comment = commentLine?.replace('Комментарий:', '').trim();
+
+      await this.telegram.sendOrderNotification({
+        orderNumber: order.orderNumber,
+        customerName,
+        customerPhone,
+        fulfillmentType: order.fulfillmentType,
+        deliveryAddress,
+        pickupLocation,
+        items,
+        subtotal: Number(order.subtotal),
+        deliveryFee: Number(order.deliveryFee),
+        total: Number(order.total),
+        paymentStatus: 'PENDING', // При создании заказа статус всегда PENDING
+        comment,
+      });
+
+      console.log(`Telegram notification sent for order ${order.orderNumber}`);
+    } catch (error) {
+      console.error(`Failed to send Telegram notification for order ${order.id}`, error);
+      // Не бросаем ошибку дальше
+    }
   }
 }

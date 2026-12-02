@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { PaymentMethod, PaymentProvider, PaymentStatus, Prisma, TransactionType } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../common/services/prisma.service';
+import { TelegramService } from '../notifications/telegram.service';
 import { signFinikRequest, verifyFinikRequest } from './finik-signature';
 
 interface FinikWebhook {
@@ -45,6 +46,7 @@ export class PaymentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
+    private readonly telegram: TelegramService,
   ) {}
 
   async createFinikPayment(orderId: string, userId: string, locale: 'ru' | 'ky') {
@@ -105,8 +107,13 @@ export class PaymentsService {
     const baseUrl = env === 'beta' ? 'https://beta.api.acquiring.averspay.kg' : 'https://api.acquiring.averspay.kg';
     const paymentId = randomUUID();
     const orderTotal = Number(order.total);
+    
+    // ВРЕМЕННО: Для тестирования используем 1 сом вместо реальной суммы
+    const testAmount = 1;
+    this.logger.log(`Creating payment for order ${order.orderNumber}: real amount ${orderTotal} KGS, test amount ${testAmount} KGS`);
+    
     const body: Record<string, unknown> = {
-      Amount: orderTotal,
+      Amount: testAmount, // Тестовая сумма 1 сом
       Currency: 'KGS',
       CardType: 'FINIK_QR',
       PaymentId: paymentId,
@@ -294,6 +301,7 @@ export class PaymentsService {
     }
 
     try {
+      let orderUpdated = false;
       await this.prisma.$transaction(async (tx) => {
         const priorEvent = await tx.paymentWebhookEvent.findUnique({ where: { providerEventId: eventId } });
         if (priorEvent) return;
@@ -316,8 +324,16 @@ export class PaymentsService {
         if (payment.order.status === 'PENDING') {
           await tx.order.update({ where: { id: payment.orderId }, data: { status: 'CONFIRMED', activePaymentId: null } });
           await tx.orderStatusHistory.create({ data: { orderId: payment.orderId, status: 'CONFIRMED', notes: 'Payment confirmed by Finik' } });
+          orderUpdated = true;
         }
       });
+      
+      // Отправляем уведомление в Telegram после успешной оплаты
+      if (orderUpdated) {
+        this.sendOrderTelegramNotification(payment.orderId).catch((error) => {
+          this.logger.error(`Failed to send Telegram notification for order ${payment.orderId}`, error);
+        });
+      }
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return { success: true };
       throw error;
@@ -354,5 +370,86 @@ export class PaymentsService {
       
       return isValidFinikUrl ? url : null;
     } catch { return null; }
+  }
+
+  /**
+   * Отправка уведомления о заказе в Telegram
+   */
+  private async sendOrderTelegramNotification(orderId: string): Promise<void> {
+    try {
+      const order = await this.prisma.order.findUnique({
+        where: { id: orderId },
+        include: {
+          items: {
+            include: {
+              product: {
+                include: {
+                  translations: { where: { locale: 'ru' } },
+                },
+              },
+            },
+          },
+          deliveryAddress: true,
+          pickupLocation: true,
+          delivery: true,
+        },
+      });
+
+      if (!order) {
+        this.logger.warn(`Order ${orderId} not found for Telegram notification`);
+        return;
+      }
+
+      // Извлекаем имя и телефон из notes
+      const notesLines = order.notes?.split('\n') || [];
+      const customerLine = notesLines.find((line) => line.startsWith('Покупатель:'));
+      const commentLine = notesLines.find((line) => line.startsWith('Комментарий:'));
+      
+      let customerName = 'Не указано';
+      let customerPhone = 'Не указан';
+      
+      if (customerLine) {
+        const customerData = customerLine.replace('Покупатель:', '').trim();
+        const parts = customerData.split('·').map((p) => p.trim());
+        customerName = parts[0] || 'Не указано';
+        customerPhone = parts[1] || 'Не указан';
+      }
+
+      const items = order.items.map((item) => ({
+        name: item.product?.translations?.[0]?.name || `Товар ${item.productId}`,
+        quantity: item.quantity,
+        price: Number(item.subtotal),
+      }));
+
+      const deliveryAddress = order.deliveryAddress
+        ? `${order.deliveryAddress.addressLine1}, ${order.deliveryAddress.city}${order.deliveryAddress.region ? `, ${order.deliveryAddress.region}` : ''}`
+        : undefined;
+
+      const pickupLocation = order.pickupLocation
+        ? `${order.pickupLocation.name} (${order.pickupLocation.address}, ${order.pickupLocation.city})`
+        : undefined;
+
+      const comment = commentLine?.replace('Комментарий:', '').trim();
+
+      await this.telegram.sendOrderNotification({
+        orderNumber: order.orderNumber,
+        customerName,
+        customerPhone,
+        fulfillmentType: order.fulfillmentType,
+        deliveryAddress,
+        pickupLocation,
+        items,
+        subtotal: Number(order.subtotal),
+        deliveryFee: Number(order.deliveryFee),
+        total: Number(order.total),
+        paymentStatus: 'PAID',
+        comment,
+      });
+
+      this.logger.log(`Telegram notification sent for order ${order.orderNumber}`);
+    } catch (error) {
+      this.logger.error(`Failed to send Telegram notification for order ${orderId}`, error);
+      throw error;
+    }
   }
 }

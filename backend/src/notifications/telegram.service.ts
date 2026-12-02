@@ -91,4 +91,63 @@ export class TelegramService {
 
     return this.sendMessage(text);
   }
+
+  /**
+   * Отправка уведомления о новом заказе
+   */
+  async sendOrderNotification(order: {
+    orderNumber: string;
+    customerName: string;
+    customerPhone: string;
+    fulfillmentType: 'DELIVERY' | 'PICKUP';
+    deliveryAddress?: string;
+    pickupLocation?: string;
+    items: Array<{ name: string; quantity: number; price: number }>;
+    subtotal: number;
+    deliveryFee: number;
+    total: number;
+    paymentStatus: 'PAID' | 'PENDING';
+    comment?: string;
+  }): Promise<boolean> {
+    const emoji = order.fulfillmentType === 'DELIVERY' ? '🚚' : '🏪';
+    const statusEmoji = order.paymentStatus === 'PAID' ? '✅' : '⏳';
+    
+    let message = `
+${emoji} <b>НОВЫЙ ЗАКАЗ ${order.orderNumber}</b>
+
+${statusEmoji} <b>Статус оплаты:</b> ${order.paymentStatus === 'PAID' ? 'ОПЛАЧЕНО' : 'ОПЛАТА ПРИ ПОЛУЧЕНИИ'}
+
+👤 <b>Клиент:</b>
+   Имя: ${order.customerName}
+   Телефон: <code>${order.customerPhone}</code>
+
+📦 <b>Способ получения:</b> ${order.fulfillmentType === 'DELIVERY' ? 'Доставка' : 'Самовывоз'}
+${order.fulfillmentType === 'DELIVERY' && order.deliveryAddress 
+  ? `   📍 Адрес: ${order.deliveryAddress}` 
+  : ''}
+${order.fulfillmentType === 'PICKUP' && order.pickupLocation 
+  ? `   📍 Пункт выдачи: ${order.pickupLocation}` 
+  : ''}
+
+🛒 <b>Товары:</b>`;
+
+    for (const item of order.items) {
+      message += `\n   • ${item.name} × ${item.quantity} = ${item.price.toLocaleString('ru-RU')} сом`;
+    }
+
+    message += `
+
+💰 <b>Итого:</b>
+   Товары: ${order.subtotal.toLocaleString('ru-RU')} сом
+   Доставка: ${order.deliveryFee.toLocaleString('ru-RU')} сом
+   <b>ВСЕГО: ${order.total.toLocaleString('ru-RU')} сом</b>`;
+
+    if (order.comment) {
+      message += `\n\n💬 <b>Комментарий:</b>\n${order.comment}`;
+    }
+
+    message = message.trim();
+    
+    return this.sendMessage(message);
+  }
 }
