@@ -9,32 +9,35 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     const nodeEnv = config.get<string>('NODE_ENV');
     const isProduction = nodeEnv === 'production';
     
-    // Determine base URL based on environment
     const baseUrl = isProduction
       ? config.get<string>('NEXT_PUBLIC_SITE_URL') || 'https://ak-kagaz.vercel.app'
       : config.get<string>('NEXT_PUBLIC_APP_URL') || 'http://localhost:4000';
     
-    // Construct callback URL: baseUrl + /api/auth/google/callback
     const callbackURL = config.get<string>('GOOGLE_CALLBACK_URL') 
       || `${baseUrl}/api/auth/google/callback`;
 
     const clientID = config.get<string>('GOOGLE_CLIENT_ID');
     const clientSecret = config.get<string>('GOOGLE_CLIENT_SECRET');
 
-    // Check if credentials are configured
+    // Debug logging
+    console.log('[GoogleStrategy] Environment:', nodeEnv);
+    console.log('[GoogleStrategy] Base URL:', baseUrl);
+    console.log('[GoogleStrategy] Callback URL:', callbackURL);
+    console.log('[GoogleStrategy] Client ID exists:', !!clientID);
+    console.log('[GoogleStrategy] Client Secret exists:', !!clientSecret);
+    console.log('[GoogleStrategy] Client ID value:', clientID?.substring(0, 20) + '...');
+    
     if (!clientID || !clientSecret) {
-      console.error('[GoogleStrategy] Missing Google OAuth credentials');
-      console.error('[GoogleStrategy] GOOGLE_CLIENT_ID:', clientID ? 'set' : 'NOT SET');
-      console.error('[GoogleStrategy] GOOGLE_CLIENT_SECRET:', clientSecret ? 'set' : 'NOT SET');
-      console.error('[GoogleStrategy] Please configure these in Vercel environment variables');
+      throw new Error('Google OAuth credentials not configured in environment variables');
     }
 
     super({
-      clientID: clientID || 'missing',
-      clientSecret: clientSecret || 'missing',
+      clientID,
+      clientSecret,
       callbackURL,
       scope: ['email', 'profile'],
     });
+  }
   }
 
   validate(
