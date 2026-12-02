@@ -181,12 +181,19 @@ export class PaymentsService {
     }
 
     const location = response.headers.get('location');
-    if (response.status !== 302 || !location || new URL(location).origin !== 'https://qr.finik') {
+    // Finik может вернуть https://qr.finik или https://qr.finik.kg
+    const isValidFinikUrl = location && (
+      new URL(location).origin === 'https://qr.finik' || 
+      new URL(location).origin === 'https://qr.finik.kg' ||
+      new URL(location).hostname.endsWith('.finik.kg')
+    );
+    
+    if (response.status !== 302 || !isValidFinikUrl) {
       await this.prisma.$transaction([
         this.prisma.payment.update({ where: { id: payment.id }, data: { status: PaymentStatus.FAILED, failedAt: new Date(), failureReason: 'Provider rejected payment initialization' } }),
         this.prisma.order.updateMany({ where: { id: orderId, activePaymentId: paymentId }, data: { activePaymentId: null } }),
       ]);
-      this.logger.warn(`Finik rejected payment initialization (${response.status}) for payment ${payment.id}`);
+      this.logger.warn(`Finik rejected payment initialization (${response.status}, location: ${location}) for payment ${payment.id}`);
       throw new BadGatewayException('Payment provider could not prepare the payment');
     }
 
@@ -337,7 +344,15 @@ export class PaymentsService {
     if (!metadata) return null;
     try {
       const url = JSON.parse(metadata).paymentUrl;
-      return typeof url === 'string' && new URL(url).origin === 'https://qr.finik' ? url : null;
+      if (typeof url !== 'string') return null;
+      
+      // Проверяем что это валидный URL от Finik
+      const parsed = new URL(url);
+      const isValidFinikUrl = parsed.origin === 'https://qr.finik' || 
+                             parsed.origin === 'https://qr.finik.kg' ||
+                             parsed.hostname.endsWith('.finik.kg');
+      
+      return isValidFinikUrl ? url : null;
     } catch { return null; }
   }
 }
