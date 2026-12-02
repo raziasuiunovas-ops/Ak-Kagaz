@@ -134,6 +134,14 @@
   color: #6b7280;
 }
 
+.moreItems {
+  margin: 0;
+  padding-left: 5rem;
+  font-size: 0.875rem;
+  color: #6b7280;
+  font-style: italic;
+}
+
 .orderFooter {
   display: flex;
   justify-content: space-between;

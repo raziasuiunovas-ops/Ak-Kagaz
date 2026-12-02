@@ -311,6 +311,7 @@ const translationsRu: Record<string, string> = {
   // Orders
   'orders.title': 'История заказов',
   'orders.empty': 'У вас пока нет заказов',
+  'orders.loadError': 'Не удалось загрузить заказы',
   'orders.orderNumber': 'Заказ №',
   'orders.status': 'Статус',
   'orders.date': 'Дата',
@@ -653,6 +654,7 @@ const translationsKy: Record<string, string> = {
   // Orders
   'orders.title': 'Буюртмалар тарыхы',
   'orders.empty': 'Учурда буюртмаларыңыз жок',
+  'orders.loadError': 'Буюртмаларды жүктөө мүмкүн болгон жок',
   'orders.orderNumber': 'Буюртма №',
   'orders.status': 'Статус',
   'orders.date': 'Дата',
