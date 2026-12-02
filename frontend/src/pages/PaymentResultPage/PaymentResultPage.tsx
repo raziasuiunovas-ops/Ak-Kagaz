@@ -61,7 +61,9 @@ export function PaymentResultPage({ variant }: PaymentResultProps) {
       ? t('payment.failedTitle')
       : t('payment.pendingTitle');
   const message = confirmed
-    ? t('payment.successMessage')
+    ? (locale === 'ru' 
+        ? 'Спасибо за ваш заказ! Наш менеджер свяжется с вами в ближайшее время для уточнения деталей доставки.' 
+        : 'Буюртмаңыз үчүн рахмат! Биздин менеджер жакынкы убакта жеткирүү чөйрөлөрүн так айтуу үчүн сиз менен байланышат.')
     : showFailure
       ? t('payment.failedMessage')
       : t('payment.pendingMessage');
@@ -85,6 +87,20 @@ export function PaymentResultPage({ variant }: PaymentResultProps) {
         )}
         {retryError && <p className={styles.error} role="alert">{t('payment.retryError')}</p>}
         <div className={styles.actions}>
+          {confirmed && (
+            <>
+              <Link className={styles.primaryButton} to={`/profile/orders/${payment.data?.orderId}`}>
+                {locale === 'ru' ? 'Посмотреть заказ' : 'Буюртманы көрүү'}
+              </Link>
+              <button 
+                className={styles.secondaryButton} 
+                onClick={() => window.print()}
+                type="button"
+              >
+                {locale === 'ru' ? 'Скачать чек' : 'Чекти жүктөө'}
+              </button>
+            </>
+          )}
           {terminalFailure && <button className={styles.retryButton} type="button" onClick={() => void retryPayment()} disabled={retrying}>{retrying ? t('payment.retrying') : t('payment.retry')}</button>}
           <Link className={styles.storeButton} to="/catalog">{t('payment.backToStore')}</Link>
         </div>

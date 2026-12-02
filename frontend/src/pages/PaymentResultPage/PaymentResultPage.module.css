@@ -40,9 +40,15 @@
 .details dt { color: #647584; }
 .details dd { margin: 0; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
 .actions { display: flex; flex-direction: column; gap: 0.75rem; }
-.storeButton, .retryButton { display: block; min-height: 3rem; padding: 0.85rem 1.1rem; border: 0; border-radius: 0.7rem; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; }
+.primaryButton, .secondaryButton, .storeButton, .retryButton { display: block; min-height: 3rem; padding: 0.85rem 1.1rem; border: 0; border-radius: 0.7rem; font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; text-align: center; transition: all 0.15s ease; }
+.primaryButton { color: #fff; background: #26577c; }
+.primaryButton:hover { background: #1e4460; }
+.secondaryButton { color: #26577c; background: #eaf1f6; }
+.secondaryButton:hover { background: #dde8ef; }
 .storeButton { color: #fff; background: #26577c; }
+.storeButton:hover { background: #1e4460; }
 .retryButton { color: #26577c; background: #eaf1f6; }
+.retryButton:hover { background: #dde8ef; }
 .retryButton:disabled { opacity: 0.65; cursor: progress; }
 .error { color: #a8342b; }
 
@@ -51,4 +57,35 @@
 
 @media (prefers-reduced-motion: reduce) {
   .iconSuccess, .spinner { animation: none; }
+}
+
+/* Print styles for receipt */
+@media print {
+  .page {
+    background: white;
+    padding: 0;
+    min-height: auto;
+  }
+
+  .card {
+    box-shadow: none;
+    border: none;
+    max-width: 100%;
+  }
+
+  .actions {
+    display: none;
+  }
+
+  .spinner {
+    display: none;
+  }
+
+  .iconPending, .iconFailed {
+    display: none;
+  }
+
+  .iconSuccess {
+    animation: none;
+  }
 }
