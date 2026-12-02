@@ -278,7 +278,8 @@ export class PaymentsService {
     const eventId = typeof body.id === 'string' ? body.id : transactionId;
     const normalizedStatus = typeof body.status === 'string' ? body.status.toLowerCase() : '';
     if (!eventId) throw new BadRequestException('Unsupported payment notification');
-    if (normalizedStatus !== 'success') {
+    // Finik может отправлять "success" или "succeeded"
+    if (normalizedStatus !== 'success' && normalizedStatus !== 'succeeded') {
       const linkedPayment = paymentId
         ? await this.prisma.payment.findUnique({ where: { providerPaymentId: paymentId }, select: { id: true } })
         : null;
