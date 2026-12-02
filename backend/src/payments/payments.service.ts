@@ -110,9 +110,10 @@ export class PaymentsService {
     
     // Для тестирования используем 1 сом
     const testAmount = 1;
+    const paymentAmount = testAmount; // Сумма которую сохраняем в БД и отправляем в Finik
     
     const body: Record<string, unknown> = {
-      Amount: testAmount,
+      Amount: paymentAmount,
       Currency: 'KGS',
       CardType: 'FINIK_QR',
       PaymentId: paymentId,
@@ -159,12 +160,12 @@ export class PaymentsService {
           orderId,
           provider: PaymentProvider.FINIK,
           method: PaymentMethod.ONLINE_TRANSFER,
-          amount: orderTotal,
+          amount: paymentAmount, // Используем тестовую сумму
           currency: 'KGS',
           status: PaymentStatus.PROCESSING,
           providerPaymentId: paymentId,
           expiresAt: new Date(now.getTime() + 30 * 60 * 1000),
-          transactions: { create: { type: TransactionType.AUTHORIZATION, amount: orderTotal, currency: 'KGS', status: PaymentStatus.PROCESSING } },
+          transactions: { create: { type: TransactionType.AUTHORIZATION, amount: paymentAmount, currency: 'KGS', status: PaymentStatus.PROCESSING } },
         },
       });
     } catch (error) {
