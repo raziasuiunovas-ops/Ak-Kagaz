@@ -250,20 +250,32 @@ export class PaymentsService {
     ));
     const signature = normalizedHeaders.signature;
     const timestamp = normalizedHeaders['x-api-timestamp'];
+    
+    this.logger.log('🔐 Checking signature...');
     let env: 'beta' | 'production';
     try {
       env = resolveFinikEnvironment(this.config.get<string>('FINIK_ENV'), this.config.get<string>('NODE_ENV'));
-    } catch {
+      this.logger.log(`📍 Environment: ${env}`);
+    } catch (error) {
+      this.logger.error('❌ Failed to resolve Finik environment:', error);
       throw new UnauthorizedException('Invalid payment notification');
     }
-    if (!signature || !timestamp) throw new UnauthorizedException('Invalid payment notification');
+    
+    if (!signature || !timestamp) {
+      this.logger.error('❌ Missing signature or timestamp');
+      throw new UnauthorizedException('Invalid payment notification');
+    }
+    
     const timestampValue = Number(timestamp);
     if (!Number.isFinite(timestampValue) || Math.abs(Date.now() - timestampValue) > 5 * 60 * 1000) {
+      this.logger.error('❌ Invalid or expired timestamp');
       throw new UnauthorizedException('Invalid payment notification');
     }
 
     const requestHeaders = Object.fromEntries(Object.entries(normalizedHeaders).map(([key, value]) => [key === 'host' ? 'Host' : key, value]));
     const queryStringParameters = Object.fromEntries(Object.entries(query).map(([key, value]) => [key, Array.isArray(value) ? value.join(',') : value]));
+    
+    this.logger.log('🔍 Verifying signature...');
     const verified = verifyFinikRequest({
       httpMethod: 'POST',
       path,
@@ -271,15 +283,28 @@ export class PaymentsService {
       queryStringParameters,
       body: body as Record<string, unknown>,
     }, FINIK_PUBLIC_KEYS[env], signature);
-    if (!verified) throw new UnauthorizedException('Invalid payment notification');
+    
+    if (!verified) {
+      this.logger.error('❌ Signature verification failed');
+      throw new UnauthorizedException('Invalid payment notification');
+    }
+    this.logger.log('✅ Signature verified');
 
     const paymentId = typeof body.fields?.paymentId === 'string' ? body.fields.paymentId : '';
     const transactionId = typeof body.transactionId === 'string' ? body.transactionId : '';
     const eventId = typeof body.id === 'string' ? body.id : transactionId;
     const normalizedStatus = typeof body.status === 'string' ? body.status.toLowerCase() : '';
-    if (!eventId) throw new BadRequestException('Unsupported payment notification');
+    
+    this.logger.log(`📋 Webhook data: paymentId=${paymentId}, transactionId=${transactionId}, status=${normalizedStatus}`);
+    
+    if (!eventId) {
+      this.logger.error('❌ Missing event ID');
+      throw new BadRequestException('Unsupported payment notification');
+    }
+    
     // Finik может отправлять "success" или "succeeded"
     if (normalizedStatus !== 'success' && normalizedStatus !== 'succeeded') {
+      this.logger.log(`⚠️ Non-success status: ${normalizedStatus}`);
       const linkedPayment = paymentId
         ? await this.prisma.payment.findUnique({ where: { providerPaymentId: paymentId }, select: { id: true } })
         : null;
@@ -293,10 +318,22 @@ export class PaymentsService {
       }
       return { success: true };
     }
-    if (!paymentId || !transactionId) throw new BadRequestException('Unsupported payment notification');
+    
+    if (!paymentId || !transactionId) {
+      this.logger.error('❌ Missing paymentId or transactionId');
+      throw new BadRequestException('Unsupported payment notification');
+    }
+    
+    this.logger.log(`🔍 Looking for payment: ${paymentId}`);
 
     const payment = await this.prisma.payment.findUnique({ where: { providerPaymentId: paymentId }, include: { order: true } });
-    if (!payment || payment.provider !== PaymentProvider.FINIK) throw new NotFoundException('Payment not found');
+    
+    if (!payment || payment.provider !== PaymentProvider.FINIK) {
+      this.logger.error(`❌ Payment not found or wrong provider: ${paymentId}`);
+      throw new NotFoundException('Payment not found');
+    }
+    
+    this.logger.log(`✅ Found payment: ${payment.id} for order ${payment.order.orderNumber}`);
     
     const receivedAmount = Number(body.amount ?? body.fields?.amount ?? 0);
     const fieldAmount = Number(body.fields?.amount ?? body.amount ?? 0);
@@ -343,48 +380,79 @@ export class PaymentsService {
     }
     
     this.logger.log('✅ Payment validation passed');
+    this.logger.log(`🔄 Processing transaction for payment ${payment.id}...`);
 
     try {
       let orderUpdated = false;
       await this.prisma.$transaction(async (tx) => {
         const priorEvent = await tx.paymentWebhookEvent.findUnique({ where: { providerEventId: eventId } });
-        if (priorEvent) return;
+        if (priorEvent) {
+          this.logger.log(`⚠️ Webhook event ${eventId} already processed`);
+          return;
+        }
+        
+        this.logger.log(`📝 Creating webhook event record...`);
         await tx.paymentWebhookEvent.create({
           data: { paymentId: payment.id, provider: PaymentProvider.FINIK, providerEventId: eventId, eventType: 'success', status: 'COMPLETED', payload: JSON.stringify(body), processedAt: new Date() },
         });
-        if (payment.status === PaymentStatus.COMPLETED) return;
+        
+        if (payment.status === PaymentStatus.COMPLETED) {
+          this.logger.log(`⚠️ Payment already completed`);
+          return;
+        }
+        
         const expiredCancellation = payment.status === PaymentStatus.CANCELLED && payment.failureReason === 'Payment link expired';
         if (payment.status !== PaymentStatus.PENDING && payment.status !== PaymentStatus.PROCESSING && !expiredCancellation) {
+          this.logger.error(`❌ Payment is no longer payable, status: ${payment.status}`);
           throw new BadRequestException('Payment is no longer payable');
         }
+        
+        this.logger.log(`💳 Updating payment status to COMPLETED...`);
         const changed = await tx.payment.updateMany({
           where: { id: payment.id, status: expiredCancellation ? PaymentStatus.CANCELLED : { in: [PaymentStatus.PENDING, PaymentStatus.PROCESSING] } },
           data: { status: PaymentStatus.COMPLETED, providerTransactionId: transactionId, completedAt: new Date() },
         });
         this.logger.log(`✅ Payment status updated, changed count: ${changed.count}`);
-        if (changed.count === 0) return;
+        
+        if (changed.count === 0) {
+          this.logger.warn(`⚠️ Payment not updated (possibly race condition)`);
+          return;
+        }
+        
+        this.logger.log(`📝 Creating capture transaction...`);
         await tx.paymentTransaction.create({
           data: { paymentId: payment.id, type: TransactionType.CAPTURE, amount: payment.amount, currency: payment.currency, providerTransactionId: transactionId, status: PaymentStatus.COMPLETED, metadata: JSON.stringify({ finikEventId: eventId }) },
         });
         if (payment.order.status === 'PENDING') {
+          this.logger.log(`📦 Updating order ${payment.orderId} to CONFIRMED...`);
           await tx.order.update({ where: { id: payment.orderId }, data: { status: 'CONFIRMED', activePaymentId: null } });
           await tx.orderStatusHistory.create({ data: { orderId: payment.orderId, status: 'CONFIRMED', notes: 'Payment confirmed by Finik' } });
           orderUpdated = true;
-          this.logger.log(`📦 Order ${payment.orderId} status updated to CONFIRMED`);
+          this.logger.log(`✅ Order ${payment.orderId} status updated to CONFIRMED`);
         }
       });
+      
+      this.logger.log(`✅ Transaction completed successfully`);
       
       // Отправляем уведомление в Telegram после успешной оплаты
       if (orderUpdated) {
         this.logger.log(`📱 Sending Telegram notification for order ${payment.orderId}`);
         this.sendOrderTelegramNotification(payment.orderId).catch((error) => {
-          this.logger.error(`Failed to send Telegram notification for order ${payment.orderId}`, error);
+          this.logger.error(`❌ Failed to send Telegram notification for order ${payment.orderId}`, error);
         });
+      } else {
+        this.logger.log(`⚠️ Order was not updated, skipping Telegram notification`);
       }
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return { success: true };
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        this.logger.log(`⚠️ Duplicate webhook event (already processed)`);
+        return { success: true };
+      }
+      this.logger.error(`❌ Error processing webhook:`, error);
       throw error;
     }
+    
+    this.logger.log(`🎉 Webhook processed successfully!`);
     return { success: true };
   }
 
