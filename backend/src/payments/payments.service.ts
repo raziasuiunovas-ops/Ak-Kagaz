@@ -117,7 +117,7 @@ export class PaymentsService {
       Currency: 'KGS',
       CardType: 'FINIK_QR',
       PaymentId: paymentId,
-      RedirectUrl: `${siteUrl.replace(/\/$/, '')}/payment/success?paymentId=${encodeURIComponent(paymentId)}`,
+      RedirectUrl: `${siteUrl.replace(/\/$/, '')}/payment/success`,
       Lang: locale,
       Data: {
         accountId,
