@@ -34,6 +34,16 @@ export class PaymentsController {
   async getPublicStatus(@Param('paymentId') paymentId: string) {
     return this.paymentsService.getPublicStatus(paymentId);
   }
+  
+  @Get('webhook/finik/test')
+  @HttpCode(HttpStatus.OK)
+  async testWebhookEndpoint() {
+    return {
+      status: 'ok',
+      message: 'Webhook endpoint is accessible',
+      timestamp: new Date().toISOString(),
+    };
+  }
 
   @Post('webhook/finik')
   @HttpCode(HttpStatus.OK)
@@ -53,16 +63,6 @@ export class PaymentsController {
       (req.originalUrl as string).split('?')[0],
       req.query,
     );
-  }
-  
-  @Get('webhook/finik/test')
-  @HttpCode(HttpStatus.OK)
-  async testWebhookEndpoint() {
-    return {
-      status: 'ok',
-      message: 'Webhook endpoint is accessible',
-      timestamp: new Date().toISOString(),
-    };
   }
 
   @Get(':id')
