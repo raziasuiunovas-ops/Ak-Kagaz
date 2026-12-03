@@ -65,10 +65,19 @@ export function AboutPage() {
                 src={`${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${storeInfo.imageUrl}`}
                 alt={locale === 'ru' ? storeInfo.titleRu : storeInfo.titleKy}
                 className={styles.storeImage}
+                onError={(e) => {
+                  // Fallback если изображение не загрузилось
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                  const placeholder = target.nextElementSibling as HTMLDivElement;
+                  if (placeholder) placeholder.style.display = 'block';
+                }}
               />
-            ) : (
-              <div className={styles.imagePlaceholder} />
-            )}
+            ) : null}
+            <div 
+              className={styles.imagePlaceholder} 
+              style={{ display: storeInfo?.imageUrl ? 'none' : 'block' }}
+            />
           </div>
 
           <section className={styles.section}>

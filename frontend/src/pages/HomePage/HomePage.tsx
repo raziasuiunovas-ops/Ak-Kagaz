@@ -234,10 +234,19 @@ export function HomePage() {
                   alt={locale === 'ru' ? storeInfo.titleRu : storeInfo.titleKy}
                   className={styles.aboutImage}
                   loading="lazy"
+                  onError={(e) => {
+                    // Fallback если изображение не загрузилось
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                    const placeholder = target.nextElementSibling as HTMLDivElement;
+                    if (placeholder) placeholder.style.display = 'block';
+                  }}
                 />
-              ) : (
-                <div className={styles.aboutImagePlaceholder} />
-              )}
+              ) : null}
+              <div 
+                className={styles.aboutImagePlaceholder} 
+                style={{ display: storeInfo?.imageUrl ? 'none' : 'block' }}
+              />
             </div>
           </div>
         </Container>
