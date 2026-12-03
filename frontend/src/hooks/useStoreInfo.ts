@@ -90,7 +90,7 @@ export function useUploadStoreInfoImage() {
   return useMutation({
     mutationFn: async (file: File) => {
       // Step 1: Get presigned URL from backend
-      const { uploadUrl, fileUrl } = await api.post<{ uploadUrl: string; fileUrl: string; key: string }>(
+      const { uploadUrl, fileUrl, key } = await api.post<{ uploadUrl: string; fileUrl: string; key: string }>(
         '/store-info/get-upload-url',
         {
           filename: file.name,
@@ -115,7 +115,11 @@ export function useUploadStoreInfoImage() {
 
       console.log('Upload success:', fileUrl);
 
-      return { imageUrl: fileUrl, filename: file.name };
+      // Extract filename from key for proxy URL
+      const filename = key.split('/').pop();
+      const proxyUrl = `/api/store-info/image/${filename}`;
+
+      return { imageUrl: proxyUrl, filename: file.name };
     },
   });
 }

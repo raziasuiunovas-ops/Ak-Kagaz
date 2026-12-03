@@ -10,7 +10,9 @@ import {
   UseInterceptors,
   UploadedFile,
   BadRequestException,
+  Res,
 } from '@nestjs/common';
+import { Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { StoreInfoService } from './store-info.service';
@@ -148,6 +150,38 @@ export class StoreInfoController {
       return { signedUrl };
     } catch (error: any) {
       throw new BadRequestException(`Failed to generate signed URL: ${error?.message || 'Unknown error'}`);
+    }
+  }
+
+  @Get('image/:key(*)')
+  async getImage(@Param('key') key: string, @Res() res: Response) {
+    try {
+      const { GetObjectCommand } = require('@aws-sdk/client-s3');
+      const { S3Client } = require('@aws-sdk/client-s3');
+      
+      const s3Client = new S3Client({
+        endpoint: process.env.AWS_ENDPOINT_URL_S3,
+        region: process.env.AWS_REGION || 'eu-central-1',
+        credentials: {
+          accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+          secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+        },
+        forcePathStyle: true,
+      });
+
+      const command = new GetObjectCommand({
+        Bucket: process.env.NEON_STORAGE_BUCKET || 'assets',
+        Key: `store-info/${key}`,
+      });
+
+      const response = await s3Client.send(command);
+      
+      res.setHeader('Content-Type', response.ContentType || 'image/png');
+      res.setHeader('Cache-Control', 'public, max-age=31536000');
+      
+      response.Body.pipe(res);
+    } catch (error: any) {
+      throw new BadRequestException(`Failed to get image: ${error?.message || 'Unknown error'}`);
     }
   }
 }
