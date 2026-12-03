@@ -33,7 +33,22 @@ async function bootstrap() {
   );
 
   app.enableCors({
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps, Postman, webhooks)
+      if (!origin) return callback(null, true);
+      
+      // Allow Finik webhook
+      if (origin.includes('finik') || origin.includes('averspay')) {
+        return callback(null, true);
+      }
+      
+      // Allow configured origins
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      
+      callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
   });
 
