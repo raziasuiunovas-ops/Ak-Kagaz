@@ -5,13 +5,17 @@ import {
   Logger,
 } from '@nestjs/common';
 import { PrismaService } from '../common/services/prisma.service';
+import { StorageService } from '../common/services/storage.service';
 import { CreateStoreInfoDto, UpdateStoreInfoDto } from './dto';
 
 @Injectable()
 export class StoreInfoService {
   private readonly logger = new Logger(StoreInfoService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storageService: StorageService,
+  ) {}
 
   async findAll() {
     try {
@@ -55,9 +59,17 @@ export class StoreInfoService {
   }
 
   async update(id: string, updateDto: UpdateStoreInfoDto) {
-    await this.findOne(id); // Check if exists
+    const existing = await this.findOne(id); // Check if exists
 
     try {
+      // If updating image and old image exists, delete it from storage
+      if (updateDto.imageUrl && existing.imageUrl && updateDto.imageUrl !== existing.imageUrl) {
+        // Only delete if it's from our storage (starts with endpoint URL)
+        if (existing.imageUrl.includes('neon.tech')) {
+          await this.storageService.deleteFile(existing.imageUrl);
+        }
+      }
+
       return await this.prisma.storeInfo.update({
         where: { id },
         data: updateDto,
@@ -69,9 +81,14 @@ export class StoreInfoService {
   }
 
   async remove(id: string) {
-    await this.findOne(id); // Check if exists
+    const existing = await this.findOne(id); // Check if exists
 
     try {
+      // Delete image from storage if exists
+      if (existing.imageUrl && existing.imageUrl.includes('neon.tech')) {
+        await this.storageService.deleteFile(existing.imageUrl);
+      }
+
       return await this.prisma.storeInfo.delete({
         where: { id },
       });
