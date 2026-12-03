@@ -492,6 +492,224 @@ export class PaymentsService {
   }
 
   /**
+   * Проверка статуса платежа напрямую через Finik API
+   * Используется как fallback если webhook не пришел
+   */
+  async checkFinikPaymentStatus(paymentId: string): Promise<{ status: string; completed: boolean }> {
+    this.logger.log(`🔍 Checking Finik payment status for: ${paymentId}`);
+    
+    const payment = await this.prisma.payment.findUnique({
+      where: { providerPaymentId: paymentId },
+      include: { order: true },
+    });
+    
+    if (!payment) {
+      this.logger.error(`❌ Payment not found: ${paymentId}`);
+      throw new NotFoundException('Payment not found');
+    }
+    
+    // Если платеж уже завершен, возвращаем статус
+    if (payment.status === PaymentStatus.COMPLETED) {
+      this.logger.log(`✅ Payment already completed: ${paymentId}`);
+      return { status: 'COMPLETED', completed: true };
+    }
+    
+    // Если платеж отменен или провален, не проверяем
+    if (payment.status === PaymentStatus.CANCELLED || payment.status === PaymentStatus.FAILED) {
+      this.logger.log(`⚠️ Payment ${paymentId} has final status: ${payment.status}`);
+      return { status: payment.status, completed: false };
+    }
+    
+    const env = resolveFinikEnvironment(this.config.get<string>('FINIK_ENV'), this.config.get<string>('NODE_ENV'));
+    const apiKey = this.config.get<string>('FINIK_API_KEY')?.trim();
+    const privateKey = this.config.get<string>('FINIK_PRIVATE_KEY')?.replace(/\\n/g, '\n').trim();
+    
+    if (!apiKey || !privateKey) {
+      this.logger.error('❌ Finik credentials not configured');
+      throw new BadGatewayException('Finik is not configured');
+    }
+    
+    const baseUrl = env === 'beta' ? 'https://beta.api.acquiring.averspay.kg' : 'https://api.acquiring.averspay.kg';
+    const timestamp = Date.now().toString();
+    const host = new URL(baseUrl).host;
+    
+    // Создаем подпись для GET запроса
+    const signature = signFinikRequest({
+      httpMethod: 'GET',
+      path: `/v1/payment/${paymentId}`,
+      headers: { Host: host, 'x-api-key': apiKey, 'x-api-timestamp': timestamp },
+      queryStringParameters: null,
+      body: null,
+    }, privateKey);
+    
+    try {
+      this.logger.log(`📡 Requesting payment status from Finik API...`);
+      const response = await fetch(`${baseUrl}/v1/payment/${paymentId}`, {
+        method: 'GET',
+        headers: {
+          'Host': host,
+          'x-api-key': apiKey,
+          'x-api-timestamp': timestamp,
+          'signature': signature,
+        },
+        signal: AbortSignal.timeout(10_000),
+      });
+      
+      if (!response.ok) {
+        this.logger.error(`❌ Finik API returned error: ${response.status}`);
+        return { status: payment.status, completed: false };
+      }
+      
+      const data = await response.json();
+      this.logger.log(`📋 Finik API response:`, JSON.stringify(data));
+      
+      // Проверяем статус из ответа
+      const finikStatus = typeof data.status === 'string' ? data.status.toLowerCase() : '';
+      const isSuccess = finikStatus === 'success' || finikStatus === 'succeeded' || finikStatus === 'completed';
+      
+      if (isSuccess && data.transactionId) {
+        this.logger.log(`✅ Payment confirmed by Finik API, processing...`);
+        
+        // Обрабатываем платеж напрямую, минуя webhook (у нас уже есть подтверждение от API)
+        try {
+          let orderUpdated = false;
+          await this.prisma.$transaction(async (tx) => {
+            // Создаем специальное событие для API check
+            const eventId = `api-check-${paymentId}-${Date.now()}`;
+            const priorEvent = await tx.paymentWebhookEvent.findUnique({ where: { providerEventId: eventId } });
+            if (priorEvent) {
+              this.logger.log(`⚠️ API check event ${eventId} already processed`);
+              return;
+            }
+            
+            this.logger.log(`📝 Creating API check event record...`);
+            await tx.paymentWebhookEvent.create({
+              data: { 
+                paymentId: payment.id, 
+                provider: PaymentProvider.FINIK, 
+                providerEventId: eventId, 
+                eventType: 'api_check', 
+                status: 'COMPLETED', 
+                payload: JSON.stringify(data), 
+                processedAt: new Date() 
+              },
+            });
+            
+            if (payment.status === PaymentStatus.COMPLETED) {
+              this.logger.log(`⚠️ Payment already completed`);
+              return;
+            }
+            
+            const expiredCancellation = payment.status === PaymentStatus.CANCELLED && payment.failureReason === 'Payment link expired';
+            if (payment.status !== PaymentStatus.PENDING && payment.status !== PaymentStatus.PROCESSING && !expiredCancellation) {
+              this.logger.error(`❌ Payment is no longer payable, status: ${payment.status}`);
+              return;
+            }
+            
+            this.logger.log(`💳 Updating payment status to COMPLETED...`);
+            const changed = await tx.payment.updateMany({
+              where: { id: payment.id, status: expiredCancellation ? PaymentStatus.CANCELLED : { in: [PaymentStatus.PENDING, PaymentStatus.PROCESSING] } },
+              data: { status: PaymentStatus.COMPLETED, providerTransactionId: data.transactionId, completedAt: new Date() },
+            });
+            this.logger.log(`✅ Payment status updated, changed count: ${changed.count}`);
+            
+            if (changed.count === 0) {
+              this.logger.warn(`⚠️ Payment not updated (possibly race condition)`);
+              return;
+            }
+            
+            this.logger.log(`📝 Creating capture transaction...`);
+            await tx.paymentTransaction.create({
+              data: { 
+                paymentId: payment.id, 
+                type: TransactionType.CAPTURE, 
+                amount: payment.amount, 
+                currency: payment.currency, 
+                providerTransactionId: data.transactionId, 
+                status: PaymentStatus.COMPLETED, 
+                metadata: JSON.stringify({ source: 'api_check' }) 
+              },
+            });
+            
+            if (payment.order.status === 'PENDING') {
+              this.logger.log(`📦 Updating order ${payment.orderId} to CONFIRMED...`);
+              await tx.order.update({ 
+                where: { id: payment.orderId }, 
+                data: { status: 'CONFIRMED', activePaymentId: null } 
+              });
+              await tx.orderStatusHistory.create({ 
+                data: { orderId: payment.orderId, status: 'CONFIRMED', notes: 'Payment confirmed by API check' } 
+              });
+              orderUpdated = true;
+              this.logger.log(`✅ Order ${payment.orderId} status updated to CONFIRMED`);
+            }
+          });
+          
+          this.logger.log(`✅ Transaction completed successfully`);
+          
+          // Отправляем уведомление в Telegram после успешной оплаты
+          if (orderUpdated) {
+            this.logger.log(`📱 Sending Telegram notification for order ${payment.orderId}`);
+            this.sendOrderTelegramNotification(payment.orderId).catch((error) => {
+              this.logger.error(`❌ Failed to send Telegram notification for order ${payment.orderId}`, error);
+            });
+          }
+          
+          return { status: 'COMPLETED', completed: true };
+        } catch (error) {
+          this.logger.error(`❌ Error processing API check:`, error);
+          return { status: payment.status, completed: false };
+        }
+      }
+      
+      this.logger.log(`⚠️ Payment not completed yet, status: ${finikStatus}`);
+      return { status: payment.status, completed: false };
+      
+    } catch (error) {
+      this.logger.error(`❌ Error checking Finik payment status:`, error);
+      return { status: payment.status, completed: false };
+    }
+  }
+  
+  /**
+   * Автоматическая проверка всех незавершенных платежей
+   * Запускается периодически для обработки пропущенных вебхуков
+   */
+  async checkPendingPayments(): Promise<void> {
+    this.logger.log(`🔄 Checking all pending payments...`);
+    
+    try {
+      // Находим все платежи в статусе PENDING или PROCESSING, которые не истекли
+      const pendingPayments = await this.prisma.payment.findMany({
+        where: {
+          provider: PaymentProvider.FINIK,
+          status: { in: [PaymentStatus.PENDING, PaymentStatus.PROCESSING] },
+          expiresAt: { gt: new Date() },
+          createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) }, // Последний час
+        },
+        include: { order: true },
+      });
+      
+      this.logger.log(`📋 Found ${pendingPayments.length} pending payments to check`);
+      
+      for (const payment of pendingPayments) {
+        try {
+          this.logger.log(`🔍 Checking payment ${payment.providerPaymentId}...`);
+          await this.checkFinikPaymentStatus(payment.providerPaymentId);
+          // Задержка между запросами чтобы не нагружать API
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        } catch (error) {
+          this.logger.error(`❌ Error checking payment ${payment.providerPaymentId}:`, error);
+        }
+      }
+      
+      this.logger.log(`✅ Finished checking pending payments`);
+    } catch (error) {
+      this.logger.error(`❌ Error in checkPendingPayments:`, error);
+    }
+  }
+
+  /**
    * Отправка уведомления о заказе в Telegram
    */
   private async sendOrderTelegramNotification(orderId: string): Promise<void> {

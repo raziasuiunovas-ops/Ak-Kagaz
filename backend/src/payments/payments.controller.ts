@@ -35,6 +35,33 @@ export class PaymentsController {
     return this.paymentsService.getPublicStatus(paymentId);
   }
   
+  @Post('check/:paymentId')
+  @UseGuards(JwtAuthGuard)
+  async checkPaymentStatus(@Param('paymentId') paymentId: string, @Request() req: any) {
+    // Проверяем что пользователь имеет доступ к этому платежу
+    const payment = await this.prisma.payment.findUnique({
+      where: { providerPaymentId: paymentId },
+      include: { order: true },
+    });
+    
+    if (!payment) throw new BadRequestException('Payment not found');
+    
+    const isAdmin = req.user.roles?.some((role: string) => ['ADMIN', 'SUPER_ADMIN'].includes(role));
+    if (!isAdmin && payment.order.userId !== req.user.userId) {
+      throw new ForbiddenException('You can only check your own payments');
+    }
+    
+    return this.paymentsService.checkFinikPaymentStatus(paymentId);
+  }
+  
+  @Post('check-pending')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  async checkPendingPayments() {
+    await this.paymentsService.checkPendingPayments();
+    return { success: true, message: 'Pending payments check completed' };
+  }
+  
   @Get('webhook/finik/test')
   @HttpCode(HttpStatus.OK)
   async testWebhookEndpoint() {

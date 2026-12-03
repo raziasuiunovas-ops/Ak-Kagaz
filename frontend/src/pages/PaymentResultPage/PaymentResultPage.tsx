@@ -24,22 +24,50 @@ export function PaymentResultPage({ variant }: PaymentResultProps) {
   const paymentId = searchParams.get('paymentId') ?? '';
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [checkMessage, setCheckMessage] = useState('');
+  
   const payment = useQuery({
     queryKey: ['public-payment', paymentId],
     queryFn: () => apiClient.get<PublicPayment>(`/payments/public/${encodeURIComponent(paymentId)}`),
     enabled: paymentId.length > 0,
     retry: 1,
-    refetchInterval: (query) => query.state.data?.status === 'COMPLETED' || query.state.data?.status === 'FAILED' || query.state.data?.status === 'CANCELLED' ? false : 2500,
+    refetchInterval: (query) => query.state.data?.status === 'COMPLETED' || query.state.data?.status === 'FAILED' || query.state.data?.status === 'CANCELLED' ? false : 5000,
   });
+  
   const confirmed = payment.data?.status === 'COMPLETED';
   const terminalFailure = payment.data?.status === 'FAILED';
   const serverConfirmedFailure = terminalFailure || payment.data?.status === 'CANCELLED';
+  const isPending = payment.data?.status === 'PENDING' || payment.data?.status === 'PROCESSING';
 
   useEffect(() => {
     if (confirmed && payment.data?.orderId === sessionStorage.getItem('ak-kagaz-pending-checkout-order')) {
       sessionStorage.removeItem('ak-kagaz-pending-checkout-order');
     }
   }, [confirmed, payment.data?.orderId]);
+
+  const checkPaymentStatus = async () => {
+    if (!paymentId || checking) return;
+    setChecking(true);
+    setCheckMessage('');
+    
+    try {
+      const result = await apiClient.post<{ status: string; completed: boolean }>(`/payments/check/${encodeURIComponent(paymentId)}`);
+      
+      if (result.completed) {
+        setCheckMessage(locale === 'ru' ? '✅ Платеж подтвержден!' : '✅ Төлөм ырасталды!');
+        // Обновляем данные платежа
+        await payment.refetch();
+      } else {
+        setCheckMessage(locale === 'ru' ? 'Платеж еще не завершен. Попробуйте через несколько секунд.' : 'Төлөм али бүтө элек. Бир нече секунддан кийин кайра аракет кылыңыз.');
+      }
+    } catch (error: any) {
+      console.error('Error checking payment status:', error);
+      setCheckMessage(error?.response?.data?.message || (locale === 'ru' ? 'Ошибка при проверке статуса' : 'Статусту текшерүүдө ката'));
+    } finally {
+      setChecking(false);
+    }
+  };
 
   const retryPayment = async () => {
     if (!payment.data?.orderId || !terminalFailure) return;
@@ -85,6 +113,7 @@ export function PaymentResultPage({ variant }: PaymentResultProps) {
             {confirmed && payment.data.completedAt && <div><dt>{t('payment.confirmed')}</dt><dd>{new Intl.DateTimeFormat(locale === 'ky' ? 'ky-KG' : 'ru-RU', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(payment.data.completedAt))}</dd></div>}
           </dl>
         )}
+        {checkMessage && <p className={styles.checkMessage}>{checkMessage}</p>}
         {retryError && <p className={styles.error} role="alert">{t('payment.retryError')}</p>}
         <div className={styles.actions}>
           {confirmed && (
@@ -100,6 +129,16 @@ export function PaymentResultPage({ variant }: PaymentResultProps) {
                 {locale === 'ru' ? 'Скачать чек' : 'Чекти жүктөө'}
               </button>
             </>
+          )}
+          {isPending && (
+            <button 
+              className={styles.checkButton} 
+              type="button" 
+              onClick={() => void checkPaymentStatus()} 
+              disabled={checking}
+            >
+              {checking ? (locale === 'ru' ? 'Проверяем...' : 'Текшерилүүдө...') : (locale === 'ru' ? 'Проверить статус вручную' : 'Статусту кол менен текшерүү')}
+            </button>
           )}
           {terminalFailure && <button className={styles.retryButton} type="button" onClick={() => void retryPayment()} disabled={retrying}>{retrying ? t('payment.retrying') : t('payment.retry')}</button>}
           <Link className={styles.storeButton} to="/catalog">{t('payment.backToStore')}</Link>
