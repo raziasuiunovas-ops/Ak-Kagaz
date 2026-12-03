@@ -140,4 +140,14 @@ export class StoreInfoController {
       throw new BadRequestException(`Failed to generate upload URL: ${error?.message || 'Unknown error'}`);
     }
   }
+
+  @Get('signed-url')
+  async getSignedUrl(@Param('url') url: string) {
+    try {
+      const signedUrl = await this.storageService.getPresignedReadUrl(decodeURIComponent(url));
+      return { signedUrl };
+    } catch (error: any) {
+      throw new BadRequestException(`Failed to generate signed URL: ${error?.message || 'Unknown error'}`);
+    }
+  }
 }

@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { ConfigService } from '@nestjs/config';
 
@@ -83,6 +83,7 @@ export class StorageService {
         Bucket: this.bucket,
         Key: key,
         ContentType: contentType,
+        ACL: 'public-read', // Make file publicly readable
       });
 
       // Generate presigned URL valid for 5 minutes
@@ -94,6 +95,35 @@ export class StorageService {
       return { uploadUrl, fileUrl, key };
     } catch (error) {
       this.logger.error('Failed to generate presigned URL', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Generate presigned URL for reading a file
+   * @param fileUrl Full URL of the file
+   * @returns Presigned URL valid for 1 hour
+   */
+  async getPresignedReadUrl(fileUrl: string): Promise<string> {
+    try {
+      // Extract key from URL
+      const url = new URL(fileUrl);
+      const pathParts = url.pathname.split('/');
+      pathParts.shift(); // Remove ''
+      pathParts.shift(); // Remove bucket name
+      const key = pathParts.join('/');
+
+      const command = new GetObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+      });
+
+      // Generate presigned URL valid for 1 hour
+      const signedUrl = await getSignedUrl(this.s3Client, command, { expiresIn: 3600 });
+
+      return signedUrl;
+    } catch (error) {
+      this.logger.error('Failed to generate presigned read URL', error);
       throw error;
     }
   }
