@@ -14,10 +14,12 @@ async function bootstrap() {
   // Required for rate limiting to work per-user instead of per-edge-server
   app.getHttpAdapter().getInstance().set('trust proxy', true);
 
-  // Serve static files from uploads directory
-  app.useStaticAssets(join(__dirname, '..', 'uploads'), {
-    prefix: '/uploads/',
-  });
+  // Serve static files from uploads directory (only in non-serverless environments)
+  if (!process.env.VERCEL) {
+    app.useStaticAssets(join(__dirname, '..', 'uploads'), {
+      prefix: '/uploads/',
+    });
+  }
 
   // Global prefix
   app.setGlobalPrefix('api');

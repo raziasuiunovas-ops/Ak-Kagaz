@@ -65,14 +65,16 @@ export class StoreInfoController {
   @Roles('admin', 'manager')
   @UseInterceptors(
     FileInterceptor('image', {
-      storage: diskStorage({
-        destination: './uploads/store-info',
-        filename: (req, file, callback) => {
-          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-          const ext = extname(file.originalname);
-          callback(null, `store-info-${uniqueSuffix}${ext}`);
-        },
-      }),
+      storage: process.env.VERCEL 
+        ? require('multer').memoryStorage() // Use memory storage on Vercel
+        : diskStorage({
+            destination: './uploads/store-info',
+            filename: (req, file, callback) => {
+              const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+              const ext = extname(file.originalname);
+              callback(null, `store-info-${uniqueSuffix}${ext}`);
+            },
+          }),
       fileFilter: (req, file, callback) => {
         if (!file.originalname.match(/\.(jpg|jpeg|png|gif|webp)$/)) {
           return callback(
@@ -90,6 +92,14 @@ export class StoreInfoController {
   uploadImage(@UploadedFile() file: Express.Multer.File) {
     if (!file) {
       throw new BadRequestException('No file uploaded');
+    }
+
+    // On Vercel, we can't save to disk - would need to upload to S3/Cloudinary
+    // For now, return error message
+    if (process.env.VERCEL) {
+      throw new BadRequestException(
+        'File upload is not supported on serverless deployment. Please use S3 or Cloudinary for image storage.'
+      );
     }
 
     return {
