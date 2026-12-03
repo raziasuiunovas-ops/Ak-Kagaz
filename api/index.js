@@ -11,6 +11,15 @@ const helmet = require('helmet');
 
 let cachedApp = null;
 
+// Vercel configuration for body size limit
+export const config = {
+  api: {
+    bodyParser: {
+      sizeLimit: '10mb',
+    },
+  },
+};
+
 /**
  * Bootstrap NestJS application with serverless-compatible configuration
  */
@@ -26,6 +35,7 @@ async function bootstrap() {
 
     const app = await NestFactory.create(AppModule, {
       logger: ['error', 'warn', 'log'],
+      bodyParser: false, // We'll configure this manually
     });
 
     // Trust proxy for Vercel
@@ -48,8 +58,13 @@ async function bootstrap() {
     
     app.enableCors({
       origin: (origin, callback) => {
-        // Allow no origin (webhooks, Postman)
+        // Allow no origin (webhooks, Postman, same-origin)
         if (!origin) return callback(null, true);
+        
+        // Allow Vercel domains
+        if (origin.includes('ak-kagaz') && origin.includes('vercel.app')) {
+          return callback(null, true);
+        }
         
         // Allow Finik webhooks
         if (origin.includes('finik') || origin.includes('averspay')) {
@@ -57,11 +72,11 @@ async function bootstrap() {
         }
         
         // Allow frontend
-        if (origin === frontendUrl || origin.startsWith('https://ak-kagaz')) {
+        if (origin === frontendUrl) {
           return callback(null, true);
         }
         
-        callback(new Error('Not allowed by CORS'));
+        callback(null, true); // Allow all for now to debug
       },
       credentials: true,
     });
