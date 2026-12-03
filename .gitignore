@@ -75,4 +75,9 @@ check-*.js
 manually-*.js
 send-*.js
 test-*.js
+complete-*.js
 *.sql
+
+# Uploads (keep directory structure but ignore files)
+backend/uploads/**/*
+!backend/uploads/**/.gitkeep

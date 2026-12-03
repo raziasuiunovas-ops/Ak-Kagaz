@@ -256,6 +256,15 @@
   border-radius: 1rem;
 }
 
+.aboutImage {
+  width: 100%;
+  max-width: 24rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 1rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
 /* Reviews Grid */
 .reviewsGrid {
   display: grid;

@@ -3,13 +3,17 @@ import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useInfoPageMetadata } from '@/hooks/usePageMetadata';
+import { useStoreInfoByKey } from '@/hooks/useStoreInfo';
 import styles from './AboutPage.module.css';
 
 export function AboutPage() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   
   // Set page metadata
   useInfoPageMetadata('meta.about.title', 'meta.about.description', '/about');
+
+  // Fetch store info
+  const { data: storeInfo } = useStoreInfoByKey('main');
 
   return (
     <div className={styles.aboutPage}>
@@ -19,18 +23,52 @@ export function AboutPage() {
 
         <div className={styles.content}>
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>О нас</h2>
+            <h2 className={styles.sectionTitle}>
+              {storeInfo ? (locale === 'ru' ? storeInfo.titleRu : storeInfo.titleKy) : 'О нас'}
+            </h2>
             <p className={styles.text}>
-              АК КАГАЗ — это современный интернет-магазин канцелярских товаров в городе Ош, Кыргызстан.
+              {storeInfo
+                ? locale === 'ru'
+                  ? storeInfo.descriptionRu
+                  : storeInfo.descriptionKy
+                : 'АК КАГАЗ — это современный интернет-магазин канцелярских товаров в городе Ош, Кыргызстан.'}
             </p>
-            <p className={styles.text}>
-              Мы предлагаем широкий ассортимент качественной продукции для офиса, учёбы и творчества.
-              Наша миссия — сделать покупку канцелярских товаров простой, удобной и доступной для каждого.
-            </p>
+            {storeInfo && (
+              <>
+                {storeInfo.address && (
+                  <p className={styles.text}>
+                    <strong>Адрес:</strong> {storeInfo.address}
+                  </p>
+                )}
+                {storeInfo.phone && (
+                  <p className={styles.text}>
+                    <strong>Телефон:</strong> {storeInfo.phone}
+                  </p>
+                )}
+                {storeInfo.email && (
+                  <p className={styles.text}>
+                    <strong>Email:</strong> {storeInfo.email}
+                  </p>
+                )}
+                {storeInfo.workingHours && (
+                  <p className={styles.text}>
+                    <strong>Часы работы:</strong> {storeInfo.workingHours}
+                  </p>
+                )}
+              </>
+            )}
           </section>
 
           <div className={styles.imageSection}>
-            <div className={styles.imagePlaceholder} />
+            {storeInfo?.imageUrl ? (
+              <img
+                src={`${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${storeInfo.imageUrl}`}
+                alt={locale === 'ru' ? storeInfo.titleRu : storeInfo.titleKy}
+                className={styles.storeImage}
+              />
+            ) : (
+              <div className={styles.imagePlaceholder} />
+            )}
           </div>
 
           <section className={styles.section}>

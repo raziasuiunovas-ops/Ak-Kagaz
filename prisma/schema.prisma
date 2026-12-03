@@ -1500,3 +1500,30 @@ model TwoFactorCode {
   @@index([expiresAt])
   @@map("two_factor_codes")
 }
+
+// ============================================================
+// DOMAIN 18: STORE INFORMATION
+// ============================================================
+
+model StoreInfo {
+  id          String   @id @default(cuid())
+  key         String   @unique // 'main' для основной информации
+  titleRu     String
+  titleKy     String
+  descriptionRu String @db.Text
+  descriptionKy String @db.Text
+  address     String?
+  phone       String?
+  email       String?
+  workingHours String?
+  imageUrl    String?  // Путь к загруженному изображению
+  latitude    Float?
+  longitude   Float?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([key])
+  @@index([isActive])
+  @@map("store_info")
+}

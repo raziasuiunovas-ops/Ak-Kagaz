@@ -51,6 +51,7 @@ const AIAssistantAdminPage = lazy(() => import('@/pages/admin/AIAssistantAdminPa
 const EmployeesPage = lazy(() => import('@/pages/admin/EmployeesPage/EmployeesPage').then((module) => ({ default: module.EmployeesPage })));
 const AnalyticsPage = lazy(() => import('@/pages/admin/AnalyticsPage/AnalyticsPage').then((module) => ({ default: module.AnalyticsPage })));
 const SettingsPage = lazy(() => import('@/pages/admin/SettingsPage/SettingsPage').then((module) => ({ default: module.SettingsPage })));
+const StoreInfoAdminPage = lazy(() => import('@/pages/admin/StoreInfoAdminPage/StoreInfoAdminPage').then((module) => ({ default: module.StoreInfoAdminPage })));
 
 export const router = createBrowserRouter([
   {
@@ -269,6 +270,10 @@ export const router = createBrowserRouter([
       {
         path: 'settings',
         element: <SettingsPage />,
+      },
+      {
+        path: 'store-info',
+        element: <StoreInfoAdminPage />,
       },
     ],
   },

@@ -20,6 +20,7 @@ import {
   useCategories,
   useProducts,
 } from '@/hooks';
+import { useStoreInfoByKey } from '@/hooks/useStoreInfo';
 import { isAuthenticated, getSessionId } from '@/utils/session';
 import { usePointerTilt } from '@/hooks/usePointerTilt';
 import styles from './HomePage.module.css';
@@ -36,6 +37,9 @@ export function HomePage() {
   });
   const authenticated = isAuthenticated();
   const sessionId = getSessionId();
+
+  // Fetch store info
+  const { data: storeInfo } = useStoreInfoByKey('main');
 
   // Fetch recommendations based on auth status
   const personalRecommendations = usePersonalRecommendations({
@@ -208,11 +212,15 @@ export function HomePage() {
         <Container size="wide">
           <div className={styles.aboutGrid}>
             <div className={styles.aboutContent}>
-              <h2 className={styles.sectionTitle}>{t('home.about.title')}</h2>
+              <h2 className={styles.sectionTitle}>
+                {storeInfo ? (locale === 'ru' ? storeInfo.titleRu : storeInfo.titleKy) : t('home.about.title')}
+              </h2>
               <p className={styles.aboutText}>
-                {/* Placeholder text */}
-                АК КАГАЗ — это современный интернет-магазин канцелярских товаров в городе Ош.
-                Мы предлагаем широкий ассортимент качественной продукции для офиса, учёбы и творчества.
+                {storeInfo
+                  ? locale === 'ru'
+                    ? storeInfo.descriptionRu
+                    : storeInfo.descriptionKy
+                  : 'АК КАГАЗ — это современный интернет-магазин канцелярских товаров в городе Ош. Мы предлагаем широкий ассортимент качественной продукции для офиса, учёбы и творчества.'}
               </p>
               <Link to="/about" className={styles.aboutLink}>
                 <span>{t('nav.about')}</span>
@@ -220,8 +228,16 @@ export function HomePage() {
               </Link>
             </div>
             <div className={styles.aboutVisual}>
-              {/* Placeholder for about image */}
-              <div className={styles.aboutImagePlaceholder} />
+              {storeInfo?.imageUrl ? (
+                <img
+                  src={`${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${storeInfo.imageUrl}`}
+                  alt={locale === 'ru' ? storeInfo.titleRu : storeInfo.titleKy}
+                  className={styles.aboutImage}
+                  loading="lazy"
+                />
+              ) : (
+                <div className={styles.aboutImagePlaceholder} />
+              )}
             </div>
           </div>
         </Container>

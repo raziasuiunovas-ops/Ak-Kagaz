@@ -90,6 +90,7 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
     { path: '/admin/ai-assistant', label: 'AI-ассистент', icon: 'smart_toy' },
     { path: '/admin/employees', label: 'Сотрудники', icon: 'badge' },
     { path: '/admin/analytics', label: 'Аналитика', icon: 'analytics' },
+    { path: '/admin/store-info', label: 'О магазине', icon: 'store' },
     { path: '/admin/settings', label: 'Настройки', icon: 'settings' },
   ];
 

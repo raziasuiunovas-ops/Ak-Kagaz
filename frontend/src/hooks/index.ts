@@ -17,6 +17,15 @@ export {
   useTrackView,
 } from './useRecommendations';
 export { useChat, useQuickQuestions, useChatHistory } from './useAI';
+export {
+  useStoreInfo,
+  useStoreInfoByKey,
+  useStoreInfoById,
+  useCreateStoreInfo,
+  useUpdateStoreInfo,
+  useDeleteStoreInfo,
+  useUploadStoreInfoImage,
+} from './useStoreInfo';
 
 // Auth Hooks
 export {

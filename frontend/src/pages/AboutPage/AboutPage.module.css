@@ -55,6 +55,15 @@
   border-radius: 1rem;
 }
 
+.storeImage {
+  width: 100%;
+  max-width: 48rem;
+  height: auto;
+  object-fit: cover;
+  border-radius: 1rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
 .features {
   display: grid;
   grid-template-columns: 1fr;
