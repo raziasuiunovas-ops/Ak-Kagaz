@@ -14,12 +14,20 @@ export function useStoreInfo() {
 
 // Fetch store info by key
 export function useStoreInfoByKey(key: string) {
-  return useQuery<StoreInfo>({
+  return useQuery<StoreInfo | null>({
     queryKey: ['store-info', key],
     queryFn: async () => {
-      return await api.get<StoreInfo>(`/store-info/key/${key}`);
+      try {
+        return await api.get<StoreInfo>(`/store-info/key/${key}`);
+      } catch (error) {
+        // Если запись не найдена, возвращаем null вместо ошибки
+        console.warn(`Store info with key "${key}" not found`, error);
+        return null;
+      }
     },
     enabled: !!key,
+    retry: 1, // Попытаться только один раз
+    staleTime: 1000 * 60 * 5, // Кешировать на 5 минут
   });
 }
 
