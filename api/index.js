@@ -5,9 +5,9 @@
  * It imports the compiled NestJS app module and bootstraps it for serverless execution.
  */
 
-const { NestFactory } = require('@nestjs/core');
-const { ValidationPipe } = require('@nestjs/common');
-const helmet = require('helmet');
+import { NestFactory } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
+import helmet from 'helmet';
 
 let cachedApp = null;
 
@@ -31,11 +31,10 @@ async function bootstrap() {
   try {
     // Import AppModule from compiled backend
     // Path is relative to project root on Vercel
-    const { AppModule } = require('../backend/dist/app.module');
+    const { AppModule } = await import('../backend/dist/app.module.js');
 
     const app = await NestFactory.create(AppModule, {
       logger: ['error', 'warn', 'log'],
-      bodyParser: false, // We'll configure this manually
     });
 
     // Trust proxy for Vercel
@@ -53,31 +52,9 @@ async function bootstrap() {
       })
     );
 
-    // CORS configuration
-    const frontendUrl = process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://ak-kagaz.vercel.app';
-    
+    // CORS configuration - allow all for Vercel
     app.enableCors({
-      origin: (origin, callback) => {
-        // Allow no origin (webhooks, Postman, same-origin)
-        if (!origin) return callback(null, true);
-        
-        // Allow Vercel domains
-        if (origin.includes('ak-kagaz') && origin.includes('vercel.app')) {
-          return callback(null, true);
-        }
-        
-        // Allow Finik webhooks
-        if (origin.includes('finik') || origin.includes('averspay')) {
-          return callback(null, true);
-        }
-        
-        // Allow frontend
-        if (origin === frontendUrl) {
-          return callback(null, true);
-        }
-        
-        callback(null, true); // Allow all for now to debug
-      },
+      origin: true, // Allow all origins
       credentials: true,
     });
 
@@ -107,7 +84,7 @@ async function bootstrap() {
 /**
  * Vercel serverless function handler
  */
-module.exports = async (req, res) => {
+export default async function handler(req, res) {
   try {
     const app = await bootstrap();
     const httpAdapter = app.getHttpAdapter();
@@ -123,4 +100,4 @@ module.exports = async (req, res) => {
       error: error.message,
     });
   }
-};
+}
