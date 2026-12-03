@@ -314,7 +314,7 @@ export function StoreInfoAdminPage() {
                   <div className={styles.imagePreview}>
                     <img
                       src={
-                        previewImage.startsWith('data:')
+                        previewImage.startsWith('data:') || previewImage.startsWith('http')
                           ? previewImage
                           : `${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${previewImage}`
                       }
@@ -375,7 +375,11 @@ export function StoreInfoAdminPage() {
               {item.imageUrl && (
                 <div className={styles.cardImage}>
                   <img
-                    src={`${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${item.imageUrl}`}
+                    src={
+                      item.imageUrl.startsWith('http')
+                        ? item.imageUrl
+                        : `${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${item.imageUrl}`
+                    }
                     alt={item.titleRu}
                   />
                 </div>

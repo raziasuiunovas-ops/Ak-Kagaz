@@ -128,20 +128,6 @@ export function ReviewsCarousel() {
             {reviews.length > 1 && prevReview && (
               <div className={`${styles.reviewCard} ${styles.sideCard} ${styles.leftCard} ${getCardSize(prevReview.comment)}`}>
                 <div className={styles.blur}>
-                  {prevReview.source && (
-                    <div className={styles.sourceBadge}>
-                      <span className={styles.sourceIcon}>
-                        {prevReview.source === '2ГИС' && '🗺️'}
-                        {prevReview.source === 'Google' && '🔍'}
-                        {prevReview.source === 'Яндекс' && 'Я'}
-                        {prevReview.source === 'Instagram' && '📷'}
-                        {prevReview.source === 'Facebook' && 'f'}
-                        {prevReview.source === 'Вживую' && '👤'}
-                        {!['2ГИС', 'Google', 'Яндекс', 'Instagram', 'Facebook', 'Вживую'].includes(prevReview.source) && '💬'}
-                      </span>
-                      {prevReview.source}
-                    </div>
-                  )}
                   <div className={styles.reviewHeader}>
                     <div className={styles.authorInfo}>
                       <div className={styles.avatar}>
@@ -158,28 +144,28 @@ export function ReviewsCarousel() {
                   </div>
                   {prevReview.title && <h4 className={styles.reviewTitle}>{prevReview.title}</h4>}
                   {prevReview.comment && <p className={styles.reviewComment}>{prevReview.comment}</p>}
+                  <div className={styles.reviewFooter}>
+                    {prevReview.source && (
+                      <div className={styles.sourceBadge}>
+                        <span className={styles.sourceIcon}>
+                          {prevReview.source === '2ГИС' && '🗺️'}
+                          {prevReview.source === 'Google' && '🔍'}
+                          {prevReview.source === 'Яндекс' && 'Я'}
+                          {prevReview.source === 'Instagram' && '📷'}
+                          {prevReview.source === 'Facebook' && 'f'}
+                          {prevReview.source === 'Вживую' && '👤'}
+                          {!['2ГИС', 'Google', 'Яндекс', 'Instagram', 'Facebook', 'Вживую'].includes(prevReview.source) && '💬'}
+                        </span>
+                        {prevReview.source}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
 
             {/* Центральный активный отзыв */}
             <div className={`${styles.reviewCard} ${styles.activeCard} ${getCardSize(currentReview.comment)}`}>
-              {/* Источник отзыва - бейдж в правом верхнем углу */}
-              {currentReview.source && (
-                <div className={styles.sourceBadge}>
-                  <span className={styles.sourceIcon}>
-                    {currentReview.source === '2ГИС' && '🗺️'}
-                    {currentReview.source === 'Google' && '🔍'}
-                    {currentReview.source === 'Яндекс' && 'Я'}
-                    {currentReview.source === 'Instagram' && '📷'}
-                    {currentReview.source === 'Facebook' && 'f'}
-                    {currentReview.source === 'Вживую' && '👤'}
-                    {!['2ГИС', 'Google', 'Яндекс', 'Instagram', 'Facebook', 'Вживую'].includes(currentReview.source) && '💬'}
-                  </span>
-                  {currentReview.source}
-                </div>
-              )}
-
               <div className={styles.reviewHeader}>
                 <div className={styles.authorInfo}>
                   <div className={styles.avatar}>
@@ -203,31 +189,35 @@ export function ReviewsCarousel() {
                 <p className={styles.reviewComment}>{currentReview.comment}</p>
               )}
 
-              {currentReview.verifiedPurchase && (
-                <div className={styles.verifiedBadge}>
-                  <span className={styles.checkIcon}>✓</span> Проверенная покупка
-                </div>
-              )}
+              {/* Footer - источник и проверенная покупка */}
+              <div className={styles.reviewFooter}>
+                {currentReview.source && (
+                  <div className={styles.sourceBadge}>
+                    <span className={styles.sourceIcon}>
+                      {currentReview.source === '2ГИС' && '🗺️'}
+                      {currentReview.source === 'Google' && '🔍'}
+                      {currentReview.source === 'Яндекс' && 'Я'}
+                      {currentReview.source === 'Instagram' && '📷'}
+                      {currentReview.source === 'Facebook' && 'f'}
+                      {currentReview.source === 'Вживую' && '👤'}
+                      {!['2ГИС', 'Google', 'Яндекс', 'Instagram', 'Facebook', 'Вживую'].includes(currentReview.source) && '💬'}
+                    </span>
+                    {currentReview.source}
+                  </div>
+                )}
+
+                {currentReview.verifiedPurchase && (
+                  <div className={styles.verifiedBadge}>
+                    <span className={styles.checkIcon}>✓</span> Проверенная покупка
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Правый заблюренный отзыв */}
             {reviews.length > 2 && nextReview && (
               <div className={`${styles.reviewCard} ${styles.sideCard} ${styles.rightCard} ${getCardSize(nextReview.comment)}`}>
                 <div className={styles.blur}>
-                  {nextReview.source && (
-                    <div className={styles.sourceBadge}>
-                      <span className={styles.sourceIcon}>
-                        {nextReview.source === '2ГИС' && '🗺️'}
-                        {nextReview.source === 'Google' && '🔍'}
-                        {nextReview.source === 'Яндекс' && 'Я'}
-                        {nextReview.source === 'Instagram' && '📷'}
-                        {nextReview.source === 'Facebook' && 'f'}
-                        {nextReview.source === 'Вживую' && '👤'}
-                        {!['2ГИС', 'Google', 'Яндекс', 'Instagram', 'Facebook', 'Вживую'].includes(nextReview.source) && '💬'}
-                      </span>
-                      {nextReview.source}
-                    </div>
-                  )}
                   <div className={styles.reviewHeader}>
                     <div className={styles.authorInfo}>
                       <div className={styles.avatar}>
@@ -244,6 +234,22 @@ export function ReviewsCarousel() {
                   </div>
                   {nextReview.title && <h4 className={styles.reviewTitle}>{nextReview.title}</h4>}
                   {nextReview.comment && <p className={styles.reviewComment}>{nextReview.comment}</p>}
+                  <div className={styles.reviewFooter}>
+                    {nextReview.source && (
+                      <div className={styles.sourceBadge}>
+                        <span className={styles.sourceIcon}>
+                          {nextReview.source === '2ГИС' && '🗺️'}
+                          {nextReview.source === 'Google' && '🔍'}
+                          {nextReview.source === 'Яндекс' && 'Я'}
+                          {nextReview.source === 'Instagram' && '📷'}
+                          {nextReview.source === 'Facebook' && 'f'}
+                          {nextReview.source === 'Вживую' && '👤'}
+                          {!['2ГИС', 'Google', 'Яндекс', 'Instagram', 'Facebook', 'Вживую'].includes(nextReview.source) && '💬'}
+                        </span>
+                        {nextReview.source}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             )}

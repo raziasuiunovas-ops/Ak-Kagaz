@@ -62,7 +62,11 @@ export function AboutPage() {
           <div className={styles.imageSection}>
             {storeInfo?.imageUrl ? (
               <img
-                src={`${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${storeInfo.imageUrl}`}
+                src={
+                  storeInfo.imageUrl.startsWith('http')
+                    ? storeInfo.imageUrl
+                    : `${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${storeInfo.imageUrl}`
+                }
                 alt={locale === 'ru' ? storeInfo.titleRu : storeInfo.titleKy}
                 className={styles.storeImage}
                 onError={(e) => {
