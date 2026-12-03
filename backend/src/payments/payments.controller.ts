@@ -54,6 +54,16 @@ export class PaymentsController {
       req.query,
     );
   }
+  
+  @Get('webhook/finik/test')
+  @HttpCode(HttpStatus.OK)
+  async testWebhookEndpoint() {
+    return {
+      status: 'ok',
+      message: 'Webhook endpoint is accessible',
+      timestamp: new Date().toISOString(),
+    };
+  }
 
   @Get(':id')
   @UseGuards(JwtAuthGuard)

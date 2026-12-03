@@ -128,6 +128,10 @@ export class PaymentsService {
         endDate: now.getTime() + 30 * 60 * 1000,
       },
     };
+    
+    this.logger.log(`🔗 Finik payment URLs:`);
+    this.logger.log(`   RedirectUrl: ${body.RedirectUrl}`);
+    this.logger.log(`   WebhookUrl: ${body.Data.webhookUrl}`);
 
     const timestamp = Date.now().toString();
     const host = new URL(baseUrl).host;
