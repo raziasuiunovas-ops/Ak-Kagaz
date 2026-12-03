@@ -101,10 +101,22 @@ export function useUploadStoreInfoImage() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to upload image');
+        // Пытаемся получить детали ошибки
+        let errorMessage = 'Failed to upload image';
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.message || errorData.error || errorMessage;
+        } catch (e) {
+          // Если не JSON, используем статус текст
+          errorMessage = `${response.status}: ${response.statusText}`;
+        }
+        console.error('Upload error:', errorMessage);
+        throw new Error(errorMessage);
       }
 
-      return await response.json();
+      const data = await response.json();
+      console.log('Upload success:', data);
+      return data;
     },
   });
 }

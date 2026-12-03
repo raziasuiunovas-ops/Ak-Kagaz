@@ -112,9 +112,11 @@ export function StoreInfoAdminPage() {
     try {
       const result = await uploadImageMutation.mutateAsync(file);
       setFormData((prev) => ({ ...prev, imageUrl: result.imageUrl }));
-    } catch (error) {
+      console.log('Image uploaded successfully:', result.imageUrl);
+    } catch (error: any) {
       console.error('Failed to upload image:', error);
-      alert('Ошибка при загрузке изображения');
+      const errorMessage = error?.message || 'Неизвестная ошибка';
+      alert(`Ошибка при загрузке изображения: ${errorMessage}`);
     } finally {
       setUploadingImage(false);
     }
