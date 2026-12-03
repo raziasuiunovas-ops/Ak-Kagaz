@@ -14,7 +14,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { StoreInfoService } from './store-info.service';
-import { CreateStoreInfoDto, UpdateStoreInfoDto } from './dto';
+import { CreateStoreInfoDto, UpdateStoreInfoDto, GetUploadUrlDto } from './dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -117,5 +117,21 @@ export class StoreInfoController {
       message: 'Test endpoint works',
       timestamp: new Date().toISOString(),
     };
+  }
+
+  @Post('get-upload-url')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin', 'manager')
+  async getUploadUrl(@Body() dto: GetUploadUrlDto) {
+    try {
+      const result = await this.storageService.getPresignedUploadUrl(
+        'store-info',
+        dto.filename,
+        dto.contentType,
+      );
+      return result;
+    } catch (error: any) {
+      throw new BadRequestException(`Failed to generate upload URL: ${error?.message || 'Unknown error'}`);
+    }
   }
 }

@@ -85,38 +85,37 @@ export function useDeleteStoreInfo() {
   });
 }
 
-// Upload store info image
+// Upload store info image with presigned URL (direct to S3)
 export function useUploadStoreInfoImage() {
   return useMutation({
     mutationFn: async (file: File) => {
-      const formData = new FormData();
-      formData.append('image', file);
-      
-      const response = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/store-info/upload`, {
-        method: 'POST',
+      // Step 1: Get presigned URL from backend
+      const { uploadUrl, fileUrl } = await api.post<{ uploadUrl: string; fileUrl: string; key: string }>(
+        '/store-info/get-upload-url',
+        {
+          filename: file.name,
+          contentType: file.type,
+        }
+      );
+
+      console.log('Got presigned URL, uploading directly to S3...');
+
+      // Step 2: Upload file directly to S3 using presigned URL
+      const uploadResponse = await fetch(uploadUrl, {
+        method: 'PUT',
+        body: file,
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('access_token') || ''}`,
+          'Content-Type': file.type,
         },
-        body: formData,
       });
 
-      if (!response.ok) {
-        // Пытаемся получить детали ошибки
-        let errorMessage = 'Failed to upload image';
-        try {
-          const errorData = await response.json();
-          errorMessage = errorData.message || errorData.error || errorMessage;
-        } catch (e) {
-          // Если не JSON, используем статус текст
-          errorMessage = `${response.status}: ${response.statusText}`;
-        }
-        console.error('Upload error:', errorMessage);
-        throw new Error(errorMessage);
+      if (!uploadResponse.ok) {
+        throw new Error(`Upload failed: ${uploadResponse.statusText}`);
       }
 
-      const data = await response.json();
-      console.log('Upload success:', data);
-      return data;
+      console.log('Upload success:', fileUrl);
+
+      return { imageUrl: fileUrl, filename: file.name };
     },
   });
 }

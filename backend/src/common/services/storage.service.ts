@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
@@ -57,6 +58,42 @@ export class StorageService {
       return url;
     } catch (error) {
       this.logger.error('Failed to upload file to storage', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Generate presigned URL for direct upload from client
+   * @param folder Folder path
+   * @param filename Original filename
+   * @param contentType File content type
+   * @returns Presigned URL and final file URL
+   */
+  async getPresignedUploadUrl(
+    folder: string,
+    filename: string,
+    contentType: string,
+  ): Promise<{ uploadUrl: string; fileUrl: string; key: string }> {
+    try {
+      const timestamp = Date.now();
+      const sanitizedFilename = filename.replace(/[^a-zA-Z0-9.-]/g, '_');
+      const key = `${folder}/${timestamp}-${sanitizedFilename}`;
+
+      const command = new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        ContentType: contentType,
+      });
+
+      // Generate presigned URL valid for 5 minutes
+      const uploadUrl = await getSignedUrl(this.s3Client, command, { expiresIn: 300 });
+      const fileUrl = `${this.endpoint}/${this.bucket}/${key}`;
+
+      this.logger.log(`Generated presigned URL for: ${key}`);
+
+      return { uploadUrl, fileUrl, key };
+    } catch (error) {
+      this.logger.error('Failed to generate presigned URL', error);
       throw error;
     }
   }
