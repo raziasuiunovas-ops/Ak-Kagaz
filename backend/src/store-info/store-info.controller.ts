@@ -156,6 +156,8 @@ export class StoreInfoController {
   @Get('image/:key(*)')
   async getImage(@Param('key') key: string, @Res() res: Response) {
     try {
+      console.log('Fetching image:', key);
+      
       const { GetObjectCommand } = require('@aws-sdk/client-s3');
       const { S3Client } = require('@aws-sdk/client-s3');
       
@@ -174,14 +176,25 @@ export class StoreInfoController {
         Key: `store-info/${key}`,
       });
 
+      console.log('Sending S3 command...');
       const response = await s3Client.send(command);
+      console.log('Got S3 response, content type:', response.ContentType);
       
       res.setHeader('Content-Type', response.ContentType || 'image/png');
       res.setHeader('Cache-Control', 'public, max-age=31536000');
       
-      response.Body.pipe(res);
+      // Convert stream to buffer and send
+      const chunks = [];
+      for await (const chunk of response.Body) {
+        chunks.push(chunk);
+      }
+      const buffer = Buffer.concat(chunks);
+      
+      console.log('Sending buffer, size:', buffer.length);
+      res.send(buffer);
     } catch (error: any) {
-      throw new BadRequestException(`Failed to get image: ${error?.message || 'Unknown error'}`);
+      console.error('Failed to get image:', error);
+      res.status(500).json({ error: `Failed to get image: ${error?.message || 'Unknown error'}` });
     }
   }
 }
