@@ -69,3 +69,10 @@ dist
 # TypeScript
 *.tsbuildinfo
 .neon
+
+# Test scripts
+check-*.js
+manually-*.js
+send-*.js
+test-*.js
+*.sql
