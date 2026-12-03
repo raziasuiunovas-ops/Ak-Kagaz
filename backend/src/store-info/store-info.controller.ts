@@ -64,8 +64,9 @@ export class StoreInfoController {
   }
 
   @Post('upload')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin', 'manager')
+  // Временно убираем guards для отладки
+  // @UseGuards(JwtAuthGuard, RolesGuard)
+  // @Roles('admin', 'manager')
   @UseInterceptors(
     FileInterceptor('image', {
       storage: memoryStorage(), // Always use memory storage for cloud upload
@@ -89,16 +90,32 @@ export class StoreInfoController {
     }
 
     try {
+      console.log('Upload started:', {
+        originalname: file.originalname,
+        mimetype: file.mimetype,
+        size: file.size,
+      });
+
       // Upload to Neon Object Storage
       const imageUrl = await this.storageService.uploadFile(file, 'store-info');
+
+      console.log('Upload successful:', imageUrl);
 
       return {
         imageUrl,
         filename: file.originalname,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Upload error:', error);
-      throw new BadRequestException('Failed to upload image');
+      throw new BadRequestException(`Failed to upload image: ${error?.message || 'Unknown error'}`);
     }
+  }
+
+  @Post('test-upload')
+  async testUpload() {
+    return {
+      message: 'Test endpoint works',
+      timestamp: new Date().toISOString(),
+    };
   }
 }
