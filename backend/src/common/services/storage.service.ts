@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class StorageService {
+  private readonly logger = new Logger(StorageService.name);
   private s3Client: S3Client;
   private bucket: string;
   private endpoint: string;
@@ -11,6 +12,8 @@ export class StorageService {
   constructor(private configService: ConfigService) {
     this.endpoint = this.configService.get<string>('AWS_ENDPOINT_URL_S3') || '';
     this.bucket = this.configService.get<string>('NEON_STORAGE_BUCKET') || 'assets';
+
+    this.logger.log(`Initializing S3 client with endpoint: ${this.endpoint}, bucket: ${this.bucket}`);
 
     this.s3Client = new S3Client({
       endpoint: this.endpoint,
@@ -30,23 +33,32 @@ export class StorageService {
    * @returns Public URL of uploaded file
    */
   async uploadFile(file: Express.Multer.File, folder?: string): Promise<string> {
-    const timestamp = Date.now();
-    const sanitizedFilename = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
-    const key = folder
-      ? `${folder}/${timestamp}-${sanitizedFilename}`
-      : `${timestamp}-${sanitizedFilename}`;
+    try {
+      const timestamp = Date.now();
+      const sanitizedFilename = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
+      const key = folder
+        ? `${folder}/${timestamp}-${sanitizedFilename}`
+        : `${timestamp}-${sanitizedFilename}`;
 
-    const command = new PutObjectCommand({
-      Bucket: this.bucket,
-      Key: key,
-      Body: file.buffer,
-      ContentType: file.mimetype,
-    });
+      this.logger.log(`Uploading file: ${key} to bucket: ${this.bucket}`);
 
-    await this.s3Client.send(command);
+      const command = new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        Body: file.buffer,
+        ContentType: file.mimetype,
+      });
 
-    // Return public URL
-    return `${this.endpoint}/${this.bucket}/${key}`;
+      await this.s3Client.send(command);
+
+      // Return public URL
+      const url = `${this.endpoint}/${this.bucket}/${key}`;
+      this.logger.log(`File uploaded successfully: ${url}`);
+      return url;
+    } catch (error) {
+      this.logger.error('Failed to upload file to storage', error);
+      throw error;
+    }
   }
 
   /**
