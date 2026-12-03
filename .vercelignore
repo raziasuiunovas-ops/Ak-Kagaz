@@ -1,0 +1,30 @@
+# Don't upload these to Vercel (they'll be built there)
+node_modules
+
+# Keep these - needed for build
+!backend/node_modules
+!frontend/node_modules
+!prisma
+
+# Ignore local env files (use Vercel env vars instead)
+*.env.local
+*.env.development.local
+*.env.test.local
+
+# Ignore test files
+*.test.ts
+*.test.js
+*.spec.ts
+*.spec.js
+
+# Ignore IDE files
+.vscode
+.idea
+*.sw?
+
+# Ignore logs
+*.log
+logs
+
+# Keep dist for backend (created during build)
+# Vercel needs backend/dist for api/index.js
