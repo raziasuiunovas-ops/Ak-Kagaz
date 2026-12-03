@@ -37,14 +37,27 @@ async function bootstrap() {
   // CORS configuration
   const frontendUrl = configService.get<string>('FRONTEND_URL', 'http://localhost:3000');
   const adminUrls = configService.get<string>('ADMIN_URLS', '').split(',').filter(Boolean);
+  
+  // Add Vercel production and preview domains
+  const vercelDomains = [
+    'https://ak-kagaz.vercel.app',
+    /^https:\/\/ak-kagaz-.*\.vercel\.app$/,
+  ];
+  
   const allowedOrigins = [frontendUrl, ...adminUrls].filter(
     (url, index, self) => url && self.indexOf(url) === index
   );
 
   app.enableCors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, Postman, webhooks)
+      // Allow requests with no origin (like mobile apps, Postman, webhooks, same-origin)
       if (!origin) return callback(null, true);
+      
+      // Allow Vercel domains
+      const isVercel = vercelDomains.some(domain => 
+        typeof domain === 'string' ? domain === origin : domain.test(origin)
+      );
+      if (isVercel) return callback(null, true);
       
       // Allow Finik webhook
       if (origin.includes('finik') || origin.includes('averspay')) {
