@@ -491,6 +491,7 @@ export class PaymentsService {
    * Отправка уведомления о заказе в Telegram
    */
   private async sendOrderTelegramNotification(orderId: string): Promise<void> {
+    this.logger.log(`📱 Starting Telegram notification for order ${orderId}`);
     try {
       const order = await this.prisma.order.findUnique({
         where: { id: orderId },
@@ -511,9 +512,11 @@ export class PaymentsService {
       });
 
       if (!order) {
-        this.logger.warn(`Order ${orderId} not found for Telegram notification`);
+        this.logger.error(`❌ Order ${orderId} not found for Telegram notification`);
         return;
       }
+      
+      this.logger.log(`✅ Found order ${order.orderNumber} with ${order.items.length} items`);
 
       // Извлекаем имя и телефон из notes
       const notesLines = order.notes?.split('\n') || [];
@@ -561,9 +564,10 @@ export class PaymentsService {
         comment,
       });
 
-      this.logger.log(`Telegram notification sent for order ${order.orderNumber}`);
+      this.logger.log(`✅ Telegram notification sent successfully for order ${order.orderNumber}`);
     } catch (error) {
-      this.logger.error(`Failed to send Telegram notification for order ${orderId}`, error);
+      this.logger.error(`❌ Failed to send Telegram notification for order ${orderId}:`, error);
+      // Re-throw чтобы увидеть ошибку в логах
       throw error;
     }
   }
