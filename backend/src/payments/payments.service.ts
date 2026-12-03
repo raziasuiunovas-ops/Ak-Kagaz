@@ -694,6 +694,10 @@ export class PaymentsService {
       
       for (const payment of pendingPayments) {
         try {
+          if (!payment.providerPaymentId) {
+            this.logger.warn(`⚠️ Payment ${payment.id} has no providerPaymentId, skipping`);
+            continue;
+          }
           this.logger.log(`🔍 Checking payment ${payment.providerPaymentId}...`);
           await this.checkFinikPaymentStatus(payment.providerPaymentId);
           // Задержка между запросами чтобы не нагружать API
