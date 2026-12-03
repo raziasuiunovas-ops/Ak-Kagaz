@@ -131,7 +131,7 @@ export class PaymentsService {
     
     this.logger.log(`🔗 Finik payment URLs:`);
     this.logger.log(`   RedirectUrl: ${body.RedirectUrl}`);
-    this.logger.log(`   WebhookUrl: ${body.Data.webhookUrl}`);
+    this.logger.log(`   WebhookUrl: ${(body.Data as any).webhookUrl}`);
 
     const timestamp = Date.now().toString();
     const host = new URL(baseUrl).host;
