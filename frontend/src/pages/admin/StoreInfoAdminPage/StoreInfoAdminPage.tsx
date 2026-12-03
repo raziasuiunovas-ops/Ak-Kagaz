@@ -135,9 +135,10 @@ export function StoreInfoAdminPage() {
       }
       handleCancel();
       void refetch();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to save:', error);
-      alert('Ошибка при сохранении');
+      const errorMessage = error?.response?.data?.message || error?.message || 'Неизвестная ошибка';
+      alert(`Ошибка при сохранении: ${errorMessage}`);
     }
   };
 
