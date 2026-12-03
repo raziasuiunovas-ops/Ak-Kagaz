@@ -6,7 +6,8 @@
  */
 
 const { NestFactory } = require('@nestjs/core');
-const { AppModule } = require('../backend/dist/app.module');
+const { ValidationPipe } = require('@nestjs/common');
+const helmet = require('helmet');
 
 let cachedApp = null;
 
@@ -18,39 +19,93 @@ async function bootstrap() {
     return cachedApp;
   }
 
-  const app = await NestFactory.create(AppModule, {
-    logger: ['error', 'warn', 'log'],
-  });
+  try {
+    // Import AppModule from compiled backend
+    // Path is relative to project root on Vercel
+    const { AppModule } = require('../backend/dist/app.module');
 
-  // Global prefix for API routes
-  app.setGlobalPrefix('api');
+    const app = await NestFactory.create(AppModule, {
+      logger: ['error', 'warn', 'log'],
+    });
 
-  // CORS configuration - same domain but needs credentials
-  const frontendUrl = process.env.FRONTEND_URL || 'https://ak-kagaz.vercel.app';
-  app.enableCors({
-    origin: frontendUrl,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
-  });
+    // Trust proxy for Vercel
+    app.getHttpAdapter().getInstance().set('trust proxy', true);
 
-  await app.init();
-  
-  cachedApp = app;
-  return app;
+    // Global prefix for API routes
+    app.setGlobalPrefix('api');
+
+    // Security headers
+    app.use(
+      helmet({
+        contentSecurityPolicy: false,
+        crossOriginEmbedderPolicy: false,
+        crossOriginResourcePolicy: { policy: 'cross-origin' },
+      })
+    );
+
+    // CORS configuration
+    const frontendUrl = process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://ak-kagaz.vercel.app';
+    
+    app.enableCors({
+      origin: (origin, callback) => {
+        // Allow no origin (webhooks, Postman)
+        if (!origin) return callback(null, true);
+        
+        // Allow Finik webhooks
+        if (origin.includes('finik') || origin.includes('averspay')) {
+          return callback(null, true);
+        }
+        
+        // Allow frontend
+        if (origin === frontendUrl || origin.startsWith('https://ak-kagaz')) {
+          return callback(null, true);
+        }
+        
+        callback(new Error('Not allowed by CORS'));
+      },
+      credentials: true,
+    });
+
+    // Global validation
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+        transformOptions: {
+          enableImplicitConversion: true,
+        },
+      })
+    );
+
+    await app.init();
+    
+    cachedApp = app;
+    console.log('✅ NestJS app initialized for Vercel');
+    return app;
+  } catch (error) {
+    console.error('❌ Failed to bootstrap NestJS:', error);
+    throw error;
+  }
 }
 
 /**
  * Vercel serverless function handler
- * Receives requests from Vercel's routing layer and forwards to NestJS
  */
 module.exports = async (req, res) => {
-  const app = await bootstrap();
-  const httpAdapter = app.getHttpAdapter();
-  const instance = httpAdapter.getInstance();
+  try {
+    const app = await bootstrap();
+    const httpAdapter = app.getHttpAdapter();
+    const instance = httpAdapter.getInstance();
 
-  // Forward the request to NestJS Express instance
-  // Vercel rewrites preserve the original URL (e.g., /api/products)
-  // NestJS will match it against the global prefix and controllers
-  return instance(req, res);
+    // Forward request to NestJS
+    return instance(req, res);
+  } catch (error) {
+    console.error('❌ Error handling request:', error);
+    res.status(500).json({
+      statusCode: 500,
+      message: 'Internal server error',
+      error: error.message,
+    });
+  }
 };
