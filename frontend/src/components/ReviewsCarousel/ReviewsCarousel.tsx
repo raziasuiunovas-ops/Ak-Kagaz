@@ -128,15 +128,28 @@ export function ReviewsCarousel() {
             {reviews.length > 1 && prevReview && (
               <div className={`${styles.reviewCard} ${styles.sideCard} ${styles.leftCard} ${getCardSize(prevReview.comment)}`}>
                 <div className={styles.blur}>
+                  {prevReview.source && (
+                    <div className={styles.sourceBadge}>
+                      <span className={styles.sourceIcon}>
+                        {prevReview.source === '2ГИС' && '🗺️'}
+                        {prevReview.source === 'Google' && '🔍'}
+                        {prevReview.source === 'Яндекс' && 'Я'}
+                        {prevReview.source === 'Instagram' && '📷'}
+                        {prevReview.source === 'Facebook' && 'f'}
+                        {prevReview.source === 'Вживую' && '👤'}
+                        {!['2ГИС', 'Google', 'Яндекс', 'Instagram', 'Facebook', 'Вживую'].includes(prevReview.source) && '💬'}
+                      </span>
+                      {prevReview.source}
+                    </div>
+                  )}
                   <div className={styles.reviewHeader}>
                     <div className={styles.authorInfo}>
                       <div className={styles.avatar}>
-                        {(prevReview.user?.profile?.firstName?.[0] || 'А').toUpperCase()}
+                        {(prevReview.authorName?.[0] || 'А').toUpperCase()}
                       </div>
                       <div>
                         <h3 className={styles.authorName}>
-                          {prevReview.user?.profile?.firstName || 'Аноним'}{' '}
-                          {prevReview.user?.profile?.lastName || ''}
+                          {prevReview.authorName || 'Аноним'}
                         </h3>
                         <p className={styles.reviewDate}>{formatDate(prevReview.createdAt)}</p>
                       </div>
@@ -151,15 +164,30 @@ export function ReviewsCarousel() {
 
             {/* Центральный активный отзыв */}
             <div className={`${styles.reviewCard} ${styles.activeCard} ${getCardSize(currentReview.comment)}`}>
+              {/* Источник отзыва - бейдж в правом верхнем углу */}
+              {currentReview.source && (
+                <div className={styles.sourceBadge}>
+                  <span className={styles.sourceIcon}>
+                    {currentReview.source === '2ГИС' && '🗺️'}
+                    {currentReview.source === 'Google' && '🔍'}
+                    {currentReview.source === 'Яндекс' && 'Я'}
+                    {currentReview.source === 'Instagram' && '📷'}
+                    {currentReview.source === 'Facebook' && 'f'}
+                    {currentReview.source === 'Вживую' && '👤'}
+                    {!['2ГИС', 'Google', 'Яндекс', 'Instagram', 'Facebook', 'Вживую'].includes(currentReview.source) && '💬'}
+                  </span>
+                  {currentReview.source}
+                </div>
+              )}
+
               <div className={styles.reviewHeader}>
                 <div className={styles.authorInfo}>
                   <div className={styles.avatar}>
-                    {(currentReview.user?.profile?.firstName?.[0] || 'А').toUpperCase()}
+                    {(currentReview.authorName?.[0] || 'А').toUpperCase()}
                   </div>
                   <div>
                     <h3 className={styles.authorName}>
-                      {currentReview.user?.profile?.firstName || 'Аноним'}{' '}
-                      {currentReview.user?.profile?.lastName || ''}
+                      {currentReview.authorName || 'Аноним'}
                     </h3>
                     <p className={styles.reviewDate}>{formatDate(currentReview.createdAt)}</p>
                   </div>
@@ -186,15 +214,28 @@ export function ReviewsCarousel() {
             {reviews.length > 2 && nextReview && (
               <div className={`${styles.reviewCard} ${styles.sideCard} ${styles.rightCard} ${getCardSize(nextReview.comment)}`}>
                 <div className={styles.blur}>
+                  {nextReview.source && (
+                    <div className={styles.sourceBadge}>
+                      <span className={styles.sourceIcon}>
+                        {nextReview.source === '2ГИС' && '🗺️'}
+                        {nextReview.source === 'Google' && '🔍'}
+                        {nextReview.source === 'Яндекс' && 'Я'}
+                        {nextReview.source === 'Instagram' && '📷'}
+                        {nextReview.source === 'Facebook' && 'f'}
+                        {nextReview.source === 'Вживую' && '👤'}
+                        {!['2ГИС', 'Google', 'Яндекс', 'Instagram', 'Facebook', 'Вживую'].includes(nextReview.source) && '💬'}
+                      </span>
+                      {nextReview.source}
+                    </div>
+                  )}
                   <div className={styles.reviewHeader}>
                     <div className={styles.authorInfo}>
                       <div className={styles.avatar}>
-                        {(nextReview.user?.profile?.firstName?.[0] || 'А').toUpperCase()}
+                        {(nextReview.authorName?.[0] || 'А').toUpperCase()}
                       </div>
                       <div>
                         <h3 className={styles.authorName}>
-                          {nextReview.user?.profile?.firstName || 'Аноним'}{' '}
-                          {nextReview.user?.profile?.lastName || ''}
+                          {nextReview.authorName || 'Аноним'}
                         </h3>
                         <p className={styles.reviewDate}>{formatDate(nextReview.createdAt)}</p>
                       </div>
