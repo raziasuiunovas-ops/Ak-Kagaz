@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Plus, Edit, Trash2, Upload, Save, X } from 'lucide-react';
 import {
   useStoreInfo,
@@ -14,7 +13,6 @@ import styles from './StoreInfoAdminPage.module.css';
 import type { StoreInfo, CreateStoreInfoDto } from '@/types/store-info';
 
 export function StoreInfoAdminPage() {
-  const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const [editingItem, setEditingItem] = useState<StoreInfo | null>(null);
   const [isCreating, setIsCreating] = useState(false);

@@ -4,7 +4,7 @@ import {
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '../common/services/prisma.service';
 import { CreateStoreInfoDto, UpdateStoreInfoDto } from './dto';
 
 @Injectable()

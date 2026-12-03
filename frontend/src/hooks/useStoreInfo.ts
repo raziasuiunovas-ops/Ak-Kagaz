@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '@/lib/api';
+import { apiClient as api } from '@/services/api';
 import type { StoreInfo, CreateStoreInfoDto, UpdateStoreInfoDto } from '@/types/store-info';
 
 // Fetch all store info
@@ -7,8 +7,7 @@ export function useStoreInfo() {
   return useQuery<StoreInfo[]>({
     queryKey: ['store-info'],
     queryFn: async () => {
-      const response = await api.get('/store-info');
-      return response.data;
+      return await api.get<StoreInfo[]>('/store-info');
     },
   });
 }
@@ -18,8 +17,7 @@ export function useStoreInfoByKey(key: string) {
   return useQuery<StoreInfo>({
     queryKey: ['store-info', key],
     queryFn: async () => {
-      const response = await api.get(`/store-info/key/${key}`);
-      return response.data;
+      return await api.get<StoreInfo>(`/store-info/key/${key}`);
     },
     enabled: !!key,
   });
@@ -30,8 +28,7 @@ export function useStoreInfoById(id: string) {
   return useQuery<StoreInfo>({
     queryKey: ['store-info', id],
     queryFn: async () => {
-      const response = await api.get(`/store-info/${id}`);
-      return response.data;
+      return await api.get<StoreInfo>(`/store-info/${id}`);
     },
     enabled: !!id,
   });
@@ -43,8 +40,7 @@ export function useCreateStoreInfo() {
 
   return useMutation({
     mutationFn: async (data: CreateStoreInfoDto) => {
-      const response = await api.post('/store-info', data);
-      return response.data;
+      return await api.post<StoreInfo>('/store-info', data);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['store-info'] });
@@ -58,8 +54,7 @@ export function useUpdateStoreInfo(id: string) {
 
   return useMutation({
     mutationFn: async (data: UpdateStoreInfoDto) => {
-      const response = await api.patch(`/store-info/${id}`, data);
-      return response.data;
+      return await api.patch<StoreInfo>(`/store-info/${id}`, data);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['store-info'] });
@@ -74,8 +69,7 @@ export function useDeleteStoreInfo() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const response = await api.delete(`/store-info/${id}`);
-      return response.data;
+      return await api.delete<void>(`/store-info/${id}`);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['store-info'] });
@@ -89,12 +83,20 @@ export function useUploadStoreInfoImage() {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append('image', file);
-      const response = await api.post('/store-info/upload', formData, {
+      
+      const response = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/store-info/upload`, {
+        method: 'POST',
         headers: {
-          'Content-Type': 'multipart/form-data',
+          'Authorization': `Bearer ${localStorage.getItem('access_token') || ''}`,
         },
+        body: formData,
       });
-      return response.data;
+
+      if (!response.ok) {
+        throw new Error('Failed to upload image');
+      }
+
+      return await response.json();
     },
   });
 }

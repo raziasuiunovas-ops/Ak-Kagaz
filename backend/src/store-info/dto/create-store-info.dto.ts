@@ -2,19 +2,19 @@ import { IsString, IsOptional, IsBoolean, IsNumber } from 'class-validator';
 
 export class CreateStoreInfoDto {
   @IsString()
-  key: string;
+  key!: string;
 
   @IsString()
-  titleRu: string;
+  titleRu!: string;
 
   @IsString()
-  titleKy: string;
+  titleKy!: string;
 
   @IsString()
-  descriptionRu: string;
+  descriptionRu!: string;
 
   @IsString()
-  descriptionKy: string;
+  descriptionKy!: string;
 
   @IsString()
   @IsOptional()

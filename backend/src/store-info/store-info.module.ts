@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { StoreInfoService } from './store-info.service';
 import { StoreInfoController } from './store-info.controller';
-import { PrismaModule } from '../prisma/prisma.module';
+import { CommonModule } from '../common/common.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [CommonModule],
   controllers: [StoreInfoController],
   providers: [StoreInfoService],
   exports: [StoreInfoService],
