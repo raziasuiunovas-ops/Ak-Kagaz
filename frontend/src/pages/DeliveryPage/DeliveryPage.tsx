@@ -48,45 +48,6 @@ export function DeliveryPage() {
           </div>
         </div>
 
-        {/* Three Info Cards */}
-        <div className={styles.infoCards}>
-          <div className={styles.infoCard}>
-            <div className={styles.infoCardIcon}>
-              <Truck size={24} />
-            </div>
-            <h3 className={styles.infoCardTitle}>
-              {t('delivery.card.nationwide')}
-            </h3>
-            <p className={styles.infoCardDesc}>
-              {t('delivery.card.nationwide.desc')}
-            </p>
-          </div>
-
-          <div className={styles.infoCard}>
-            <div className={styles.infoCardIcon}>
-              <Package size={24} />
-            </div>
-            <h3 className={styles.infoCardTitle}>
-              {t('delivery.card.pickup')}
-            </h3>
-            <p className={styles.infoCardDesc}>
-              {t('delivery.card.pickup.desc')}
-            </p>
-          </div>
-
-          <div className={styles.infoCard}>
-            <div className={styles.infoCardIcon}>
-              <CreditCard size={24} />
-            </div>
-            <h3 className={styles.infoCardTitle}>
-              {t('delivery.card.payment')}
-            </h3>
-            <p className={styles.infoCardDesc}>
-              {t('delivery.card.payment.desc')}
-            </p>
-          </div>
-        </div>
-
         {/* Bottom Info Panel */}
         <div className={styles.infoPanel}>
           <div className={styles.infoPanelSection}>
