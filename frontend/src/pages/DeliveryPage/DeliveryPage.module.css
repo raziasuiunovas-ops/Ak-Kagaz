@@ -527,7 +527,12 @@
   }
 
   .illustrationContainer {
-    height: 280px;
+    height: 320px;
+  }
+
+  .backgroundImage {
+    width: 130%;
+    height: 130%;
   }
 
   .truckImage {
