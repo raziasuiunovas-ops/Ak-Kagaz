@@ -117,10 +117,10 @@ export const router = createBrowserRouter([
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'auth/google/callback', element: <GoogleCallbackPage /> },
 
-      // Profile
+      // Profile (mobile guest fallback inside AuthRoute, desktop redirects to /auth)
       {
         path: 'profile',
-        element: <AuthRoute><ProfilePage /></AuthRoute>,
+        element: <ProfilePage />,
       },
       {
         path: 'profile/orders',
