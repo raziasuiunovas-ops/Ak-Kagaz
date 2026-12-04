@@ -1,20 +1,20 @@
 /* ===========================
-   АК КАГАЗ — Модальное окно настроек профиля
-   Modern Premium Minimalism
-   Поддержка светлой/темной темы
+   АК КАГАЗ — Модальное окно выбора аватара
+   Улучшенная версия с загрузкой и кадрированием
    =========================== */
 
 /* Backdrop */
 .backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.6);
+  background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 9999;
   padding: 1rem;
   animation: backdropFadeIn 0.2s ease-out;
+  overflow-y: auto;
 }
 
 @keyframes backdropFadeIn {
@@ -29,15 +29,16 @@
 /* Modal Container */
 .modal {
   background: var(--bg-primary);
-  border-radius: 24px;
+  border-radius: 20px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-  max-width: 580px;
+  max-width: 560px;
   width: 100%;
   max-height: 90vh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   animation: modalSlideUp 0.3s ease-out;
+  margin: auto;
 }
 
 @keyframes modalSlideUp {
@@ -54,18 +55,26 @@
 /* Header */
 .header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  padding: 24px 28px;
+  padding: 24px 28px 20px;
   border-bottom: 1px solid var(--border-light);
+  gap: 1rem;
 }
 
 .title {
   font-size: 22px;
   font-weight: 600;
   color: var(--text-primary);
-  margin: 0;
+  margin: 0 0 6px;
   letter-spacing: -0.01em;
+}
+
+.description {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.5;
 }
 
 .closeBtn {
@@ -95,90 +104,38 @@
 
 /* Content */
 .content {
-  padding: 28px;
+  padding: 24px 28px 20px;
   overflow-y: auto;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
-/* Preview Section */
-.previewSection {
+/* Upload Section */
+.uploadSection {
   display: flex;
-  justify-content: center;
-  margin-bottom: 32px;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.previewCircle {
-  width: 160px;
-  height: 160px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--hover-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 4px solid var(--border-light);
+.sectionTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.uploadArea {
+  border: 2px dashed var(--border-medium);
+  border-radius: 12px;
+  background: var(--bg-secondary);
   transition: all 0.3s ease;
 }
 
-.previewCircle:hover {
+.uploadArea:hover {
   border-color: var(--primary);
-}
-
-.previewImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.previewPlaceholder {
-  width: 60px;
-  height: 60px;
-  color: var(--text-disabled);
-}
-
-/* Select Section */
-.selectSection {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* Tabs */
-.tabs {
-  display: flex;
-  gap: 8px;
-  padding: 6px;
   background: var(--hover-bg);
-  border-radius: 12px;
-}
-
-.tab {
-  flex: 1;
-  padding: 10px 16px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  background: transparent;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.tab:hover {
-  color: var(--text-primary);
-}
-
-.tabActive {
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-/* Upload Area */
-.uploadArea {
-  margin-top: 8px;
 }
 
 .fileInput {
@@ -190,54 +147,118 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 48px 32px;
-  border: 2px dashed var(--border-medium);
-  border-radius: 16px;
-  background: var(--bg-secondary);
+  gap: 10px;
+  padding: 32px 24px;
   cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.uploadLabel:hover {
-  border-color: var(--primary);
-  background: var(--hover-bg);
 }
 
 .uploadIcon {
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--hover-bg);
+  border-radius: 50%;
   color: var(--primary);
 }
 
+.uploadIcon svg {
+  width: 24px;
+  height: 24px;
+}
+
 .uploadText {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .uploadHint {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
-/* Presets Grid */
+/* Uploaded Preview */
+.uploadedPreview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: var(--bg-secondary);
+  border-radius: 12px;
+}
+
+.uploadedImage {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--primary);
+}
+
+.removeBtn {
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #d32f2f;
+  background: rgba(211, 47, 47, 0.1);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.removeBtn:hover {
+  background: rgba(211, 47, 47, 0.2);
+}
+
+/* Divider */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-light);
+}
+
+.dividerText {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Presets Section */
+.presetsSection {
+  display: flex;
+  flex-direction: column;
+}
+
 .presetsGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-top: 8px;
+  gap: 12px;
 }
 
 .presetAvatar {
+  position: relative;
   aspect-ratio: 1;
   border-radius: 16px;
   overflow: hidden;
-  background: var(--hover-bg);
+  background: var(--bg-secondary);
   border: 3px solid transparent;
   cursor: pointer;
   padding: 0;
-  transition: all 0.3s ease;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -245,19 +266,40 @@
 
 .presetAvatar:hover {
   border-color: var(--border-medium);
-  transform: scale(1.05);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .presetAvatarActive {
   border-color: var(--primary);
-  box-shadow: 0 4px 12px rgba(21, 101, 192, 0.3);
-  transform: scale(1.05);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(21, 101, 192, 0.3);
 }
 
 .presetImage {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.selectedBadge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  background: var(--primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.checkIcon {
+  width: 16px;
+  height: 16px;
+  color: white;
 }
 
 /* Error Message */
@@ -269,7 +311,6 @@
   font-size: 14px;
   font-weight: 500;
   text-align: center;
-  margin-top: 4px;
 }
 
 /* Footer */
@@ -282,7 +323,8 @@
 }
 
 .cancelBtn,
-.saveBtn {
+.saveBtn,
+.confirmBtn {
   flex: 1;
   padding: 14px 24px;
   font-size: 16px;
@@ -303,12 +345,14 @@
   background: var(--border-medium);
 }
 
-.saveBtn {
+.saveBtn,
+.confirmBtn {
   background: var(--primary);
   color: white;
 }
 
-.saveBtn:hover:not(:disabled) {
+.saveBtn:hover:not(:disabled),
+.confirmBtn:hover:not(:disabled) {
   background: #1565c0;
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(21, 101, 192, 0.3);
@@ -318,6 +362,95 @@
 .cancelBtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* ===========================
+   CROPPING MODE
+   =========================== */
+
+.cropHeader {
+  padding: 24px 28px 16px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.cropTitle {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+}
+
+.cropHint {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.cropContainer {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  background: #000;
+}
+
+.cropControls {
+  padding: 20px 28px;
+  background: var(--bg-secondary);
+}
+
+.zoomLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.zoomSlider {
+  width: 100%;
+  height: 6px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--border-medium);
+  border-radius: 3px;
+  outline: none;
+}
+
+.zoomSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: var(--primary);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.zoomSlider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+.zoomSlider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--primary);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.2s ease;
+}
+
+.zoomSlider::-moz-range-thumb:hover {
+  transform: scale(1.1);
+}
+
+.cropFooter {
+  display: flex;
+  gap: 12px;
+  padding: 20px 28px;
+  border-top: 1px solid var(--border-light);
 }
 
 /* ===========================
@@ -332,57 +465,64 @@
   }
 
   .header,
-  .footer {
-    padding: 20px;
-  }
-
-  .content {
-    padding: 20px;
+  .content,
+  .footer,
+  .cropHeader,
+  .cropControls,
+  .cropFooter {
+    padding-left: 20px;
+    padding-right: 20px;
   }
 
   .title {
     font-size: 20px;
   }
 
-  .previewCircle {
-    width: 140px;
-    height: 140px;
-  }
-
-  .uploadLabel {
-    padding: 36px 24px;
+  .description {
+    font-size: 13px;
   }
 
   .presetsGrid {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .footer {
+  .cropContainer {
+    height: 300px;
+  }
+
+  .footer,
+  .cropFooter {
     flex-direction: column;
   }
 
   .cancelBtn,
-  .saveBtn {
+  .saveBtn,
+  .confirmBtn {
     width: 100%;
   }
 }
 
 @media (max-width: 400px) {
-  .previewCircle {
-    width: 120px;
-    height: 120px;
+  .uploadIcon {
+    width: 40px;
+    height: 40px;
   }
 
-  .uploadIcon {
-    width: 32px;
-    height: 32px;
+  .uploadIcon svg {
+    width: 20px;
+    height: 20px;
   }
 
   .uploadText {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .uploadHint {
-    font-size: 13px;
+    font-size: 12px;
+  }
+
+  .uploadedImage {
+    width: 100px;
+    height: 100px;
   }
 }
