@@ -10,26 +10,36 @@ export class PromotionsService {
 
     const where = isActive !== undefined ? { isActive } : {};
 
-    const [items, total] = await Promise.all([
-      this.prisma.productPromotion.findMany({
-        where,
-        skip,
-        take,
-        orderBy: { sortOrder: 'asc' },
-      }),
-      this.prisma.productPromotion.count({ where }),
-    ]);
+    try {
+      const [items, total] = await Promise.all([
+        this.prisma.productPromotion.findMany({
+          where,
+          skip,
+          take,
+          orderBy: { sortOrder: 'asc' },
+        }),
+        this.prisma.productPromotion.count({ where }),
+      ]);
 
-    return { items, total };
+      return { items, total };
+    } catch (error) {
+      console.error('Error fetching promotions:', error);
+      return { items: [], total: 0 };
+    }
   }
 
   async findActive(params?: { take?: number }) {
     const { take } = params || {};
 
-    return this.prisma.productPromotion.findMany({
-      where: { isActive: true },
-      take,
-      orderBy: { sortOrder: 'asc' },
-    });
+    try {
+      return await this.prisma.productPromotion.findMany({
+        where: { isActive: true },
+        take,
+        orderBy: { sortOrder: 'asc' },
+      });
+    } catch (error) {
+      console.error('Error fetching active promotions:', error);
+      return [];
+    }
   }
 }
