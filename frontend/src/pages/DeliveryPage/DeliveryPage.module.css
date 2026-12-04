@@ -78,7 +78,7 @@
   position: relative;
   width: 100%;
   max-width: 600px;
-  height: 400px;
+  height: 450px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -90,11 +90,21 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 120%;
-  height: 120%;
+  width: 150%;
+  height: 150%;
   object-fit: cover;
   object-position: center center;
   z-index: 1;
+  animation: floatingBackground 8s ease-in-out infinite;
+}
+
+@keyframes floatingBackground {
+  0%, 100% {
+    transform: translate(-50%, -50%) translateY(0px);
+  }
+  50% {
+    transform: translate(-50%, -50%) translateY(-10px);
+  }
 }
 
 .truckImage {
@@ -458,8 +468,13 @@
   }
 
   .illustrationContainer {
-    height: 320px;
+    height: 380px;
     max-width: 100%;
+  }
+
+  .backgroundImage {
+    width: 140%;
+    height: 140%;
   }
 
   .truckImage {

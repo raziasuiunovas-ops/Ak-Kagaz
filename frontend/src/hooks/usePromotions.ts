@@ -33,9 +33,12 @@ export function usePromotions(params?: {
       if (params?.isActive !== undefined) queryParams.append('isActive', params.isActive.toString());
 
       const response = await fetch(`${API_URL}/promotions?${queryParams}`);
-      const data = await response.json();
-      setPromotions(data.items);
-      setTotal(data.total);
+      const result = await response.json();
+      
+      // Handle both wrapped and unwrapped responses
+      const data = result.data || result;
+      setPromotions(data.items || []);
+      setTotal(data.total || 0);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch promotions');
     } finally {
@@ -66,8 +69,11 @@ export function useActivePromotions(params?: {
       if (params?.take) queryParams.append('take', params.take.toString());
 
       const response = await fetch(`${API_URL}/promotions/active?${queryParams}`);
-      const data = await response.json();
-      setPromotions(data);
+      const result = await response.json();
+      
+      // Handle both wrapped and unwrapped responses
+      const data = result.data || result;
+      setPromotions(Array.isArray(data) ? data : []);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch active promotions');
     } finally {

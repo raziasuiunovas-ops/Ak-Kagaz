@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { isAuthenticated, removeToken, useCurrentUser } from '@/hooks';
-import { ProfileGuestPage } from '@/pages/ProfileGuestPage';
+import { ProfileGuestPage } from '@/pages/ProfileGuestPage/ProfileGuestPage';
 
 interface AuthRouteProps {
   children: React.ReactNode;
