@@ -879,23 +879,53 @@
 }
 
 [data-theme="dark"] .aboutSection {
-  background-color: rgba(38, 87, 124, 0.15);
+  background-color: #0F1922;
 }
 
-[data-theme="dark"] .aboutText {
-  color: var(--color-text-secondary);
+[data-theme="dark"] .aboutCard {
+  background: #1A2632;
+  border: 1px solid rgba(173, 216, 230, 0.15);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
 }
 
-[data-theme="dark"] .aboutLink {
-  color: var(--color-primary-text);
+[data-theme="dark"] .cityBadge {
+  background: rgba(38, 87, 124, 0.3);
+  border-color: rgba(173, 216, 230, 0.3);
+  color: #ADD8E6;
 }
 
-[data-theme="dark"] .aboutLink:hover {
-  color: #B8DDF5;
+[data-theme="dark"] .aboutTitle {
+  color: #EBE4D1;
+}
+
+[data-theme="dark"] .aboutDescription {
+  color: rgba(235, 228, 209, 0.85);
+}
+
+[data-theme="dark"] .aboutButton {
+  border-color: #ADD8E6;
+  color: #ADD8E6;
+}
+
+[data-theme="dark"] .aboutButton:hover {
+  background: #26577C;
+  border-color: #26577C;
+  color: #EBE4D1;
+  box-shadow: 0 0 20px rgba(38, 87, 124, 0.5);
+}
+
+[data-theme="dark"] .decorativeCircle {
+  background: linear-gradient(135deg, #E55604 0%, #B34503 100%);
+  opacity: 0.7;
+}
+
+[data-theme="dark"] .aboutImage {
+  box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
 }
 
 [data-theme="dark"] .aboutImagePlaceholder { 
-  background: rgba(38, 87, 124, 0.3);
+  background: linear-gradient(135deg, rgba(38, 87, 124, 0.3) 0%, rgba(173, 216, 230, 0.15) 100%);
+  color: #ADD8E6;
 }
 
 [data-theme="dark"] .reviewCardPlaceholder {
