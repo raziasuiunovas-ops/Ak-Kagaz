@@ -105,6 +105,8 @@ const translationsRu: Record<string, string> = {
   'common.total': 'Итого',
   'common.price': 'Цена',
   'common.quantity': 'Количество',
+  'common.currency': 'сом',
+  'common.imageLoadError': 'Не удалось загрузить изображение',
   
   // Navigation
   'nav.home': 'Главная',
@@ -207,6 +209,9 @@ const translationsRu: Record<string, string> = {
   'cart.decreaseQuantity': 'Уменьшить количество',
   'cart.increaseQuantity': 'Увеличить количество',
   'cart.remove': 'Удалить',
+  'cart.addToCart': 'В корзину',
+  'cart.addedToFavorites': 'Добавлено в избранное',
+  'cart.removedFromFavorites': 'Удалено из избранного',
   
   // Checkout
   'checkout.title': 'Оформление заказа',
@@ -476,6 +481,8 @@ const translationsKy: Record<string, string> = {
   'common.total': 'Жалпы',
   'common.price': 'Баасы',
   'common.quantity': 'Саны',
+  'common.currency': 'сом',
+  'common.imageLoadError': 'Сүрөттү жүктөө мүмкүн болгон жок',
   
   // Navigation
   'nav.home': 'Башкы бет',
@@ -578,6 +585,9 @@ const translationsKy: Record<string, string> = {
   'cart.decreaseQuantity': 'Санын азайтуу',
   'cart.increaseQuantity': 'Санын көбөйтүү',
   'cart.remove': 'Өчүрүү',
+  'cart.addToCart': 'Себетке салуу',
+  'cart.addedToFavorites': 'Тандалмаларга кошулду',
+  'cart.removedFromFavorites': 'Тандалмалардан өчүрүлдү',
   
   // Checkout
   'checkout.title': 'Буюртма берүү',

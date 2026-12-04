@@ -12,7 +12,8 @@ export function NotFoundPage() {
   } else if (typeof error === 'string') {
     errorMessage = error;
   } else {
-    errorMessage = 'Unknown error';
+    // Когда используется как обычный роут (не errorElement), показываем стандартное сообщение
+    errorMessage = '';
   }
 
   return (

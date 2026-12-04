@@ -46,8 +46,8 @@
 
 .promotionsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 28px;
 }
 
 .campaignsGrid {
@@ -78,23 +78,24 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.875rem 1.75rem;
-  background-color: var(--color-primary);
-  color: var(--color-text-on-primary);
+  background-color: #26577C;
+  color: white;
   border-radius: 0.5rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.2s ease;
+  transition: all 0.2s ease;
 }
 
 .catalogLink:hover {
-  background-color: var(--color-primary-hover);
-  color: var(--color-text-on-primary);
+  background-color: #1e4a68;
+  color: white;
 }
 
 /* Tablet */
 @media (min-width: 768px) {
   .promotionsGrid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
   }
 
   .campaignsGrid {
@@ -111,6 +112,17 @@
 
   .subtitle {
     font-size: 1.25rem;
+  }
+  
+  .promotionsGrid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+
+/* Large Desktop */
+@media (min-width: 1280px) {
+  .promotionsGrid {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
@@ -138,7 +150,7 @@
 
   .promotionsGrid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
+    gap: 14px;
   }
 
   .campaignsGrid {
