@@ -90,7 +90,7 @@ export function useUploadStoreInfoImage() {
   return useMutation({
     mutationFn: async (file: File) => {
       // Step 1: Get presigned URL from backend
-      const { uploadUrl, fileUrl, key } = await api.post<{ uploadUrl: string; fileUrl: string; key: string }>(
+      const { uploadUrl, fileUrl } = await api.post<{ uploadUrl: string; fileUrl: string; key: string }>(
         '/store-info/get-upload-url',
         {
           filename: file.name,
@@ -115,7 +115,7 @@ export function useUploadStoreInfoImage() {
 
       console.log('Upload success, file URL:', fileUrl);
 
-      // Return the direct S3 URL - we'll convert it to signed URL on display
+      // Return the direct S3 URL - will work with public bucket
       return { imageUrl: fileUrl, filename: file.name };
     },
   });
