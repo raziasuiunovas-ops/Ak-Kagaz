@@ -122,9 +122,9 @@
 .backgroundImage {
   position: absolute;
   bottom: -5%;
-  right: -5%;
-  left: 15%;
-  width: 120%;
+  right: 10%;
+  left: -15%;
+  width: 135%;
   height: 95%;
   object-fit: cover;
   object-position: center bottom;
@@ -137,7 +137,7 @@
 /* Truck - On the Road with Shadow */
 .truckImage {
   position: absolute;
-  bottom: 10%;
+  bottom: 3%;
   right: 18%;
   width: 45%;
   height: auto;
@@ -515,14 +515,14 @@
   }
   
   .backgroundImage {
-    width: 125%;
-    right: -8%;
-    left: 18%;
+    width: 140%;
+    right: 12%;
+    left: -18%;
   }
   
   .truckImage {
     width: 48%;
-    bottom: 12%;
+    bottom: 4%;
     right: 20%;
   }
 }
@@ -539,15 +539,15 @@
   }
   
   .backgroundImage {
-    width: 118%;
-    right: -4%;
-    left: 16%;
+    width: 138%;
+    right: 8%;
+    left: -16%;
   }
   
   .truckImage {
     width: 46%;
     right: 19%;
-    bottom: 11%;
+    bottom: 3.5%;
   }
 }
 
@@ -564,15 +564,15 @@
   }
   
   .backgroundImage {
-    width: 115%;
-    right: -2%;
-    left: 14%;
+    width: 135%;
+    right: 5%;
+    left: -14%;
   }
   
   .truckImage {
     width: 44%;
     right: 18%;
-    bottom: 10%;
+    bottom: 3%;
   }
   
   .detailsGrid {
@@ -608,17 +608,17 @@
   }
   
   .backgroundImage {
-    right: 0%;
-    width: 110%;
+    right: 5%;
+    width: 125%;
     height: 90%;
     bottom: -3%;
-    left: 5%;
+    left: -10%;
   }
   
   .truckImage {
     width: 40%;
     right: 22%;
-    bottom: 10%;
+    bottom: 5%;
   }
   
   .heroSection::before {
@@ -653,17 +653,17 @@
   }
   
   .backgroundImage {
-    width: 115%;
+    width: 130%;
     height: 85%;
-    right: 0%;
+    right: 2%;
     bottom: -2%;
-    left: 0%;
+    left: -12%;
   }
   
   .truckImage {
     width: 42%;
     right: 20%;
-    bottom: 11%;
+    bottom: 6%;
   }
   
   .title {
@@ -715,17 +715,17 @@
   }
   
   .backgroundImage {
-    width: 120%;
+    width: 135%;
     height: 80%;
     right: 0%;
     bottom: -1%;
-    left: -5%;
+    left: -15%;
   }
   
   .truckImage {
     width: 46%;
     right: 18%;
-    bottom: 13%;
+    bottom: 8%;
   }
   
   .title {
