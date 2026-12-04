@@ -113,13 +113,10 @@ export function useUploadStoreInfoImage() {
         throw new Error(`Upload failed: ${uploadResponse.statusText}`);
       }
 
-      console.log('Upload success:', fileUrl);
+      console.log('Upload success, file URL:', fileUrl);
 
-      // Extract filename from key for proxy URL
-      const filename = key.split('/').pop();
-      const proxyUrl = `/api/store-info/image/${filename}`;
-
-      return { imageUrl: proxyUrl, filename: file.name };
+      // Return the direct S3 URL - we'll convert it to signed URL on display
+      return { imageUrl: fileUrl, filename: file.name };
     },
   });
 }
