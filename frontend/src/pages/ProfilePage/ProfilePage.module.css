@@ -1,134 +1,408 @@
+/* ===========================
+   АК КАГАЗ — Страница профиля
+   Modern Premium Minimalism
+   Поддержка светлой/темной темы
+   =========================== */
+
 .profilePage {
-  padding: 2rem 0;
+  padding: 2rem 0 4rem;
   min-height: 60vh;
 }
 
 .title {
-  margin: 1.5rem 0 2rem;
+  margin: 1.5rem 0 2.5rem;
   font-size: 2rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
 }
+
+/* ===========================
+   GRID LAYOUT
+   =========================== */
 
 .profileGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
+  gap: 2rem;
 }
+
+/* Левая колонка */
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Правая колонка - сетка карточек */
+.rightColumn {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+/* ===========================
+   PROFILE CARD (левая)
+   =========================== */
 
 .profileCard {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  padding: 2rem;
-  background-color: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.75rem;
+  gap: 1.5rem;
+  padding: 2.5rem 2rem;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.3s ease;
 }
 
-.avatar {
+.profileCard:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ===========================
+   AVATAR SECTION
+   =========================== */
+
+.avatarSection {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.avatarWrapper {
+  position: relative;
+  width: 140px;
+  height: 140px;
+}
+
+.avatarPlaceholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 5rem;
-  height: 5rem;
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  border: 4px solid var(--border-light);
+  transition: all 0.3s ease;
+}
+
+.avatarImage {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--border-light);
+  transition: all 0.3s ease;
+}
+
+.avatarWrapper:hover .avatarPlaceholder,
+.avatarWrapper:hover .avatarImage {
+  border-color: var(--primary);
 }
 
 .avatarIcon {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 60px;
+  height: 60px;
   color: white;
+}
+
+/* Кнопка редактирования аватара */
+.avatarEditBtn {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 3px solid var(--bg-primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.avatarEditBtn:hover {
+  background: #1565C0;
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(21, 101, 192, 0.3);
+}
+
+.cameraIcon {
+  width: 20px;
+  height: 20px;
+}
+
+/* ===========================
+   USER INFO
+   =========================== */
+
+.userInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: center;
 }
 
 .userName {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   font-weight: 700;
-  color: #111827;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
 }
 
 .userEmail {
   margin: 0;
-  font-size: 0.9375rem;
-  color: #6b7280;
+  font-size: 1rem;
+  color: var(--text-secondary);
 }
 
-.menuSection {
+/* ===========================
+   PROGRESS INDICATOR
+   =========================== */
+
+.progressSection {
+  width: 100%;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-light);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-.menuItem {
+.progressHeader {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  padding: 1.25rem;
-  background-color: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.75rem;
-  text-decoration: none;
-  transition: box-shadow 0.15s ease, transform 0.15s ease;
 }
 
-.menuItem:hover {
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  transform: translateY(-1px);
+.progressLabel {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.progressPercent {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.progressBar {
+  width: 100%;
+  height: 8px;
+  background: var(--hover-bg);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #1976D2 0%, #42A5F5 100%);
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 8px rgba(25, 118, 210, 0.4);
+}
+
+.progressHint {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-disabled);
+  text-align: center;
+}
+
+/* ===========================
+   MENU CARDS (правая сетка)
+   =========================== */
+
+.menuCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.75rem 1.5rem;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.menuCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  border-color: var(--border-medium);
+}
+
+.menuIconCircle {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--hover-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.menuCard:hover .menuIconCircle {
+  background: var(--primary);
+  transform: scale(1.05);
 }
 
 .menuIcon {
-  width: 1.5rem;
-  height: 1.5rem;
-  color: #2563eb;
-  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--primary);
+  transition: color 0.3s ease;
 }
 
-.menuText {
+.menuCard:hover .menuIcon {
+  color: white;
+}
+
+.menuContent {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  flex: 1;
+  gap: 0.375rem;
+  width: 100%;
 }
 
 .menuTitle {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 600;
-  color: #111827;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
 }
 
 .menuSubtitle {
   font-size: 0.875rem;
-  color: #6b7280;
+  color: var(--text-secondary);
+  line-height: 1.4;
 }
 
-.logoutBtn {
-  cursor: pointer;
-  width: 100%;
-  text-align: left;
-  border-color: #fecaca;
+/* Logout Card - специальный стиль */
+.logoutCard {
+  border-color: rgba(211, 47, 47, 0.2);
 }
 
-.logoutBtn .menuIcon {
-  color: #dc2626;
+.logoutCard:hover {
+  background: rgba(211, 47, 47, 0.03);
+  border-color: rgba(211, 47, 47, 0.3);
 }
 
-.logoutBtn .menuTitle {
-  color: #dc2626;
+.logoutCard .menuIconCircle {
+  background: rgba(211, 47, 47, 0.1);
 }
 
-.logoutBtn:hover {
-  background-color: #fef2f2;
-  border-color: #fca5a5;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.15);
+.logoutCard:hover .menuIconCircle {
+  background: #d32f2f;
 }
 
-/* Tablet */
+.logoutCard .menuIcon {
+  color: #d32f2f;
+}
+
+.logoutCard:hover .menuIcon {
+  color: white;
+}
+
+.logoutCard .menuTitle {
+  color: #d32f2f;
+}
+
+/* ===========================
+   RESPONSIVE
+   =========================== */
+
+/* Tablet - 2 колонки */
 @media (min-width: 768px) {
   .profileGrid {
-    grid-template-columns: 20rem 1fr;
+    grid-template-columns: 320px 1fr;
+    gap: 2rem;
+  }
+
+  .rightColumn {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+/* Desktop - более широкая левая колонка */
+@media (min-width: 1024px) {
+  .profileGrid {
+    grid-template-columns: 360px 1fr;
+    gap: 2.5rem;
+  }
+
+  .title {
+    font-size: 2.25rem;
+  }
+
+  .profileCard {
+    padding: 3rem 2.5rem;
+  }
+
+  .avatarWrapper {
+    width: 160px;
+    height: 160px;
+  }
+
+  .userName {
+    font-size: 2rem;
+  }
+}
+
+/* Mobile - стек */
+@media (max-width: 767px) {
+  .profilePage {
+    padding: 1.5rem 0 3rem;
+  }
+
+  .title {
+    font-size: 1.75rem;
+    margin: 1rem 0 1.5rem;
+  }
+
+  .profileCard {
+    padding: 2rem 1.5rem;
+  }
+
+  .avatarWrapper {
+    width: 120px;
+    height: 120px;
+  }
+
+  .avatarIcon {
+    width: 50px;
+    height: 50px;
+  }
+
+  .userName {
+    font-size: 1.5rem;
+  }
+
+  .userEmail {
+    font-size: 0.9375rem;
+  }
+
+  .menuCard {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .rightColumn {
+    gap: 1rem;
   }
 }

@@ -1,0 +1,16 @@
+﻿<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#FCE4EC"/>
+  <path d="M100 160 C80 145, 50 125, 50 95 C50 75, 65 60, 85 60 C95 60, 100 65, 100 65 C100 65, 105 60, 115 60 C135 60, 150 75, 150 95 C150 125, 120 145, 100 160 Z" fill="#E91E63"/>
+  <rect x="85" y="90" width="30" height="40" rx="2" fill="white" fill-opacity="0.9"/>
+  <line x1="100" y1="95" x2="100" y2="125" stroke="#E91E63" stroke-width="1.5"/>
+  <line x1="90" y1="102" x2="97" y2="102" stroke="#E91E63" stroke-width="1" stroke-linecap="round"/>
+  <line x1="90" y1="108" x2="96" y2="108" stroke="#E91E63" stroke-width="1" stroke-linecap="round"/>
+  <line x1="90" y1="114" x2="97" y2="114" stroke="#E91E63" stroke-width="1" stroke-linecap="round"/>
+  <line x1="103" y1="102" x2="110" y2="102" stroke="#E91E63" stroke-width="1" stroke-linecap="round"/>
+  <line x1="103" y1="108" x2="109" y2="108" stroke="#E91E63" stroke-width="1" stroke-linecap="round"/>
+  <line x1="103" y1="114" x2="110" y2="114" stroke="#E91E63" stroke-width="1" stroke-linecap="round"/>
+  <circle cx="65" cy="70" r="3" fill="#F8BBD0"/>
+  <circle cx="135" cy="75" r="4" fill="#F8BBD0"/>
+  <circle cx="75" cy="140" r="2.5" fill="#F8BBD0"/>
+  <circle cx="125" cy="135" r="3.5" fill="#F8BBD0"/>
+</svg>

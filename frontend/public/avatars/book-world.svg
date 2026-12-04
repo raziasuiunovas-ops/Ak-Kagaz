@@ -1,0 +1,26 @@
+﻿<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#E0F2F1"/>
+  <circle cx="100" cy="100" r="60" fill="#00897B"/>
+  <circle cx="100" cy="100" r="60" fill="url(#grad3)" fill-opacity="0.4"/>
+  <ellipse cx="90" cy="85" rx="20" ry="15" fill="#26A69A" transform="rotate(-15 90 85)"/>
+  <ellipse cx="115" cy="95" rx="18" ry="12" fill="#26A69A" transform="rotate(20 115 95)"/>
+  <ellipse cx="95" cy="115" rx="15" ry="20" fill="#26A69A" transform="rotate(-25 95 115)"/>
+  <path d="M50 100 Q50 80, 70 85 L70 115 Q50 110, 50 100 Z" fill="white" fill-opacity="0.9"/>
+  <path d="M150 100 Q150 80, 130 85 L130 115 Q150 110, 150 100 Z" fill="white" fill-opacity="0.9"/>
+  <line x1="55" y1="92" x2="65" y2="92" stroke="#00897B" stroke-width="1" stroke-linecap="round"/>
+  <line x1="55" y1="98" x2="63" y2="98" stroke="#00897B" stroke-width="1" stroke-linecap="round"/>
+  <line x1="55" y1="104" x2="65" y2="104" stroke="#00897B" stroke-width="1" stroke-linecap="round"/>
+  <line x1="135" y1="92" x2="145" y2="92" stroke="#00897B" stroke-width="1" stroke-linecap="round"/>
+  <line x1="137" y1="98" x2="145" y2="98" stroke="#00897B" stroke-width="1" stroke-linecap="round"/>
+  <line x1="135" y1="104" x2="145" y2="104" stroke="#00897B" stroke-width="1" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="3" fill="#80CBC4"/>
+  <circle cx="140" cy="65" r="3.5" fill="#80CBC4"/>
+  <circle cx="65" cy="140" r="2.5" fill="#80CBC4"/>
+  <circle cx="135" cy="135" r="3" fill="#80CBC4"/>
+  <defs>
+    <linearGradient id="grad3" x1="40" y1="40" x2="160" y2="160">
+      <stop offset="0%" stop-color="white"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </linearGradient>
+  </defs>
+</svg>

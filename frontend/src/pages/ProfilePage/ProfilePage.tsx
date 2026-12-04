@@ -1,28 +1,66 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { User, Package, Heart, Settings, LogOut } from 'lucide-react';
+import { User, Package, Heart, Settings, LogOut, Camera } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
 import { LogoutConfirmModal } from '@/components/LogoutConfirmModal';
+import { ProfileSettingsModal } from '@/components/ProfileSettingsModal/ProfileSettingsModal';
 import { useCurrentUser, useLogout } from '@/hooks';
 import { useLocale } from '@/contexts/LocaleContext';
 import styles from './ProfilePage.module.css';
 
 export function ProfilePage() {
   const { t } = useLocale();
-  const { data: user } = useCurrentUser();
+  const { data: user, refetch } = useCurrentUser();
   const logout = useLogout();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showAvatarModal, setShowAvatarModal] = useState(false);
 
   const handleLogout = () => {
     setShowLogoutModal(false);
     logout();
   };
 
+  const handleAvatarSave = async (avatarData: { type: 'upload' | 'preset'; value: string }) => {
+    try {
+      const response = await fetch('/api/users/me/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ avatarUrl: avatarData.value }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to update avatar');
+      }
+
+      await refetch();
+    } catch (err) {
+      console.error('Avatar update failed:', err);
+      throw err;
+    }
+  };
+
   const fullName = [user?.profile?.firstName, user?.profile?.lastName]
     .filter(Boolean)
     .join(' ');
   const displayName = fullName || user?.email?.split('@')[0] || '';
+
+  // Расчет процента заполненности профиля
+  const calculateProgress = () => {
+    let filled = 0;
+    const total = 5;
+
+    if (user?.profile?.firstName) filled++;
+    if (user?.profile?.lastName) filled++;
+    if (user?.profile?.phone) filled++;
+    if (user?.profile?.avatarUrl) filled++;
+    if (user?.email) filled++;
+
+    return Math.round((filled / total) * 100);
+  };
+
+  const progress = calculateProgress();
 
   return (
     <div className={styles.profilePage}>
@@ -31,47 +69,98 @@ export function ProfilePage() {
         <h1 className={styles.title}>{t('profile.title')}</h1>
 
         <div className={styles.profileGrid}>
-          {/* Profile Info */}
-          <div className={styles.profileCard}>
-            <div className={styles.avatar}>
-              <User className={styles.avatarIcon} />
+          {/* Левая колонка - Профиль */}
+          <div className={styles.leftColumn}>
+            <div className={styles.profileCard}>
+              {/* Аватар с кнопкой редактирования */}
+              <div className={styles.avatarSection}>
+                <div className={styles.avatarWrapper}>
+                  {user?.profile?.avatarUrl ? (
+                    <img
+                      src={user.profile.avatarUrl}
+                      alt={displayName}
+                      className={styles.avatarImage}
+                    />
+                  ) : (
+                    <div className={styles.avatarPlaceholder}>
+                      <User className={styles.avatarIcon} />
+                    </div>
+                  )}
+                  <button
+                    className={styles.avatarEditBtn}
+                    onClick={() => setShowAvatarModal(true)}
+                    aria-label={t('profile.changeAvatar')}
+                  >
+                    <Camera className={styles.cameraIcon} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Имя и email */}
+              <div className={styles.userInfo}>
+                <h2 className={styles.userName}>{displayName}</h2>
+                <p className={styles.userEmail}>{user?.email}</p>
+              </div>
+
+              {/* Прогресс заполнения профиля */}
+              <div className={styles.progressSection}>
+                <div className={styles.progressHeader}>
+                  <span className={styles.progressLabel}>{t('profile.completeness')}</span>
+                  <span className={styles.progressPercent}>{progress}%</span>
+                </div>
+                <div className={styles.progressBar}>
+                  <div
+                    className={styles.progressFill}
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+                {progress < 100 && (
+                  <p className={styles.progressHint}>{t('profile.completeHint')}</p>
+                )}
+              </div>
             </div>
-            <h2 className={styles.userName}>{displayName}</h2>
-            <p className={styles.userEmail}>{user?.email}</p>
           </div>
 
-          {/* Menu Items */}
-          <div className={styles.menuSection}>
-            <Link to="/profile/orders" className={styles.menuItem}>
-              <Package className={styles.menuIcon} />
-              <div className={styles.menuText}>
+          {/* Правая колонка - Меню (сетка 2x2) */}
+          <div className={styles.rightColumn}>
+            <Link to="/profile/orders" className={styles.menuCard}>
+              <div className={styles.menuIconCircle}>
+                <Package className={styles.menuIcon} />
+              </div>
+              <div className={styles.menuContent}>
                 <span className={styles.menuTitle}>{t('profile.orders')}</span>
                 <span className={styles.menuSubtitle}>{t('profile.ordersSubtitle')}</span>
               </div>
             </Link>
 
-            <Link to="/favorites" className={styles.menuItem}>
-              <Heart className={styles.menuIcon} />
-              <div className={styles.menuText}>
+            <Link to="/favorites" className={styles.menuCard}>
+              <div className={styles.menuIconCircle}>
+                <Heart className={styles.menuIcon} />
+              </div>
+              <div className={styles.menuContent}>
                 <span className={styles.menuTitle}>{t('profile.favorites')}</span>
                 <span className={styles.menuSubtitle}>{t('profile.favoritesSubtitle')}</span>
               </div>
             </Link>
 
-            <Link to="/profile/settings" className={styles.menuItem}>
-              <Settings className={styles.menuIcon} />
-              <div className={styles.menuText}>
+            <Link to="/profile/settings" className={styles.menuCard}>
+              <div className={styles.menuIconCircle}>
+                <Settings className={styles.menuIcon} />
+              </div>
+              <div className={styles.menuContent}>
                 <span className={styles.menuTitle}>{t('profile.settings')}</span>
                 <span className={styles.menuSubtitle}>{t('profile.settingsSubtitle')}</span>
               </div>
             </Link>
 
             <button 
-              className={`${styles.menuItem} ${styles.logoutBtn}`}
+              className={`${styles.menuCard} ${styles.logoutCard}`}
               onClick={() => setShowLogoutModal(true)}
             >
-              <LogOut className={styles.menuIcon} />
-              <div className={styles.menuText}>
+              <div className={styles.menuIconCircle}>
+                <LogOut className={styles.menuIcon} />
+              </div>
+              <div className={styles.menuContent}>
                 <span className={styles.menuTitle}>{t('auth.logout')}</span>
                 <span className={styles.menuSubtitle}>{t('profile.logoutSubtitle')}</span>
               </div>
@@ -83,6 +172,13 @@ export function ProfilePage() {
           isOpen={showLogoutModal}
           onClose={() => setShowLogoutModal(false)}
           onConfirm={handleLogout}
+        />
+
+        <ProfileSettingsModal
+          isOpen={showAvatarModal}
+          onClose={() => setShowAvatarModal(false)}
+          currentAvatarUrl={user?.profile?.avatarUrl}
+          onSave={handleAvatarSave}
         />
       </Container>
     </div>
