@@ -122,8 +122,9 @@
 .backgroundImage {
   position: absolute;
   bottom: -5%;
-  right: -25%;
-  width: 165%;
+  right: -5%;
+  left: 15%;
+  width: 120%;
   height: 95%;
   object-fit: cover;
   object-position: center bottom;
@@ -136,9 +137,9 @@
 /* Truck - On the Road with Shadow */
 .truckImage {
   position: absolute;
-  bottom: 7%;
-  right: 15%;
-  width: 52%;
+  bottom: 10%;
+  right: 18%;
+  width: 45%;
   height: auto;
   object-fit: contain;
   z-index: 3;
@@ -514,13 +515,15 @@
   }
   
   .backgroundImage {
-    width: 170%;
-    right: -30%;
+    width: 125%;
+    right: -8%;
+    left: 18%;
   }
   
   .truckImage {
-    width: 56%;
-    bottom: 9%;
+    width: 48%;
+    bottom: 12%;
+    right: 20%;
   }
 }
 
@@ -536,13 +539,15 @@
   }
   
   .backgroundImage {
-    width: 170%;
-    right: -28%;
+    width: 118%;
+    right: -4%;
+    left: 16%;
   }
   
   .truckImage {
-    width: 54%;
-    right: 12%;
+    width: 46%;
+    right: 19%;
+    bottom: 11%;
   }
 }
 
@@ -559,14 +564,15 @@
   }
   
   .backgroundImage {
-    width: 168%;
-    right: -26%;
+    width: 115%;
+    right: -2%;
+    left: 14%;
   }
   
   .truckImage {
-    width: 56%;
-    right: 10%;
-    bottom: 6%;
+    width: 44%;
+    right: 18%;
+    bottom: 10%;
   }
   
   .detailsGrid {
@@ -602,16 +608,17 @@
   }
   
   .backgroundImage {
-    right: -15%;
-    width: 130%;
+    right: 0%;
+    width: 110%;
     height: 90%;
     bottom: -3%;
+    left: 5%;
   }
   
   .truckImage {
-    width: 44%;
-    right: 20%;
-    bottom: 7%;
+    width: 40%;
+    right: 22%;
+    bottom: 10%;
   }
   
   .heroSection::before {
@@ -646,16 +653,17 @@
   }
   
   .backgroundImage {
-    width: 135%;
+    width: 115%;
     height: 85%;
-    right: -12%;
+    right: 0%;
     bottom: -2%;
+    left: 0%;
   }
   
   .truckImage {
-    width: 46%;
-    right: 18%;
-    bottom: 9%;
+    width: 42%;
+    right: 20%;
+    bottom: 11%;
   }
   
   .title {
@@ -707,16 +715,17 @@
   }
   
   .backgroundImage {
-    width: 145%;
+    width: 120%;
     height: 80%;
-    right: -18%;
+    right: 0%;
     bottom: -1%;
+    left: -5%;
   }
   
   .truckImage {
-    width: 50%;
-    right: 15%;
-    bottom: 10%;
+    width: 46%;
+    right: 18%;
+    bottom: 13%;
   }
   
   .title {
