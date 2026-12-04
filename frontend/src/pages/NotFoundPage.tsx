@@ -21,7 +21,7 @@ export function NotFoundPage() {
       <div className={styles.content}>
         <h1 className={styles.title}>404</h1>
         <h2 className={styles.subtitle}>Страница не найдена</h2>
-        <p className={styles.message}>{errorMessage}</p>
+        {errorMessage && <p className={styles.message}>{errorMessage}</p>}
         <Link to="/" className={styles.link}>
           Вернуться на главную
         </Link>
