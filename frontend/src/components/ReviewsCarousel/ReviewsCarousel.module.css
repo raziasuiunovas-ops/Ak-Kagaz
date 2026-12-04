@@ -613,3 +613,142 @@
     width: 1.5rem;
   }
 }
+
+/* ============================================
+   DARK THEME
+   ============================================ */
+
+[data-theme="dark"] .reviewsSection {
+  background: linear-gradient(to bottom, #0F1922, #1A2632);
+}
+
+[data-theme="dark"] .title {
+  color: #EBE4D1;
+}
+
+[data-theme="dark"] .writeReviewBtn {
+  background: #26577C;
+  color: #EBE4D1;
+  box-shadow: 0 2px 8px rgba(38, 87, 124, 0.4);
+}
+
+[data-theme="dark"] .writeReviewBtn:hover {
+  background: #1d4160;
+  box-shadow: 0 6px 16px rgba(38, 87, 124, 0.5);
+}
+
+[data-theme="dark"] .reviewCard {
+  background: linear-gradient(135deg, #1A2632 0%, rgba(38, 87, 124, 0.3) 10%, #1A2632 100%);
+  border-color: rgba(173, 216, 230, 0.2);
+  box-shadow: 
+    0 4px 6px rgba(0, 0, 0, 0.3),
+    0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .reviewCard::before {
+  background: linear-gradient(90deg, #26577C, #ADD8E6, #E55604);
+  opacity: 0.8;
+}
+
+[data-theme="dark"] .reviewCard.activeCard {
+  background: linear-gradient(135deg, #1A2632 0%, rgba(38, 87, 124, 0.4) 8%, #1A2632 100%);
+  border-color: rgba(173, 216, 230, 0.3);
+  box-shadow: 
+    0 10px 30px rgba(0, 0, 0, 0.5),
+    0 4px 12px rgba(38, 87, 124, 0.3),
+    0 1px 3px rgba(173, 216, 230, 0.2);
+}
+
+[data-theme="dark"] .reviewCard.activeCard::before {
+  opacity: 1;
+  height: 5px;
+}
+
+[data-theme="dark"] .avatar {
+  background: linear-gradient(135deg, #26577C 0%, #1d4160 100%);
+  box-shadow: 0 4px 12px rgba(38, 87, 124, 0.5);
+}
+
+[data-theme="dark"] .avatar::after {
+  background: linear-gradient(135deg, #26577C, #ADD8E6) border-box;
+  opacity: 0.5;
+}
+
+[data-theme="dark"] .authorName {
+  color: #EBE4D1;
+}
+
+[data-theme="dark"] .reviewDate {
+  color: rgba(173, 216, 230, 0.7);
+}
+
+[data-theme="dark"] .starFilled {
+  color: #E55604;
+  filter: drop-shadow(0 1px 2px rgba(229, 86, 4, 0.6));
+}
+
+[data-theme="dark"] .starEmpty {
+  color: rgba(173, 216, 230, 0.2);
+}
+
+[data-theme="dark"] .reviewTitle {
+  color: #ADD8E6;
+}
+
+[data-theme="dark"] .reviewComment {
+  color: rgba(235, 228, 209, 0.9);
+}
+
+[data-theme="dark"] .reviewComment::before {
+  color: rgba(38, 87, 124, 0.3);
+}
+
+[data-theme="dark"] .reviewFooter {
+  border-top-color: rgba(173, 216, 230, 0.15);
+}
+
+[data-theme="dark"] .sourceBadge {
+  background: linear-gradient(135deg, #26577C 0%, #1d4160 100%);
+  box-shadow: 0 2px 8px rgba(38, 87, 124, 0.5);
+}
+
+[data-theme="dark"] .verifiedBadge {
+  background: linear-gradient(135deg, #E55604 0%, #cc4d04 100%);
+  box-shadow: 0 2px 6px rgba(229, 86, 4, 0.5);
+}
+
+[data-theme="dark"] .navBtn {
+  background: #26577C;
+  color: #ADD8E6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .navBtn:hover {
+  background: #1d4160;
+  color: #EBE4D1;
+  box-shadow: 0 4px 12px rgba(38, 87, 124, 0.5);
+}
+
+[data-theme="dark"] .navBtn:disabled {
+  opacity: 0.3;
+  background: #26577C;
+  color: #ADD8E6;
+}
+
+[data-theme="dark"] .dot {
+  background: rgba(173, 216, 230, 0.3);
+}
+
+[data-theme="dark"] .dot:hover {
+  background: rgba(173, 216, 230, 0.5);
+}
+
+[data-theme="dark"] .dotActive {
+  background: #26577C;
+  box-shadow: 0 0 8px rgba(38, 87, 124, 0.6);
+}
+
+[data-theme="dark"] .spinner {
+  border-color: rgba(173, 216, 230, 0.2);
+  border-top-color: #26577C;
+}
