@@ -35,7 +35,7 @@ export function AuthRoute({ children, redirectToLoginOnMobile = false }: AuthRou
       return <ProfileGuestPage />;
     }
     // Сохраняем текущий путь для возврата после авторизации
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/auth?tab=login" state={{ from: location.pathname }} replace />;
   }
 
   if (isLoading) {
@@ -48,7 +48,7 @@ export function AuthRoute({ children, redirectToLoginOnMobile = false }: AuthRou
       return <ProfileGuestPage />;
     }
     // Сохраняем текущий путь для возврата после авторизации
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/auth?tab=login" state={{ from: location.pathname }} replace />;
   }
 
   return <>{children}</>;

@@ -32,7 +32,7 @@ export function CampaignsPage() {
       <Container>
         <div className={styles.header}>
           <h1 className={styles.title}>
-            {locale === 'ru' ? '🔥 Акции и специальные предложения' : '🔥 Акциялар жана атайын сунуштар'}
+            {locale === 'ru' ? 'Акции и специальные предложения' : 'Акциялар жана атайын сунуштар'}
           </h1>
           <p className={styles.subtitle}>
             {locale === 'ru'

@@ -112,7 +112,7 @@ export function HomePage() {
           <Container size="wide">
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>
-                {locale === 'ru' ? '🔥 Акционные товары' : '🔥 Акциялуу товарлар'}
+                {locale === 'ru' ? 'Акционные товары' : 'Акциялуу товарлар'}
               </h2>
               <Link to="/campaigns" className={styles.sectionLink}>
                 {t('common.showAll')} <ArrowRight size={16} />

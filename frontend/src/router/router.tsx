@@ -113,9 +113,7 @@ export const router = createBrowserRouter([
         element: <AuthRoute redirectToLoginOnMobile><CheckoutPage /></AuthRoute>,
       },
 
-      // Legacy redirects for old auth routes
-      { path: 'login', element: <Navigate to="/auth?tab=login" replace /> },
-      { path: 'register', element: <Navigate to="/auth?tab=register" replace /> },
+      // Auth pages
       { path: 'forgot-password', element: <ForgotPasswordPage /> },
       { path: 'auth/google/callback', element: <GoogleCallbackPage /> },
 
