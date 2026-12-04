@@ -3,7 +3,6 @@ import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useInfoPageMetadata } from '@/hooks/usePageMetadata';
-import { DeliveryTruckIllustration } from './DeliveryTruckIllustration';
 import styles from './DeliveryPage.module.css';
 
 export function DeliveryPage() {
@@ -42,7 +41,18 @@ export function DeliveryPage() {
           </div>
           
           <div className={styles.heroIllustration}>
-            <DeliveryTruckIllustration />
+            <div className={styles.illustrationContainer}>
+              <img 
+                src="/delivery/Зимний горный маршрут с навигационными акцентами.png" 
+                alt="Background"
+                className={styles.backgroundImage}
+              />
+              <img 
+                src="/delivery/Оранжево-синий грузовик АК КАГАЗ.png" 
+                alt="AK KAGAZ Delivery Truck"
+                className={styles.truckImage}
+              />
+            </div>
           </div>
         </div>
 

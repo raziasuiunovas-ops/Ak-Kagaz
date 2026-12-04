@@ -71,6 +71,36 @@
   justify-content: center;
   align-items: center;
   padding: 1rem;
+  position: relative;
+}
+
+.illustrationContainer {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  height: 350px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.backgroundImage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+.truckImage {
+  position: relative;
+  z-index: 2;
+  width: 85%;
+  height: auto;
+  object-fit: contain;
+  margin-top: 20px;
 }
 
 /* ============================================
@@ -246,8 +276,27 @@
 
 .detailsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Последние две карточки центрируются */
+.detailCard:nth-child(4),
+.detailCard:nth-child(5) {
+  grid-column: span 1;
+}
+
+/* Центрирование второго ряда с двумя карточками */
+.detailCard:nth-child(4) {
+  grid-column: 1 / 2;
+  margin-left: auto;
+}
+
+.detailCard:nth-child(5) {
+  grid-column: 3 / 4;
+  margin-right: auto;
 }
 
 .detailCard {
@@ -420,6 +469,21 @@
   }
 }
 
+/* Medium tablets - переход к 2 колонкам для карточек */
+@media (max-width: 900px) {
+  .detailsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Убираем специальное позиционирование */
+  .detailCard:nth-child(4),
+  .detailCard:nth-child(5) {
+    grid-column: auto;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
 /* Small tablets */
 @media (max-width: 768px) {
   .deliveryPage {
@@ -435,6 +499,11 @@
   .heroIllustration {
     order: -1;
     padding: 0;
+  }
+
+  .illustrationContainer {
+    height: 300px;
+    max-width: 100%;
   }
 
   .title {
@@ -472,6 +541,14 @@
   .detailsGrid {
     grid-template-columns: 1fr;
   }
+
+  /* Убираем специальное позиционирование для мобильных */
+  .detailCard:nth-child(4),
+  .detailCard:nth-child(5) {
+    grid-column: auto;
+    margin-left: 0;
+    margin-right: 0;
+  }
 }
 
 /* Mobile */
@@ -483,6 +560,10 @@
   .heroSection {
     margin: 1rem 0 1.5rem;
     gap: 1.5rem;
+  }
+
+  .illustrationContainer {
+    height: 250px;
   }
 
   .title {
