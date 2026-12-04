@@ -575,6 +575,27 @@
   gap: 24px;
 }
 
+/* Promotions Grid */
+.promotionsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 1200px) {
+  .promotionsGrid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .promotionsGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
 /* Catalog showcase */
 .catalogSection { padding-top: 1.75rem; }
 .catalogBanner {

@@ -85,7 +85,7 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
     { path: '/admin/warehouse', label: 'Склад', icon: 'warehouse' },
     { path: '/admin/bundles', label: 'Наборы', icon: 'inventory' },
     { path: '/admin/recommendations', label: 'Рекомендации', icon: 'recommend' },
-    { path: '/admin/campaigns', label: 'Акции', icon: 'celebration' },
+    { path: '/admin/campaigns', label: 'Акции', icon: 'local_offer' },
     { path: '/admin/reviews', label: 'Отзывы', icon: 'star' },
     { path: '/admin/ai-assistant', label: 'AI-ассистент', icon: 'smart_toy' },
     { path: '/admin/employees', label: 'Сотрудники', icon: 'badge' },

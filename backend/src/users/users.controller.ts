@@ -69,42 +69,6 @@ export class UsersController {
     return this.usersService.updateProfile(req.user.userId, updateProfileDto);
   }
 
-  @Post('me/profile/avatar')
-  @UseInterceptors(
-    FileInterceptor('avatar', {
-      storage: diskStorage({
-        destination: './uploads/avatars',
-        filename: (req, file, callback) => {
-          const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-          const ext = extname(file.originalname);
-          callback(null, `avatar-${uniqueSuffix}${ext}`);
-        },
-      }),
-      fileFilter: (req, file, callback) => {
-        if (!file.mimetype.match(/^image\/(jpeg|jpg|png|webp)$/)) {
-          return callback(
-            new BadRequestException('Only JPG, PNG, and WEBP images are allowed'),
-            false,
-          );
-        }
-        callback(null, true);
-      },
-      limits: {
-        fileSize: 5 * 1024 * 1024, // 5MB
-      },
-    }),
-  )
-  async uploadAvatar(@Request() req: any, @UploadedFile() file: Express.Multer.File) {
-    if (!file) {
-      throw new BadRequestException('No file uploaded');
-    }
-
-    const avatarUrl = `/uploads/avatars/${file.filename}`;
-    await this.usersService.updateProfile(req.user.userId, { avatarUrl });
-
-    return { avatarUrl };
-  }
-
   @Get('me/addresses')
   getMyAddresses(@Request() req: any) {
     return this.usersService.getAddresses(req.user.userId);

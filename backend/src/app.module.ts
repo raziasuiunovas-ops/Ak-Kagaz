@@ -24,6 +24,7 @@ import { AiModule } from './ai/ai.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { SettingsModule } from './settings/settings.module';
 import { StoreInfoModule } from './store-info/store-info.module';
+import { PromotionsModule } from './promotions/promotions.module';
 
 @Module({
   imports: [
@@ -67,6 +68,7 @@ import { StoreInfoModule } from './store-info/store-info.module';
     NotificationsModule,
     SettingsModule,
     StoreInfoModule,
+    PromotionsModule,
   ],
   controllers: [AppController],
   providers: [

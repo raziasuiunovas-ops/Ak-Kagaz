@@ -29,11 +29,25 @@
   margin-bottom: 3rem;
 }
 
+.promotionsSection {
+  margin-bottom: 3rem;
+}
+
+.campaignsSection {
+  margin-bottom: 3rem;
+}
+
 .sectionTitle {
   margin: 0 0 1.5rem 0;
   font-size: 1.75rem;
   font-weight: 600;
   color: var(--color-text-primary);
+}
+
+.promotionsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 24px;
 }
 
 .campaignsGrid {
@@ -79,6 +93,10 @@
 
 /* Tablet */
 @media (min-width: 768px) {
+  .promotionsGrid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  }
+
   .campaignsGrid {
     grid-template-columns: repeat(2, 1fr);
     gap: 2.5rem;
@@ -116,6 +134,11 @@
 
   .sectionTitle {
     font-size: 1.5rem;
+  }
+
+  .promotionsGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
   }
 
   .campaignsGrid {
