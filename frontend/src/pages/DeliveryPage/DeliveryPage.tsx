@@ -1,4 +1,4 @@
-import { Truck, MapPin, CreditCard, Clock, ChevronRight, Package, Banknote } from 'lucide-react';
+import { Truck, MapPin, CreditCard, Clock, Package, Banknote } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -10,14 +10,6 @@ export function DeliveryPage() {
   
   // Set page metadata
   useInfoPageMetadata('meta.delivery.title', 'meta.delivery.description', '/delivery');
-
-  // Smooth scroll to details section
-  const scrollToDetails = () => {
-    const detailsSection = document.getElementById('delivery-details');
-    if (detailsSection) {
-      detailsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
 
   return (
     <div className={styles.deliveryPage}>
@@ -130,14 +122,6 @@ export function DeliveryPage() {
               </div>
             </div>
           </div>
-
-          <button 
-            className={styles.scrollButton}
-            onClick={scrollToDetails}
-            aria-label="Scroll to details"
-          >
-            <ChevronRight size={20} />
-          </button>
         </div>
 
         {/* Detailed Information Section */}

@@ -17,8 +17,8 @@
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
   align-items: center;
-  margin: 1.5rem 0 2.5rem;
-  padding: 1.5rem 0;
+  margin: 1rem 0 2rem;
+  padding: 1rem 0;
 }
 
 .heroContent {
@@ -77,20 +77,21 @@
 .illustrationContainer {
   position: relative;
   width: 100%;
-  max-width: 550px;
-  height: 380px;
+  max-width: 600px;
+  height: 400px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .backgroundImage {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 120%;
+  height: 120%;
   object-fit: cover;
   object-position: center center;
   z-index: 1;
@@ -99,10 +100,10 @@
 .truckImage {
   position: relative;
   z-index: 2;
-  width: 55%;
+  width: 70%;
   height: auto;
   object-fit: contain;
-  margin-bottom: 10px;
+  margin-bottom: 15px;
 }
 
 /* ============================================
@@ -112,8 +113,8 @@
 .infoCards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-  margin: 3rem 0;
+  gap: 1.25rem;
+  margin: 2rem 0;
 }
 
 .infoCard {
@@ -121,7 +122,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 2rem 1.5rem;
+  padding: 1.5rem 1.25rem;
   background: white;
   border: 1px solid #e0e7ff;
   border-radius: 1rem;
@@ -173,14 +174,14 @@
 
 .infoPanel {
   display: grid;
-  grid-template-columns: auto 1px auto 1fr auto;
+  grid-template-columns: auto 1px auto;
   align-items: center;
   gap: 2rem;
-  padding: 2rem 2.5rem;
+  padding: 1.5rem 2rem;
   background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
   border: 1px solid #bae6fd;
-  border-radius: 1.25rem;
-  margin: 3rem 0;
+  border-radius: 1rem;
+  margin: 2rem 0;
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
 }
 
@@ -243,66 +244,25 @@
   background: linear-gradient(to bottom, transparent, #bae6fd, transparent);
 }
 
-.scrollButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  border: none;
-  border-radius: 50%;
-  color: white;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-}
-
-.scrollButton:hover {
-  transform: scale(1.1);
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
-}
-
-.scrollButton:active {
-  transform: scale(0.95);
-}
-
 /* ============================================
    DETAILS SECTION
    ============================================ */
 
 .detailsSection {
-  margin: 4rem 0 2rem;
+  margin: 2.5rem 0 2rem;
   scroll-margin-top: 2rem;
 }
 
 .detailsGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-  max-width: 1200px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1.25rem;
+  max-width: 1400px;
   margin: 0 auto;
 }
 
-/* Последние две карточки центрируются */
-.detailCard:nth-child(4),
-.detailCard:nth-child(5) {
-  grid-column: span 1;
-}
-
-/* Центрирование второго ряда с двумя карточками */
-.detailCard:nth-child(4) {
-  grid-column: 1 / 2;
-  margin-left: auto;
-}
-
-.detailCard:nth-child(5) {
-  grid-column: 3 / 4;
-  margin-right: auto;
-}
-
 .detailCard {
-  padding: 1.75rem;
+  padding: 1.5rem;
   background: white;
   border: 1px solid #e0e7ff;
   border-radius: 1rem;
@@ -420,11 +380,6 @@
   background: linear-gradient(to bottom, transparent, #334155, transparent);
 }
 
-[data-theme="dark"] .scrollButton {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
-}
-
 [data-theme="dark"] .detailCard {
   background: #1e293b;
   border-color: #334155;
@@ -471,18 +426,17 @@
   }
 }
 
+/* Medium tablets - 3 колонки для карточек */
+@media (max-width: 1100px) {
+  .detailsGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 /* Medium tablets - переход к 2 колонкам для карточек */
 @media (max-width: 900px) {
   .detailsGrid {
     grid-template-columns: repeat(2, 1fr);
-  }
-
-  /* Убираем специальное позиционирование */
-  .detailCard:nth-child(4),
-  .detailCard:nth-child(5) {
-    grid-column: auto;
-    margin-left: 0;
-    margin-right: 0;
   }
 }
 
@@ -537,24 +491,12 @@
     display: none;
   }
 
-  .scrollButton {
-    justify-self: center;
-  }
-
   .detailsSection {
     margin: 3rem 0 1.5rem;
   }
 
   .detailsGrid {
     grid-template-columns: 1fr;
-  }
-
-  /* Убираем специальное позиционирование для мобильных */
-  .detailCard:nth-child(4),
-  .detailCard:nth-child(5) {
-    grid-column: auto;
-    margin-left: 0;
-    margin-right: 0;
   }
 }
 
@@ -639,11 +581,6 @@
 
   .methodDot {
     display: none;
-  }
-
-  .scrollButton {
-    width: 44px;
-    height: 44px;
   }
 
   .detailCard {
