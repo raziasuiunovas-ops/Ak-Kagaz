@@ -7,8 +7,8 @@ export interface ProductPromotion {
   descriptionKy?: string;
   shortDescriptionRu?: string;
   shortDescriptionKy?: string;
-  promotionalPrice: number;
-  originalPrice: number;
+  promotionalPrice: number | string; // Can be Decimal from Prisma
+  originalPrice: number | string; // Can be Decimal from Prisma
   thumbnailUrl?: string;
   imageUrls: string[];
   badgeText: string;

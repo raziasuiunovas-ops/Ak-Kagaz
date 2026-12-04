@@ -41,8 +41,8 @@ export function PromotionCard({
     });
   }, [promotion.thumbnailUrl, promotion.imageUrls]);
 
-  const originalPrice = promotion.originalPrice;
-  const discountedPrice = promotion.promotionalPrice;
+  const originalPrice = Number(promotion.originalPrice);
+  const discountedPrice = Number(promotion.promotionalPrice);
   const discountPercent = Math.round(((originalPrice - discountedPrice) / originalPrice) * 100);
   
   const markedFavorite = favorites.isFavorite(promotion.productId);
