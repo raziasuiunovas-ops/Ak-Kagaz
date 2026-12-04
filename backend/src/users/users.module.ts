@@ -9,3 +9,4 @@ import { PrismaService } from '../common/services/prisma.service';
   exports: [UsersService],
 })
 export class UsersModule {}
+
