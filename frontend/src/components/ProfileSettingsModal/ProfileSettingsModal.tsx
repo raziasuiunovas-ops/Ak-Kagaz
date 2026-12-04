@@ -1,8 +1,11 @@
-import { useState, useRef, useCallback, FormEvent } from 'react';
+import { useState, useRef, useCallback, FormEvent, lazy, Suspense } from 'react';
 import { X, Image as ImageIcon, Check } from 'lucide-react';
-import Cropper, { type Area } from 'react-easy-crop';
+import type { Area } from 'react-easy-crop';
 import { useLocale } from '@/contexts/LocaleContext';
 import styles from './ProfileSettingsModal.module.css';
+
+// Lazy load Cropper to avoid bundling issues
+const Cropper = lazy(() => import('react-easy-crop').then(module => ({ default: module.default })));
 
 interface ProfileSettingsModalProps {
   isOpen: boolean;
