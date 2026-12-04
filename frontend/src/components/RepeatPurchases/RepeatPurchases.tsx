@@ -1,7 +1,6 @@
-import { RotateCcw, Calendar } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { ProductCard } from '@/components/ProductCard';
 import { LoadingState } from '@/components/LoadingState';
-import { EmptyState } from '@/components/EmptyState';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useRepeatPurchases } from '@/hooks';
 import { isAuthenticated } from '@/utils/session';
@@ -38,22 +37,8 @@ export function RepeatPurchases({ onAddToCart, limit = 8 }: RepeatPurchasesProps
   }
 
   if (error || !products || products.length === 0) {
-    return (
-      <div className={styles.container}>
-        <div className={styles.header}>
-          <RotateCcw className={styles.icon} />
-          <h3 className={styles.title}>{t('recommendations.repeat')}</h3>
-        </div>
-        <EmptyState
-          icon={<Calendar className={styles.emptyIcon} />}
-          message={
-            locale === 'ru'
-              ? 'У вас пока нет повторных покупок'
-              : 'Учурда кайталануучу сатып алууларыңыз жок'
-          }
-        />
-      </div>
-    );
+    // Don't show the section at all if there are no repeat purchases
+    return null;
   }
 
   return (

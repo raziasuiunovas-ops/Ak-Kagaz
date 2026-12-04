@@ -165,3 +165,55 @@ npm run complete-payments <paymentId>
 ```
 
 Или используйте кнопку "Проверить статус вручную" на странице оплаты.
+
+
+---
+
+## Тестирование повторных покупок
+
+### test-repeat-purchases.ts
+
+Проверяет функциональность секции "Кайра сатып алуу" (Повторные покупки) для конкретного пользователя.
+
+**Использование:**
+```bash
+npx ts-node scripts/test-repeat-purchases.ts <userId>
+```
+
+**Что проверяет:**
+- ✅ Существует ли пользователь
+- ✅ Количество оплаченных заказов (нужно 3+ для показа секции)
+- ✅ Список товаров из доставленных заказов
+- ✅ Товары отсортированы по частоте покупок
+
+**Пример:**
+```bash
+npx ts-node scripts/test-repeat-purchases.ts cm3abc123xyz
+```
+
+**Пример вывода:**
+```
+🔍 Testing repeat purchases for user: cm3abc123xyz
+
+✅ User: Иван Иванов
+
+📦 Paid orders count: 5
+✅ User has 3+ paid orders - section will show
+
+📋 Delivered orders: 4
+
+🛍️  Products for repeat purchase:
+
+1. Бумага А4 (bought 3 times)
+2. Ручки синие (bought 2 times)
+3. Карандаши (bought 2 times)
+4. Ластик (bought 1 time)
+5. Линейка (bought 1 time)
+
+✅ Test completed
+```
+
+**Условия показа секции:**
+- Пользователь авторизован
+- Количество оплаченных заказов ≥ 3
+- В заказах есть активные товары

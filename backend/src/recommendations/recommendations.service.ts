@@ -271,13 +271,37 @@ export class RecommendationsService {
 
   /**
    * Get products for repeat purchase
+   * Only returns products if user has 3+ paid orders
    */
   async getRepeatPurchases(userId: string, limit = 12) {
-    // Get user's delivered orders
+    // First, check if user has at least 3 paid orders
+    const paidOrdersCount = await this.prisma.order.count({
+      where: {
+        userId,
+        status: { in: ['DELIVERED', 'SHIPPED', 'READY', 'PROCESSING'] },
+        payments: {
+          some: {
+            status: 'COMPLETED',
+          },
+        },
+      },
+    });
+
+    // If user has less than 3 paid orders, return empty array
+    if (paidOrdersCount < 3) {
+      return [];
+    }
+
+    // Get user's delivered orders with completed payments
     const orders = await this.prisma.order.findMany({
       where: {
         userId,
         status: { in: ['DELIVERED'] },
+        payments: {
+          some: {
+            status: 'COMPLETED',
+          },
+        },
       },
       include: {
         items: {
