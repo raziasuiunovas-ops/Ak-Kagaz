@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, FormEvent } from 'react';
 import { X, Image as ImageIcon, Check } from 'lucide-react';
-import Cropper from 'react-easy-crop';
+import Cropper, { type Area } from 'react-easy-crop';
 import { useLocale } from '@/contexts/LocaleContext';
 import styles from './ProfileSettingsModal.module.css';
 
@@ -95,7 +95,7 @@ export function ProfileSettingsModal({
 
   if (!isOpen) return null;
 
-  const onCropComplete = useCallback((_: any, croppedAreaPixels: CropArea) => {
+  const onCropComplete = useCallback((_: Area, croppedAreaPixels: CropArea) => {
     setCroppedAreaPixels(croppedAreaPixels);
   }, []);
 
