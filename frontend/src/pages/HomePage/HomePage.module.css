@@ -202,67 +202,261 @@
 }
 
 /* About Section */
+/* ============================================
+   SECTION: ABOUT US - NEW DESIGN (Reference-based)
+   ============================================ */
+
 .aboutSection {
-  padding: 3rem 0;
-  background-color: #FFFFFF;
+  padding: 4rem 0;
+  background-color: #F8F9FA;
 }
 
-.aboutGrid {
+.aboutCard {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 4rem;
   align-items: center;
+  background: #FFFFFF;
+  padding: 3rem;
+  border-radius: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  position: relative;
+  overflow: visible;
 }
 
 .aboutContent {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  z-index: 2;
 }
 
-.aboutText {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.75;
-  color: #000000;
-}
-
-.aboutLink {
+.cityBadge {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: #CC5500;
-  text-decoration: none;
-  font-size: 1rem;
-  font-weight: 600;
-  transition: color 0.15s ease;
+  padding: 0.5rem 1rem;
+  background: rgba(173, 216, 230, 0.2);
+  border: 1px solid rgba(38, 87, 124, 0.2);
+  border-radius: 2rem;
+  color: #26577C;
+  font-size: 0.875rem;
+  font-weight: 500;
   width: fit-content;
 }
 
-.aboutLink:hover {
-  color: #CC5500;
+.cityIcon {
+  width: 1rem;
+  height: 1rem;
 }
 
-.aboutVisual {
+.aboutTitle {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #26577C;
+  line-height: 1.2;
+}
+
+.aboutDescription {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: #4B5563;
+}
+
+.aboutButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 1.75rem;
+  background: transparent;
+  border: 2px solid #26577C;
+  border-radius: 3rem;
+  color: #26577C;
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  width: fit-content;
+}
+
+.aboutButton:hover {
+  background: #26577C;
+  color: #FFFFFF;
+  transform: translateX(4px);
+}
+
+.aboutButtonIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: transform 0.3s ease;
+}
+
+.aboutButton:hover .aboutButtonIcon {
+  transform: translateX(4px);
+}
+
+.aboutImageWrapper {
+  position: relative;
   display: flex;
   justify-content: center;
+  align-items: center;
 }
 
-.aboutImagePlaceholder {
+.decorativeCircle {
+  position: absolute;
+  top: -2rem;
+  right: -2rem;
   width: 100%;
-  max-width: 24rem;
-  aspect-ratio: 4 / 3;
-  background: #ADD8E6;
-  border-radius: 1rem;
+  height: 100%;
+  max-width: 400px;
+  max-height: 400px;
+  background: linear-gradient(135deg, #E55604 0%, #FF8040 100%);
+  border-radius: 50%;
+  opacity: 0.9;
+  z-index: 0;
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.02);
+  }
+}
+
+.aboutImageContainer {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 450px;
 }
 
 .aboutImage {
   width: 100%;
-  max-width: 24rem;
-  aspect-ratio: 4 / 3;
+  height: auto;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
-  border-radius: 1rem;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  border-radius: 1.5rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s ease;
+}
+
+.aboutImage:hover {
+  transform: scale(1.02);
+}
+
+.aboutImagePlaceholder {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: linear-gradient(135deg, #ADD8E6 0%, #E0F2FE 100%);
+  border-radius: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #26577C;
+  font-size: 1rem;
+}
+
+/* Mobile Responsive */
+@media (max-width: 1024px) {
+  .aboutCard {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: 2.5rem;
+  }
+
+  .aboutTitle {
+    font-size: 2rem;
+  }
+
+  .decorativeCircle {
+    max-width: 300px;
+    max-height: 300px;
+  }
+
+  .aboutImageContainer {
+    max-width: 400px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .aboutSection {
+    padding: 3rem 0;
+  }
+
+  .aboutCard {
+    padding: 2rem 1.5rem;
+    border-radius: 1.5rem;
+    gap: 2rem;
+  }
+
+  .aboutTitle {
+    font-size: 1.75rem;
+  }
+
+  .aboutDescription {
+    font-size: 1rem;
+  }
+
+  .aboutButton {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .decorativeCircle {
+    max-width: 250px;
+    max-height: 250px;
+    top: -1rem;
+    right: -1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .aboutSection {
+    padding: 2rem 0;
+  }
+
+  .aboutCard {
+    padding: 1.5rem 1rem;
+    gap: 1.5rem;
+  }
+
+  .cityBadge {
+    font-size: 0.8125rem;
+    padding: 0.4rem 0.875rem;
+  }
+
+  .aboutTitle {
+    font-size: 1.5rem;
+  }
+
+  .aboutDescription {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .aboutButton {
+    width: 100%;
+    justify-content: center;
+    padding: 0.875rem 1.25rem;
+  }
+
+  .decorativeCircle {
+    max-width: 200px;
+    max-height: 200px;
+    top: -0.5rem;
+    right: -0.5rem;
+    opacity: 0.7;
+  }
+
+  .aboutImageContainer {
+    max-width: 100%;
+  }
 }
 
 /* Reviews Grid */

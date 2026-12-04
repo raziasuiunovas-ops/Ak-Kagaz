@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { CategoryCard } from '@/components/CategoryCard/CategoryCard';
 import { RecommendationsBlock } from '@/components/RecommendationsBlock';
@@ -207,50 +207,69 @@ export function HomePage() {
         </Container>
       </section>
 
-      {/* About Section */}
+      {/* About Section - New Design */}
       <section className={styles.aboutSection}>
         <Container size="wide">
-          <div className={styles.aboutGrid}>
+          <div className={styles.aboutCard}>
             <div className={styles.aboutContent}>
-              <h2 className={styles.sectionTitle}>
-                {storeInfo ? (locale === 'ru' ? storeInfo.titleRu : storeInfo.titleKy) : t('home.about.title')}
+              {/* City Badge */}
+              <div className={styles.cityBadge}>
+                <MapPin className={styles.cityIcon} />
+                <span>{locale === 'ky' ? 'Ош шаары' : 'Город Ош'}</span>
+              </div>
+
+              {/* Title */}
+              <h2 className={styles.aboutTitle}>
+                {locale === 'ky' ? 'АК КАГАЗ жөнүндө' : 'АК КАГАЗ магазин'}
               </h2>
-              <p className={styles.aboutText}>
+
+              {/* Description */}
+              <p className={styles.aboutDescription}>
                 {storeInfo
                   ? locale === 'ru'
                     ? storeInfo.descriptionRu
                     : storeInfo.descriptionKy
+                  : locale === 'ky'
+                  ? 'АК КАГАЗ — Ош шаарындагы кеңсе товарларынын заманбап интернет-дүкөнү. Биз кеңсе, окуу жана чыгармачылык үчүн сапаттуу продукциялардын кең ассортиментин сунуштайбыз.'
                   : 'АК КАГАЗ — это современный интернет-магазин канцелярских товаров в городе Ош. Мы предлагаем широкий ассортимент качественной продукции для офиса, учёбы и творчества.'}
               </p>
-              <Link to="/about" className={styles.aboutLink}>
-                <span>{t('nav.about')}</span>
-                <ArrowRight className={styles.sectionLinkIcon} />
+
+              {/* Button */}
+              <Link to="/about" className={styles.aboutButton}>
+                <span>{locale === 'ky' ? 'Дүкөн жөнүндө' : 'О магазине'}</span>
+                <ArrowRight className={styles.aboutButtonIcon} />
               </Link>
             </div>
-            <div className={styles.aboutVisual}>
-              {storeInfo?.imageUrl ? (
-                <img
-                  src={
-                    storeInfo.imageUrl.startsWith('http')
-                      ? storeInfo.imageUrl
-                      : `${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${storeInfo.imageUrl}`
-                  }
-                  alt={locale === 'ru' ? storeInfo.titleRu : storeInfo.titleKy}
-                  className={styles.aboutImage}
-                  loading="lazy"
-                  onError={(e) => {
-                    // Fallback если изображение не загрузилось
-                    const target = e.target as HTMLImageElement;
-                    target.style.display = 'none';
-                    const placeholder = target.nextElementSibling as HTMLDivElement;
-                    if (placeholder) placeholder.style.display = 'block';
-                  }}
+
+            <div className={styles.aboutImageWrapper}>
+              {/* Decorative Circle */}
+              <div className={styles.decorativeCircle}></div>
+
+              {/* Store Image */}
+              <div className={styles.aboutImageContainer}>
+                {storeInfo?.imageUrl ? (
+                  <img
+                    src={
+                      storeInfo.imageUrl.startsWith('http')
+                        ? storeInfo.imageUrl
+                        : `${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${storeInfo.imageUrl}`
+                    }
+                    alt={locale === 'ru' ? storeInfo.titleRu : storeInfo.titleKy}
+                    className={styles.aboutImage}
+                    loading="lazy"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.style.display = 'none';
+                      const placeholder = target.nextElementSibling as HTMLDivElement;
+                      if (placeholder) placeholder.style.display = 'block';
+                    }}
+                  />
+                ) : null}
+                <div 
+                  className={styles.aboutImagePlaceholder} 
+                  style={{ display: storeInfo?.imageUrl ? 'none' : 'block' }}
                 />
-              ) : null}
-              <div 
-                className={styles.aboutImagePlaceholder} 
-                style={{ display: storeInfo?.imageUrl ? 'none' : 'block' }}
-              />
+              </div>
             </div>
           </div>
         </Container>
