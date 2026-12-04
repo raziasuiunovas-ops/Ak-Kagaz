@@ -390,17 +390,19 @@ export function ProfileSettingsModal({
             </div>
 
             <div className={styles.cropContainer}>
-              <Cropper
-                image={uploadedImage!}
-                crop={crop}
-                zoom={zoom}
-                aspect={1}
-                onCropChange={setCrop}
-                onZoomChange={setZoom}
-                onCropComplete={onCropComplete}
-                cropShape="round"
-                showGrid={false}
-              />
+              <Suspense fallback={<div style={{ padding: '2rem', textAlign: 'center' }}>Загрузка...</div>}>
+                <Cropper
+                  image={uploadedImage!}
+                  crop={crop}
+                  zoom={zoom}
+                  aspect={1}
+                  onCropChange={setCrop}
+                  onZoomChange={setZoom}
+                  onCropComplete={onCropComplete}
+                  cropShape="round"
+                  showGrid={false}
+                />
+              </Suspense>
             </div>
 
             <div className={styles.cropControls}>

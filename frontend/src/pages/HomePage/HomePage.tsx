@@ -106,31 +106,6 @@ export function HomePage() {
       {/* Hero Section */}
       <HeroSection />
 
-      {/* Promotional Products Section */}
-      {activePromotions.length > 0 && (
-        <section className={styles.section}>
-          <Container size="wide">
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>
-                {locale === 'ru' ? 'Акционные товары' : 'Акциялуу товарлар'}
-              </h2>
-              <Link to="/campaigns" className={styles.sectionLink}>
-                {t('common.showAll')} <ArrowRight size={16} />
-              </Link>
-            </div>
-            {promotionsLoading ? (
-              <LoadingState message={t('common.loading')} variant="section" skeletonCount={8} />
-            ) : (
-              <div className={styles.promotionsGrid}>
-                {activePromotions.map((promotion) => (
-                  <PromotionCard key={promotion.id} promotion={promotion} variant="compact" />
-                ))}
-              </div>
-            )}
-          </Container>
-        </section>
-      )}
-
       {/* Categories Section */}
       <section className={`${styles.section} ${styles.catalogSection}`}>
         <Container size="wide">
@@ -161,6 +136,31 @@ export function HomePage() {
           </div>
         </Container>
       </section>
+
+      {/* Promotional Products Section */}
+      {activePromotions.length > 0 && (
+        <section className={styles.section}>
+          <Container size="wide">
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle}>
+                {locale === 'ru' ? 'Акционные товары' : 'Акциялуу товарлар'}
+              </h2>
+              <Link to="/campaigns" className={styles.sectionLink}>
+                {t('common.showAll')} <ArrowRight size={16} />
+              </Link>
+            </div>
+            {promotionsLoading ? (
+              <LoadingState message={t('common.loading')} variant="section" skeletonCount={8} />
+            ) : (
+              <div className={styles.promotionsGrid}>
+                {activePromotions.map((promotion) => (
+                  <PromotionCard key={promotion.id} promotion={promotion} variant="compact" />
+                ))}
+              </div>
+            )}
+          </Container>
+        </section>
+      )}
 
       {/* Active Campaigns */}
       {activeCampaigns.data && activeCampaigns.data.length > 0 && (
