@@ -1,8 +1,9 @@
-import { Truck, MapPin, CreditCard, Clock } from 'lucide-react';
+import { Truck, MapPin, CreditCard, Clock, ChevronRight, Package, Banknote } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useInfoPageMetadata } from '@/hooks/usePageMetadata';
+import { DeliveryTruckIllustration } from './DeliveryTruckIllustration';
 import styles from './DeliveryPage.module.css';
 
 export function DeliveryPage() {
@@ -11,75 +12,187 @@ export function DeliveryPage() {
   // Set page metadata
   useInfoPageMetadata('meta.delivery.title', 'meta.delivery.description', '/delivery');
 
+  // Smooth scroll to details section
+  const scrollToDetails = () => {
+    const detailsSection = document.getElementById('delivery-details');
+    if (detailsSection) {
+      detailsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <div className={styles.deliveryPage}>
-      <Container size="narrow">
+      <Container size="wide">
         <BackButton />
-        <h1 className={styles.title}>{t('delivery.title')}</h1>
+        
+        {/* Hero Section */}
+        <div className={styles.heroSection}>
+          <div className={styles.heroContent}>
+            <h1 className={styles.title}>
+              {t('delivery.title')}
+              <span className={styles.titleAccent}></span>
+            </h1>
+            <p className={styles.heroSubtitle}>
+              {t('delivery.hero.subtitle')}
+            </p>
+            <p className={styles.shopLocation}>
+              <MapPin size={16} className={styles.locationIcon} />
+              {t('delivery.shopLocation')}
+            </p>
+          </div>
+          
+          <div className={styles.heroIllustration}>
+            <DeliveryTruckIllustration />
+          </div>
+        </div>
 
-        <div className={styles.content}>
-          <section className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <Truck className={styles.headerIcon} />
-              <h2 className={styles.sectionTitle}>Доставка</h2>
+        {/* Three Info Cards */}
+        <div className={styles.infoCards}>
+          <div className={styles.infoCard}>
+            <div className={styles.infoCardIcon}>
+              <Truck size={24} />
             </div>
-            <p className={styles.text}>
-              Минимальная сумма заказа — <strong>400 сом</strong>.
+            <h3 className={styles.infoCardTitle}>
+              {t('delivery.card.nationwide')}
+            </h3>
+            <p className={styles.infoCardDesc}>
+              {t('delivery.card.nationwide.desc')}
             </p>
-            <p className={styles.text}>
-              Доставляем по всему Кыргызстану. Стоимость зависит от места доставки и будет уточнена по вашему адресу до подтверждения заказа.
-            </p>
-            <p className={styles.note}>
-              Наш магазин находится в городе Ош.
-            </p>
-          </section>
+          </div>
 
-          <section className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <MapPin className={styles.headerIcon} />
-              <h2 className={styles.sectionTitle}>Самовывоз</h2>
+          <div className={styles.infoCard}>
+            <div className={styles.infoCardIcon}>
+              <Package size={24} />
             </div>
-            <p className={styles.text}>
-              Вы можете забрать заказ самостоятельно из нашего магазина.
+            <h3 className={styles.infoCardTitle}>
+              {t('delivery.card.pickup')}
+            </h3>
+            <p className={styles.infoCardDesc}>
+              {t('delivery.card.pickup.desc')}
             </p>
-            <p className={styles.text}>
-              Адрес точки самовывоза уточняется при согласовании заказа.
-            </p>
-          </section>
+          </div>
 
-          <section className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <CreditCard className={styles.headerIcon} />
-              <h2 className={styles.sectionTitle}>Оплата</h2>
+          <div className={styles.infoCard}>
+            <div className={styles.infoCardIcon}>
+              <CreditCard size={24} />
             </div>
-            <p className={styles.text}>
-              Мы принимаем следующие способы оплаты:
+            <h3 className={styles.infoCardTitle}>
+              {t('delivery.card.payment')}
+            </h3>
+            <p className={styles.infoCardDesc}>
+              {t('delivery.card.payment.desc')}
             </p>
-            <ul className={styles.list}>
-              <li>Наличные при получении</li>
-              <li>Банковские карты</li>
-              <li>Онлайн-переводы</li>
-            </ul>
-            <p className={styles.note}>
-              Информация о способах оплаты будет уточнена.
-            </p>
-          </section>
+          </div>
+        </div>
 
-          <section className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <Clock className={styles.headerIcon} />
-              <h2 className={styles.sectionTitle}>Сроки доставки</h2>
+        {/* Bottom Info Panel */}
+        <div className={styles.infoPanel}>
+          <div className={styles.infoPanelSection}>
+            <div className={styles.infoPanelIcon}>
+              <MapPin size={20} />
             </div>
-            <p className={styles.text}>
-              Обработка заказа занимает до 1 рабочего дня.
-            </p>
-            <p className={styles.text}>
-              Срок доставки уточняется при согласовании заказа.
-            </p>
-            <p className={styles.note}>
-              Стоимость и срок доставки сообщим до подтверждения заказа.
-            </p>
-          </section>
+            <div className={styles.infoPanelContent}>
+              <div className={styles.infoPanelLabel}>
+                {t('delivery.info.minOrder')}
+              </div>
+              <div className={styles.infoPanelValue}>
+                {t('delivery.info.minOrderValue')}
+              </div>
+            </div>
+          </div>
+
+          <div className={styles.infoPanelDivider}></div>
+
+          <div className={styles.infoPanelSection}>
+            <div className={styles.infoPanelIcon}>
+              <Banknote size={20} />
+            </div>
+            <div className={styles.infoPanelContent}>
+              <div className={styles.infoPanelLabel}>
+                {t('delivery.info.paymentMethods')}
+              </div>
+              <div className={styles.infoPanelMethods}>
+                <span className={styles.paymentMethod}>{t('delivery.info.cash')}</span>
+                <span className={styles.methodDot}>•</span>
+                <span className={styles.paymentMethod}>{t('delivery.info.cards')}</span>
+                <span className={styles.methodDot}>•</span>
+                <span className={styles.paymentMethod}>{t('delivery.info.transfers')}</span>
+              </div>
+            </div>
+          </div>
+
+          <button 
+            className={styles.scrollButton}
+            onClick={scrollToDetails}
+            aria-label="Scroll to details"
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+
+        {/* Detailed Information Section */}
+        <div id="delivery-details" className={styles.detailsSection}>
+          <div className={styles.detailsGrid}>
+            <div className={styles.detailCard}>
+              <div className={styles.detailCardHeader}>
+                <Truck className={styles.detailIcon} />
+                <h3 className={styles.detailTitle}>
+                  {t('delivery.details.deliveryTitle')}
+                </h3>
+              </div>
+              <p className={styles.detailText}>
+                {t('delivery.details.deliveryDesc')}
+              </p>
+            </div>
+
+            <div className={styles.detailCard}>
+              <div className={styles.detailCardHeader}>
+                <Package className={styles.detailIcon} />
+                <h3 className={styles.detailTitle}>
+                  {t('delivery.details.pickupTitle')}
+                </h3>
+              </div>
+              <p className={styles.detailText}>
+                {t('delivery.details.pickupDesc')}
+              </p>
+            </div>
+
+            <div className={styles.detailCard}>
+              <div className={styles.detailCardHeader}>
+                <CreditCard className={styles.detailIcon} />
+                <h3 className={styles.detailTitle}>
+                  {t('delivery.details.paymentTitle')}
+                </h3>
+              </div>
+              <p className={styles.detailText}>
+                {t('delivery.details.paymentDesc')}
+              </p>
+            </div>
+
+            <div className={styles.detailCard}>
+              <div className={styles.detailCardHeader}>
+                <MapPin className={styles.detailIcon} />
+                <h3 className={styles.detailTitle}>
+                  {t('delivery.details.minOrderTitle')}
+                </h3>
+              </div>
+              <p className={styles.detailText}>
+                {t('delivery.details.minOrderDesc')}
+              </p>
+            </div>
+
+            <div className={styles.detailCard}>
+              <div className={styles.detailCardHeader}>
+                <Clock className={styles.detailIcon} />
+                <h3 className={styles.detailTitle}>
+                  {t('delivery.details.timingTitle')}
+                </h3>
+              </div>
+              <p className={styles.detailText}>
+                {t('delivery.details.timingDesc')}
+              </p>
+            </div>
+          </div>
         </div>
       </Container>
     </div>
