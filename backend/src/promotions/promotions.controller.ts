@@ -23,4 +23,9 @@ export class PromotionsController {
     const takeNum = take ? parseInt(take) : undefined;
     return this.promotionsService.findActive({ take: takeNum });
   }
+
+  @Get('debug')
+  async debug() {
+    return this.promotionsService.debug();
+  }
 }

@@ -42,4 +42,26 @@ export class PromotionsService {
       return [];
     }
   }
+
+  async debug() {
+    try {
+      const total = await this.prisma.productPromotion.count();
+      const active = await this.prisma.productPromotion.count({ where: { isActive: true } });
+      const inactive = await this.prisma.productPromotion.count({ where: { isActive: false } });
+      const sample = await this.prisma.productPromotion.findMany({ take: 3 });
+
+      return {
+        total,
+        active,
+        inactive,
+        sample,
+        timestamp: new Date().toISOString(),
+      };
+    } catch (error: any) {
+      return {
+        error: error.message,
+        stack: error.stack,
+      };
+    }
+  }
 }
