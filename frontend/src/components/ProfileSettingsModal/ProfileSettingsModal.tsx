@@ -1,4 +1,4 @@
-import { useState, useRef, FormEvent } from 'react';
+import { useState, useRef, FormEvent, useEffect } from 'react';
 import { X, Image as ImageIcon, Check } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import styles from './ProfileSettingsModal.module.css';
@@ -64,6 +64,18 @@ export function ProfileSettingsModal({
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  // Блокировка скролла при открытом модальном окне
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -147,23 +159,25 @@ export function ProfileSettingsModal({
   };
 
   return (
-    <div className={styles.overlay} onClick={handleClose}>
+    <div className={styles.backdrop} onClick={handleClose}>
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
-          <h2 className={styles.modalTitle}>
-            {locale === 'ru' ? 'Изменить аватар' : 'Аватарды өзгөртүү'}
-          </h2>
+          <div>
+            <h2 className={styles.title}>
+              {locale === 'ru' ? 'Изменить аватар' : 'Аватарды өзгөртүү'}
+            </h2>
+          </div>
           <button
             onClick={handleClose}
-            className={styles.closeButton}
+            className={styles.closeBtn}
             disabled={isSaving}
             aria-label={locale === 'ru' ? 'Закрыть' : 'Жабуу'}
           >
-            <X size={24} />
+            <X className={styles.closeIcon} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className={styles.form}>
+        <form onSubmit={handleSubmit} className={styles.content}>
           {/* Секция загрузки фото */}
           <div className={styles.uploadSection}>
             <h3 className={styles.sectionTitle}>
@@ -181,21 +195,26 @@ export function ProfileSettingsModal({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className={styles.uploadButton}
+              className={styles.uploadArea}
               disabled={isSaving}
+              style={{ border: 'none', padding: 0 }}
             >
-              <ImageIcon size={20} />
-              <span>
-                {locale === 'ru' ? 'Выбрать с устройства' : 'Түзмөктөн тандоо'}
-              </span>
+              <div className={styles.uploadLabel}>
+                <div className={styles.uploadIcon}>
+                  <ImageIcon />
+                </div>
+                <span className={styles.uploadText}>
+                  {locale === 'ru' ? 'Выбрать с устройства' : 'Түзмөктөн тандоо'}
+                </span>
+              </div>
             </button>
 
             {uploadedImage && (
-              <div className={styles.preview}>
+              <div className={styles.uploadedPreview}>
                 <img
                   src={uploadedImage}
                   alt="Preview"
-                  className={styles.previewImage}
+                  className={styles.uploadedImage}
                 />
               </div>
             )}
@@ -215,8 +234,8 @@ export function ProfileSettingsModal({
                   key={avatar.url}
                   type="button"
                   onClick={() => handlePresetSelect(avatar.url)}
-                  className={`${styles.presetButton} ${
-                    selectedPreset === avatar.url ? styles.presetButtonActive : ''
+                  className={`${styles.presetAvatar} ${
+                    selectedPreset === avatar.url ? styles.presetAvatarActive : ''
                   }`}
                   disabled={isSaving}
                 >
@@ -227,7 +246,7 @@ export function ProfileSettingsModal({
                   />
                   {selectedPreset === avatar.url && (
                     <div className={styles.selectedBadge}>
-                      <Check size={16} />
+                      <Check className={styles.checkIcon} />
                     </div>
                   )}
                 </button>
@@ -245,14 +264,14 @@ export function ProfileSettingsModal({
             <button
               type="button"
               onClick={handleClose}
-              className={styles.cancelButton}
+              className={styles.cancelBtn}
               disabled={isSaving}
             >
               {locale === 'ru' ? 'Отмена' : 'Жокко чыгаруу'}
             </button>
             <button
               type="submit"
-              className={styles.saveButton}
+              className={styles.saveBtn}
               disabled={isSaving || (!uploadedImage && !selectedPreset)}
             >
               {isSaving
