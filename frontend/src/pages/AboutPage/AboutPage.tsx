@@ -1,4 +1,4 @@
-import { MapPin, ArrowRight, Package, Truck, Headphones } from 'lucide-react';
+import { MapPin, Package, Truck, Headphones, Map, Navigation } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -155,7 +155,7 @@ export function AboutPage() {
                 rel="noopener noreferrer"
                 className={styles.mapButton}
               >
-                <span className={styles.mapButtonIcon}>📍</span>
+                <MapPin className={styles.mapButtonIcon} size={16} />
                 2ГИС
               </a>
               <a
@@ -164,7 +164,7 @@ export function AboutPage() {
                 rel="noopener noreferrer"
                 className={styles.mapButton}
               >
-                <span className={styles.mapButtonIcon}>🗺️</span>
+                <Map className={styles.mapButtonIcon} size={16} />
                 Google Maps
               </a>
             </div>
@@ -177,7 +177,7 @@ export function AboutPage() {
             className={styles.directionsButton}
             title={locale === 'ru' ? 'Как добраться' : 'Кантип жетсе болот?'}
           >
-            <ArrowRight size={20} />
+            <Navigation size={20} />
           </a>
         </div>
       </Container>

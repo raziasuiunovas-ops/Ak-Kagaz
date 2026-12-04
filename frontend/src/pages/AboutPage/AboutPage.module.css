@@ -73,7 +73,7 @@
   display: grid;
   grid-template-columns: 1fr 1.3fr;
   gap: 4rem;
-  align-items: start;
+  align-items: center;
   margin: 2rem 0 4rem;
   padding: 3rem;
   background: #FFFFFF;
@@ -329,7 +329,9 @@
 }
 
 .mapButtonIcon {
-  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .directionsButton {
