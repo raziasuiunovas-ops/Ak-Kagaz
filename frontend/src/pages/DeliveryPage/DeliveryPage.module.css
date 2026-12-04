@@ -121,24 +121,24 @@
 /* Mountains - Massive and Natural */
 .backgroundImage {
   position: absolute;
-  bottom: 0;
-  right: -10%;
-  width: 140%;
+  bottom: -5%;
+  right: -25%;
+  width: 165%;
   height: 95%;
   object-fit: cover;
   object-position: center bottom;
   z-index: 1;
   filter: brightness(1.05) contrast(1.08);
-  mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.3) 8%, rgba(0,0,0,0.9) 25%, rgba(0,0,0,1) 40%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.3) 8%, rgba(0,0,0,0.9) 25%, rgba(0,0,0,1) 40%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.3) 8%, rgba(0,0,0,0.9) 25%, rgba(0,0,0,1) 40%, rgba(0,0,0,1) 92%, rgba(0,0,0,0) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.3) 8%, rgba(0,0,0,0.9) 25%, rgba(0,0,0,1) 40%, rgba(0,0,0,1) 92%, rgba(0,0,0,0) 100%);
 }
 
 /* Truck - On the Road with Shadow */
 .truckImage {
   position: absolute;
-  bottom: 8%;
+  bottom: 7%;
   right: 15%;
-  width: 48%;
+  width: 52%;
   height: auto;
   object-fit: contain;
   z-index: 3;
@@ -513,9 +513,14 @@
     font-size: 3.75rem;
   }
   
+  .backgroundImage {
+    width: 170%;
+    right: -30%;
+  }
+  
   .truckImage {
-    width: 52%;
-    bottom: 10%;
+    width: 56%;
+    bottom: 9%;
   }
 }
 
@@ -530,8 +535,13 @@
     width: 52%;
   }
   
+  .backgroundImage {
+    width: 170%;
+    right: -28%;
+  }
+  
   .truckImage {
-    width: 50%;
+    width: 54%;
     right: 12%;
   }
 }
@@ -548,8 +558,13 @@
     width: 50%;
   }
   
+  .backgroundImage {
+    width: 168%;
+    right: -26%;
+  }
+  
   .truckImage {
-    width: 52%;
+    width: 56%;
     right: 10%;
     bottom: 6%;
   }
@@ -587,15 +602,16 @@
   }
   
   .backgroundImage {
-    right: -5%;
-    width: 110%;
+    right: -15%;
+    width: 130%;
     height: 90%;
+    bottom: -3%;
   }
   
   .truckImage {
-    width: 40%;
+    width: 44%;
     right: 20%;
-    bottom: 8%;
+    bottom: 7%;
   }
   
   .heroSection::before {
@@ -630,14 +646,16 @@
   }
   
   .backgroundImage {
-    width: 120%;
+    width: 135%;
     height: 85%;
+    right: -12%;
+    bottom: -2%;
   }
   
   .truckImage {
-    width: 42%;
+    width: 46%;
     right: 18%;
-    bottom: 10%;
+    bottom: 9%;
   }
   
   .title {
@@ -689,15 +707,16 @@
   }
   
   .backgroundImage {
-    width: 130%;
+    width: 145%;
     height: 80%;
-    right: -10%;
+    right: -18%;
+    bottom: -1%;
   }
   
   .truckImage {
-    width: 46%;
+    width: 50%;
     right: 15%;
-    bottom: 12%;
+    bottom: 10%;
   }
   
   .title {
