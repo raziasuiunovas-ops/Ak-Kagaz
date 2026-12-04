@@ -6,12 +6,17 @@ export interface StoreInfo {
   descriptionRu: string;
   descriptionKy: string;
   address?: string;
+  addressRu?: string;
+  addressKy?: string;
   phone?: string;
   email?: string;
   workingHours?: string;
   imageUrl?: string;
   latitude?: number;
   longitude?: number;
+  twoGisUrl?: string;
+  googleMapsUrl?: string;
+  googleMapsDirectionsUrl?: string;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -24,12 +29,17 @@ export interface CreateStoreInfoDto {
   descriptionRu: string;
   descriptionKy: string;
   address?: string;
+  addressRu?: string;
+  addressKy?: string;
   phone?: string;
   email?: string;
   workingHours?: string;
   imageUrl?: string;
   latitude?: number;
   longitude?: number;
+  twoGisUrl?: string;
+  googleMapsUrl?: string;
+  googleMapsDirectionsUrl?: string;
   isActive?: boolean;
 }
 

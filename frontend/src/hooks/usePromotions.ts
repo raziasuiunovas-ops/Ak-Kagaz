@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { ProductPromotion } from '../types/promotion';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+// Use relative path for production, full URL for development
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:4000/api' : '/api');
 
 interface UsePromotionsResult {
   promotions: ProductPromotion[];
