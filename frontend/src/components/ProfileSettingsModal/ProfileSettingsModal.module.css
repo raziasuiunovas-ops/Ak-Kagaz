@@ -42,9 +42,9 @@
   margin: auto;
 }
 
-/* Dark theme */
+/* Dark theme - более мягкие темные цвета */
 :global(.dark-theme) .modal {
-  background: #1e1e1e;
+  background: #2d3748;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
 }
 
@@ -70,7 +70,7 @@
 }
 
 :global(.dark-theme) .header {
-  border-bottom-color: #374151;
+  border-bottom-color: #4a5568;
 }
 
 .title {
@@ -121,7 +121,7 @@
 }
 
 :global(.dark-theme) .closeBtn:hover {
-  background: #374151;
+  background: #4a5568;
   color: #f9fafb;
 }
 
@@ -171,13 +171,13 @@
 }
 
 :global(.dark-theme) .uploadArea {
-  border-color: #4b5563;
-  background: #111827;
+  border-color: #4a5568;
+  background: #1a202c;
 }
 
 :global(.dark-theme) .uploadArea:hover {
   border-color: #1976D2;
-  background: #1e293b;
+  background: #2d3748;
 }
 
 .fileInput {
@@ -206,7 +206,7 @@
 }
 
 :global(.dark-theme) .uploadIcon {
-  background: #374151;
+  background: #4a5568;
 }
 
 .uploadText {
@@ -240,7 +240,7 @@
 }
 
 :global(.dark-theme) .uploadedPreview {
-  background: #111827;
+  background: #1a202c;
 }
 
 .uploadedImage {
@@ -285,7 +285,7 @@
 
 :global(.dark-theme) .divider::before,
 :global(.dark-theme) .divider::after {
-  background: #374151;
+  background: #4a5568;
 }
 
 .dividerText {
@@ -327,7 +327,7 @@
 }
 
 :global(.dark-theme) .presetAvatar {
-  background: #1f2937;
+  background: #1a202c;
 }
 
 .presetAvatar:hover {
@@ -337,7 +337,7 @@
 }
 
 :global(.dark-theme) .presetAvatar:hover {
-  border-color: #4b5563;
+  border-color: #4a5568;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
@@ -394,7 +394,7 @@
 }
 
 :global(.dark-theme) .footer {
-  border-top-color: #374151;
+  border-top-color: #4a5568;
 }
 
 .cancelBtn,
@@ -421,12 +421,12 @@
 }
 
 :global(.dark-theme) .cancelBtn {
-  background: #374151;
+  background: #4a5568;
   color: #f9fafb;
 }
 
 :global(.dark-theme) .cancelBtn:hover:not(:disabled) {
-  background: #4b5563;
+  background: #718096;
 }
 
 .saveBtn,
