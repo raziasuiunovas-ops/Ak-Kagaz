@@ -111,7 +111,7 @@ export function PromotionCard({
 
   return (
     <article className={`${styles.promotionCard} ${variant === 'compact' ? styles.compact : ''}`}>
-      <Link to={`/promotions/${promotion.id}`} className={styles.link}>
+      <Link to={`/product/${promotion.productId}`} className={styles.link}>
         {/* Badge */}
         <div className={styles.badge}>
           <span className={styles.badgeText}>{promotion.badgeText}</span>

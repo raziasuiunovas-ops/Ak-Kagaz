@@ -120,10 +120,6 @@ export const router = createBrowserRouter([
         path: 'campaigns',
         element: <CampaignsPage />,
       },
-      {
-        path: 'promotions/:id',
-        element: <PromotionDetailPage />,
-      },
 
       // Shopping
       {
