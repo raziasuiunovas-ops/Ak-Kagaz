@@ -181,10 +181,31 @@ export class ProductsService {
     if (brandId) where.brandId = brandId;
     if (status) where.status = status;
     if (search) {
+      // Normalize search query: trim spaces, remove extra whitespace
+      const normalizedSearch = search.trim().replace(/\s+/g, ' ');
+      
+      // Create stemmed version for Russian/Kyrgyz morphology (remove common endings)
+      const stemmedSearch = normalizedSearch
+        .replace(/[иы]$/, '') // тетради -> тетрад, ручки -> ручк
+        .replace(/ей$/, '')   // тетрадей -> тетрад
+        .replace(/ами$/, '')  // тетрадями -> тетрад
+        .replace(/ах$/, '')   // тетрадях -> тетрад
+        .replace(/ом$/, '')   // блокнотом -> блокнот
+        .replace(/ами$/, ''); // карандашами -> карандаш
+
       where.OR = [
-        { sku: { contains: search, mode: 'insensitive' } },
-        { slug: { contains: search, mode: 'insensitive' } },
-        { translations: { some: { name: { contains: search, mode: 'insensitive' } } } },
+        // Search in SKU
+        { sku: { contains: normalizedSearch, mode: 'insensitive' } },
+        // Search in slug
+        { slug: { contains: normalizedSearch, mode: 'insensitive' } },
+        // Search in name (exact match)
+        { translations: { some: { name: { contains: normalizedSearch, mode: 'insensitive' } } } },
+        // Search in name (stemmed for morphology)
+        { translations: { some: { name: { contains: stemmedSearch, mode: 'insensitive' } } } },
+        // Search in description
+        { translations: { some: { description: { contains: normalizedSearch, mode: 'insensitive' } } } },
+        // Search in short description
+        { translations: { some: { shortDescription: { contains: normalizedSearch, mode: 'insensitive' } } } },
       ];
     }
 
