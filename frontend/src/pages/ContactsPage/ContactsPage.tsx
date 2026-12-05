@@ -126,7 +126,7 @@ export function ContactsPage() {
           </section>
 
           <section className={styles.mapSection}>
-            <h2 className={styles.sectionTitle}>Как нас найти</h2>
+            <h2 className={styles.sectionTitle}>{t('contacts.map.title')}</h2>
             {settings ? (
               <StoreMap
                 latitude={settings.latitude}
@@ -137,7 +137,7 @@ export function ContactsPage() {
               />
             ) : (
               <div className={styles.mapPlaceholder}>
-                <p>Загрузка карты...</p>
+                <p>{t('contacts.map.loading')}</p>
               </div>
             )}
           </section>

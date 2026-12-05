@@ -334,6 +334,10 @@ const translationsRu: Record<string, string> = {
   // Info pages
   'about.title': 'О магазине',
   'contacts.title': 'Контакты',
+  'contacts.map.title': 'Как нас найти',
+  'contacts.map.mode.map': 'Карта',
+  'contacts.map.mode.satellite': 'Спутник',
+  'contacts.map.loading': 'Загрузка карты...',
   'delivery.title': 'Доставка и оплата',
   'delivery.hero.subtitle': 'Доставляем по всему Кыргызстану быстро и надёжно',
   'delivery.card.nationwide': 'Доставка по Кыргызстану',
@@ -730,6 +734,10 @@ const translationsKy: Record<string, string> = {
   // Info pages
   'about.title': 'Дүкөн жөнүндө',
   'contacts.title': 'Байланыштар',
+  'contacts.map.title': 'Бизди кантип табуу керек',
+  'contacts.map.mode.map': 'Карта',
+  'contacts.map.mode.satellite': 'Спутник',
+  'contacts.map.loading': 'Карта жүктөлүүдө...',
   'delivery.title': 'Жеткирүү жана төлөм',
   'delivery.hero.subtitle': 'Кыргызстан боюнча тез жана ишенимдүү жеткирүү',
   'delivery.card.nationwide': 'Кыргызстан боюнча жеткирүү',

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import { Icon } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { useLocale } from '../../contexts/LocaleContext';
 import styles from './StoreMap.module.css';
 
 // Fix for default marker icons in Leaflet
@@ -29,6 +30,7 @@ type MapMode = 'map' | 'satellite';
 export function StoreMap({ latitude, longitude, zoom = 16, storeName, address }: StoreMapProps) {
   const [mapMode, setMapMode] = useState<MapMode>('map');
   const [isClient, setIsClient] = useState(false);
+  const { t } = useLocale();
 
   // Only render map on client side
   useEffect(() => {
@@ -38,7 +40,7 @@ export function StoreMap({ latitude, longitude, zoom = 16, storeName, address }:
   if (!isClient) {
     return (
       <div className={styles.mapPlaceholder}>
-        <div className={styles.loader}>Загрузка карты...</div>
+        <div className={styles.loader}>{t('contacts.map.loading')}</div>
       </div>
     );
   }
@@ -69,14 +71,14 @@ export function StoreMap({ latitude, longitude, zoom = 16, storeName, address }:
           onClick={() => setMapMode('map')}
           type="button"
         >
-          Карта
+          {t('contacts.map.mode.map')}
         </button>
         <button
           className={`${styles.modeButton} ${mapMode === 'satellite' ? styles.active : ''}`}
           onClick={() => setMapMode('satellite')}
           type="button"
         >
-          Спутник
+          {t('contacts.map.mode.satellite')}
         </button>
       </div>
 
