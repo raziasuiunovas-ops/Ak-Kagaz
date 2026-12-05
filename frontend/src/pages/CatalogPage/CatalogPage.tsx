@@ -1,4 +1,5 @@
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import { Container } from '@/components/Container';
 import { CategoryCard } from '@/components/CategoryCard/CategoryCard';
 import { ProductCard } from '@/components/ProductCard';
@@ -19,6 +20,14 @@ export function CatalogPage() {
   const navigate = useNavigate();
   const searchQuery = searchParams.get('search') || '';
   const catalogIntroRef = usePointerTilt<HTMLElement>(3.2);
+  
+  // Local state for search input
+  const [inputValue, setInputValue] = useState(searchQuery);
+  
+  // Sync input value with URL search param
+  useEffect(() => {
+    setInputValue(searchQuery);
+  }, [searchQuery]);
   
   // Set page metadata
   usePageMetadata({
@@ -59,11 +68,12 @@ export function CatalogPage() {
                 <input
                   type="text"
                   className={styles.searchInput}
-                  defaultValue={searchQuery}
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
                   placeholder={locale === 'ru' ? 'Поиск товаров...' : 'Товарларды издөө...'}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
-                      const newQuery = e.currentTarget.value.trim();
+                      const newQuery = inputValue.trim();
                       if (newQuery) {
                         navigate(`/catalog?search=${encodeURIComponent(newQuery)}`);
                       }
