@@ -20,7 +20,7 @@
       "destination": "/index.html"
     },
     {
-      "source": "/:path((?!assets|icons|opengraph|manifest\\.json).*)",
+      "source": "/:path((?!assets-v2|assets|icons|opengraph|manifest\\.json).*)",
       "destination": "/index.html"
     }
   ],
