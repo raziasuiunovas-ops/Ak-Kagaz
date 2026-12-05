@@ -121,11 +121,11 @@
 /* Mountains - Massive and Natural */
 .backgroundImage {
   position: absolute;
-  bottom: -5%;
-  right: -15%;
-  left: 0%;
-  width: 150%;
-  height: 95%;
+  bottom: -10%;
+  right: -20%;
+  left: -5%;
+  width: 180%;
+  height: 110%;
   object-fit: cover;
   object-position: center bottom;
   z-index: 1;
@@ -515,9 +515,11 @@
   }
   
   .backgroundImage {
-    width: 155%;
-    right: -18%;
-    left: 2%;
+    width: 185%;
+    height: 115%;
+    right: -22%;
+    left: -6%;
+    bottom: -12%;
   }
   
   .truckImage {
@@ -539,9 +541,11 @@
   }
   
   .backgroundImage {
-    width: 152%;
-    right: -16%;
-    left: 1%;
+    width: 182%;
+    height: 112%;
+    right: -21%;
+    left: -5%;
+    bottom: -11%;
   }
   
   .truckImage {
@@ -564,9 +568,11 @@
   }
   
   .backgroundImage {
-    width: 148%;
-    right: -14%;
-    left: 0%;
+    width: 178%;
+    height: 108%;
+    right: -19%;
+    left: -4%;
+    bottom: -9%;
   }
   
   .truckImage {
@@ -608,11 +614,11 @@
   }
   
   .backgroundImage {
-    right: -8%;
-    width: 138%;
-    height: 90%;
-    bottom: -3%;
-    left: -2%;
+    right: -12%;
+    width: 160%;
+    height: 100%;
+    bottom: -6%;
+    left: -6%;
   }
   
   .truckImage {
@@ -653,11 +659,11 @@
   }
   
   .backgroundImage {
-    width: 142%;
-    height: 85%;
-    right: -10%;
-    bottom: -2%;
-    left: -4%;
+    width: 165%;
+    height: 95%;
+    right: -14%;
+    bottom: -4%;
+    left: -8%;
   }
   
   .truckImage {
@@ -715,11 +721,11 @@
   }
   
   .backgroundImage {
-    width: 145%;
-    height: 80%;
-    right: -12%;
-    bottom: -1%;
-    left: -6%;
+    width: 170%;
+    height: 90%;
+    right: -16%;
+    bottom: -3%;
+    left: -10%;
   }
   
   .truckImage {
