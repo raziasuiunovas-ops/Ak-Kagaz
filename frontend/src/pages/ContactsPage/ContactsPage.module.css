@@ -4,95 +4,91 @@
    ============================================ */
 
 .contactsPage {
-  padding: 2rem 0;
+  padding: 1.5rem 0 3rem;
   min-height: 60vh;
   min-width: 0;
-  background: linear-gradient(135deg, #EBE4D1 0%, #F5F1E8 50%, #FFFFFF 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8F6F3 100%);
 }
 
 .title {
-  margin: 1.5rem 0 2.5rem;
-  font-size: 2.5rem;
-  font-weight: 800;
+  margin: 1rem 0 2rem;
+  font-size: 2.25rem;
+  font-weight: 700;
   color: #26577C;
-  text-align: center;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 .content {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 1.75rem;
 }
 
 .section {
-  padding: 2.5rem;
+  padding: 2rem;
   background: #FFFFFF;
-  border: 2px solid rgba(38, 87, 124, 0.1);
-  border-radius: 1.25rem;
-  box-shadow: 0 8px 24px rgba(38, 87, 124, 0.08);
-  transition: all 0.3s ease;
-}
-
-.section:hover {
-  box-shadow: 0 12px 32px rgba(38, 87, 124, 0.12);
-  transform: translateY(-2px);
+  border: 1px solid rgba(38, 87, 124, 0.12);
+  border-radius: 1rem;
+  box-shadow: 0 2px 8px rgba(38, 87, 124, 0.06);
 }
 
 .sectionTitle {
-  margin: 0 0 2rem 0;
-  font-size: 1.75rem;
+  margin: 0 0 1.5rem 0;
+  font-size: 1.5rem;
   font-weight: 700;
   color: #26577C;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.625rem;
 }
 
 .sectionTitle::before {
   content: '';
   display: block;
-  width: 4px;
-  height: 2rem;
-  background: linear-gradient(180deg, #E55604 0%, #FF8534 100%);
+  width: 3px;
+  height: 1.5rem;
+  background: #E55604;
   border-radius: 2px;
 }
 
 .contactsList {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
 }
 
 .contactItem {
   display: flex;
-  gap: 1.5rem;
-  padding: 1.5rem;
-  background: linear-gradient(135deg, rgba(235, 228, 209, 0.3) 0%, rgba(255, 255, 255, 0.5) 100%);
-  border-radius: 1rem;
-  transition: all 0.3s ease;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: #F8F9FA;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(38, 87, 124, 0.08);
+  transition: all 0.2s ease;
 }
 
 .contactItem:hover {
-  background: linear-gradient(135deg, rgba(235, 228, 209, 0.5) 0%, rgba(255, 255, 255, 0.7) 100%);
-  transform: translateX(4px);
+  background: #FFFFFF;
+  border-color: rgba(229, 86, 4, 0.2);
+  box-shadow: 0 2px 8px rgba(229, 86, 4, 0.1);
 }
 
 .contactIcon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   background: linear-gradient(135deg, #E55604 0%, #FF8534 100%);
-  border-radius: 1rem;
+  border-radius: 0.625rem;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(229, 86, 4, 0.3);
+  box-shadow: 0 2px 8px rgba(229, 86, 4, 0.25);
 }
 
 .icon {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 1.375rem;
+  height: 1.375rem;
   color: #FFFFFF;
 }
 
@@ -100,21 +96,24 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
+  gap: 0.375rem;
+  flex: 1;
 }
 
 .contactTitle {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: #26577C;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .contactText {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
   color: #374151;
-  line-height: 1.7;
+  line-height: 1.6;
   font-weight: 500;
 }
 
@@ -126,43 +125,19 @@
 }
 
 .mapSection {
-  padding: 2.5rem;
+  padding: 2rem;
   background: #FFFFFF;
-  border: 2px solid rgba(38, 87, 124, 0.1);
-  border-radius: 1.25rem;
-  box-shadow: 0 8px 24px rgba(38, 87, 124, 0.08);
-  position: relative;
-  overflow: hidden;
-}
-
-.mapSection::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  right: -10%;
-  width: 400px;
-  height: 400px;
-  background: radial-gradient(circle, rgba(229, 86, 4, 0.08) 0%, transparent 70%);
-  border-radius: 50%;
-  pointer-events: none;
+  border: 1px solid rgba(38, 87, 124, 0.12);
+  border-radius: 1rem;
+  box-shadow: 0 2px 8px rgba(38, 87, 124, 0.06);
 }
 
 .mapHeroImage {
   width: 100%;
-  max-width: 500px;
+  max-width: 400px;
   height: auto;
-  margin: 0 auto 2rem;
+  margin: 0 auto 1.5rem;
   display: block;
-  animation: float 6s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0) scale(1);
-  }
-  50% {
-    transform: translateY(-10px) scale(1.02);
-  }
 }
 
 .mapPlaceholder {
@@ -170,9 +145,9 @@
   align-items: center;
   justify-content: center;
   min-height: 20rem;
-  background: linear-gradient(135deg, rgba(235, 228, 209, 0.3) 0%, rgba(255, 255, 255, 0.5) 100%);
-  border-radius: 1rem;
-  border: 2px dashed rgba(38, 87, 124, 0.3);
+  background: #F8F9FA;
+  border-radius: 0.75rem;
+  border: 2px dashed rgba(38, 87, 124, 0.2);
   color: #26577C;
   font-style: italic;
   font-weight: 600;
@@ -183,23 +158,17 @@
    ============================================ */
 
 [data-theme="dark"] .contactsPage {
-  background: linear-gradient(135deg, #0F1419 0%, #1A2632 50%, #26577C 100%);
+  background: linear-gradient(180deg, #0F1419 0%, #1A2632 100%);
 }
 
 [data-theme="dark"] .title {
   color: #EBE4D1;
-  text-shadow: 0 2px 8px rgba(235, 228, 209, 0.3);
 }
 
 [data-theme="dark"] .section {
   background: rgba(26, 38, 50, 0.6);
-  border: 2px solid rgba(173, 216, 230, 0.2);
+  border: 1px solid rgba(173, 216, 230, 0.15);
   backdrop-filter: blur(10px);
-}
-
-[data-theme="dark"] .section:hover {
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-  border-color: rgba(173, 216, 230, 0.3);
 }
 
 [data-theme="dark"] .sectionTitle {
@@ -207,20 +176,18 @@
 }
 
 [data-theme="dark"] .contactItem {
-  background: linear-gradient(135deg, rgba(38, 87, 124, 0.3) 0%, rgba(26, 38, 50, 0.5) 100%);
+  background: rgba(38, 87, 124, 0.2);
+  border-color: rgba(173, 216, 230, 0.1);
 }
 
 [data-theme="dark"] .contactItem:hover {
-  background: linear-gradient(135deg, rgba(38, 87, 124, 0.4) 0%, rgba(26, 38, 50, 0.6) 100%);
+  background: rgba(38, 87, 124, 0.3);
+  border-color: rgba(229, 86, 4, 0.3);
+  box-shadow: 0 2px 8px rgba(229, 86, 4, 0.2);
 }
 
 [data-theme="dark"] .contactIcon {
-  background: linear-gradient(135deg, #E55604 0%, #FF8534 100%);
-  box-shadow: 0 4px 16px rgba(229, 86, 4, 0.5);
-}
-
-[data-theme="dark"] .icon {
-  color: #EBE4D1;
+  box-shadow: 0 2px 8px rgba(229, 86, 4, 0.4);
 }
 
 [data-theme="dark"] .contactTitle {
@@ -237,17 +204,13 @@
 
 [data-theme="dark"] .mapSection {
   background: rgba(26, 38, 50, 0.6);
-  border: 2px solid rgba(173, 216, 230, 0.2);
+  border: 1px solid rgba(173, 216, 230, 0.15);
   backdrop-filter: blur(10px);
 }
 
-[data-theme="dark"] .mapSection::before {
-  background: radial-gradient(circle, rgba(229, 86, 4, 0.15) 0%, transparent 70%);
-}
-
 [data-theme="dark"] .mapPlaceholder {
-  background: linear-gradient(135deg, rgba(38, 87, 124, 0.3) 0%, rgba(26, 38, 50, 0.5) 100%);
-  border-color: rgba(173, 216, 230, 0.3);
+  background: rgba(38, 87, 124, 0.2);
+  border-color: rgba(173, 216, 230, 0.2);
   color: #ADD8E6;
 }
 
@@ -262,13 +225,31 @@
 }
 
 [data-theme="dark"] .linkButton {
-  background: linear-gradient(135deg, #26577C 0%, #1e4460 100%);
-  box-shadow: 0 4px 12px rgba(38, 87, 124, 0.5);
+  background: #26577C;
+  box-shadow: 0 2px 6px rgba(38, 87, 124, 0.4);
 }
 
 [data-theme="dark"] .linkButton:hover {
-  background: linear-gradient(135deg, #E55604 0%, #FF8534 100%);
-  box-shadow: 0 6px 16px rgba(229, 86, 4, 0.6);
+  background: #E55604;
+  box-shadow: 0 4px 10px rgba(229, 86, 4, 0.4);
+}
+
+[data-theme="dark"] .whatsappBadge:hover {
+  box-shadow: 0 2px 8px rgba(37, 211, 102, 0.6);
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .contactsList {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 600px) {
@@ -278,51 +259,59 @@
 
   .title {
     margin: 1rem 0 1.5rem;
-    font-size: clamp(1.75rem, 7vw, 2.5rem);
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
   }
 
   .content {
-    gap: 1.5rem;
+    gap: 1.25rem;
   }
 
   .section,
   .mapSection {
-    padding: 1.5rem;
-    border-radius: 1rem;
+    padding: 1.25rem;
+    border-radius: 0.875rem;
   }
 
   .sectionTitle {
-    margin-bottom: 1.25rem;
-    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
   }
 
   .sectionTitle::before {
-    width: 3px;
-    height: 1.5rem;
+    width: 2.5px;
+    height: 1.25rem;
   }
 
   .contactsList {
-    gap: 1.5rem;
+    gap: 0.875rem;
   }
 
   .contactItem {
-    gap: 1rem;
-    padding: 1.25rem;
+    gap: 0.875rem;
+    padding: 1rem;
   }
 
   .contactIcon {
-    width: 3rem;
-    height: 3rem;
+    width: 2.5rem;
+    height: 2.5rem;
   }
 
   .icon {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .contactTitle {
+    font-size: 0.875rem;
+  }
+
+  .contactText {
+    font-size: 0.875rem;
   }
 
   .mapHeroImage {
-    max-width: 350px;
-    margin-bottom: 1.5rem;
+    max-width: 300px;
+    margin-bottom: 1.25rem;
   }
 
   .mapPlaceholder {
@@ -330,30 +319,13 @@
   }
 }
 
+
 .phoneLink,
 .emailLink {
   color: #26577C;
   text-decoration: none;
   font-weight: 600;
-  transition: all 0.2s ease;
-  position: relative;
-}
-
-.phoneLink::after,
-.emailLink::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: linear-gradient(90deg, #E55604 0%, #FF8534 100%);
-  transition: width 0.3s ease;
-}
-
-.phoneLink:hover::after,
-.emailLink:hover::after {
-  width: 100%;
+  transition: color 0.2s ease;
 }
 
 .phoneLink:hover,
@@ -364,84 +336,49 @@
 .linkButton {
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
-  margin-top: 0.75rem;
-  padding: 0.75rem 1.5rem;
-  background: linear-gradient(135deg, #26577C 0%, #1e4460 100%);
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: #26577C;
   color: #FFFFFF;
   text-decoration: none;
-  border-radius: 0.75rem;
-  font-size: 0.9375rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(38, 87, 124, 0.3);
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(38, 87, 124, 0.2);
 }
 
 .linkButton:hover {
-  background: linear-gradient(135deg, #E55604 0%, #FF8534 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(229, 86, 4, 0.4);
+  background: #E55604;
+  box-shadow: 0 4px 10px rgba(229, 86, 4, 0.3);
 }
 
 .linkIcon {
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .whatsappBadge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  margin-left: 0.625rem;
-  background: linear-gradient(135deg, #25d366 0%, #20ba5a 100%);
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: 0.5rem;
+  background: #25d366;
   color: white;
   border-radius: 50%;
   text-decoration: none;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(37, 211, 102, 0.3);
+  transition: all 0.2s ease;
 }
 
 .whatsappBadge:hover {
-  transform: scale(1.15);
-  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.5);
+  transform: scale(1.1);
+  background: #20ba5a;
 }
 
 .whatsappBadge svg {
-  width: 1.125rem;
-  height: 1.125rem;
-}
-
-[data-theme="dark"] .phoneLink,
-[data-theme="dark"] .emailLink {
-  color: #ADD8E6;
-}
-
-[data-theme="dark"] .phoneLink::after,
-[data-theme="dark"] .emailLink::after {
-  background: linear-gradient(90deg, #E55604 0%, #FF8534 100%);
-}
-
-[data-theme="dark"] .phoneLink:hover,
-[data-theme="dark"] .emailLink:hover {
-  color: #FF8534;
-}
-
-[data-theme="dark"] .linkButton {
-  background: linear-gradient(135deg, #26577C 0%, #1e4460 100%);
-  box-shadow: 0 4px 12px rgba(38, 87, 124, 0.5);
-}
-
-[data-theme="dark"] .linkButton:hover {
-  background: linear-gradient(135deg, #E55604 0%, #FF8534 100%);
-  box-shadow: 0 6px 16px rgba(229, 86, 4, 0.6);
-}
-
-[data-theme="dark"] .whatsappBadge {
-  box-shadow: 0 2px 8px rgba(37, 211, 102, 0.5);
-}
-
-[data-theme="dark"] .whatsappBadge:hover {
-  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.7);
+  width: 0.9375rem;
+  height: 0.9375rem;
 }
