@@ -102,6 +102,7 @@ const translationsRu: Record<string, string> = {
   'common.noResults': 'Ничего не найдено',
   'common.showMore': 'Показать ещё',
   'common.showLess': 'Скрыть',
+  'common.showAll': 'Смотреть все',
   'common.total': 'Итого',
   'common.price': 'Цена',
   'common.quantity': 'Количество',
@@ -210,6 +211,7 @@ const translationsRu: Record<string, string> = {
   'cart.increaseQuantity': 'Увеличить количество',
   'cart.remove': 'Удалить',
   'cart.addToCart': 'В корзину',
+  'cart.addedToCart': 'Товар добавлен в корзину',
   'cart.addedToFavorites': 'Добавлено в избранное',
   'cart.removedFromFavorites': 'Удалено из избранного',
   
@@ -502,6 +504,7 @@ const translationsKy: Record<string, string> = {
   'common.noResults': 'Эч нерсе табылган жок',
   'common.showMore': 'Дагы көрсөтүү',
   'common.showLess': 'Жашыруу',
+  'common.showAll': 'Баарын көрүү',
   'common.total': 'Жалпы',
   'common.price': 'Баасы',
   'common.quantity': 'Саны',
@@ -610,6 +613,7 @@ const translationsKy: Record<string, string> = {
   'cart.increaseQuantity': 'Санын көбөйтүү',
   'cart.remove': 'Өчүрүү',
   'cart.addToCart': 'Себетке салуу',
+  'cart.addedToCart': 'Товар себетке кошулду',
   'cart.addedToFavorites': 'Тандалмаларга кошулду',
   'cart.removedFromFavorites': 'Тандалмалардан өчүрүлдү',
   

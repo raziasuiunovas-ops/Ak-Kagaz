@@ -135,12 +135,12 @@
 .priceQualifier { display: block; margin-top: 0.1rem; color: #333333; font-size: 0.7rem; font-weight: 500; }
 
 .addToCartBtn {
-  display: inline-flex;
+  display: flex;
   width: 100%;
   min-height: 2.75rem;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   padding: 0.55rem 0.65rem;
   border: 1px solid #CC5500;
   border-radius: 0.5rem;
@@ -153,10 +153,21 @@
   transition: background 150ms ease, color 150ms ease;
 }
 
+.addToCartBtn > * {
+  flex-shrink: 0;
+}
+
 .addToCartBtn:hover:not(:disabled) { opacity: 0.9; }
 .addToCartBtn:disabled { border-color: #CC5500; background: #CC5500; color: #FFFFFF; opacity: 0.72; cursor: not-allowed; }
-.cartIcon { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; }
-.addToCartBtn span { min-width: 0; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.cartIcon { width: 1.25rem; height: 1.25rem; flex: 0 0 auto; }
+.addToCartBtn span { 
+  min-width: 0; 
+  line-height: 1.4; 
+  text-align: center; 
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+}
 
 [data-theme="dark"] .card { border-color: var(--color-border); background: linear-gradient(155deg, #223645, #182733 70%); color: #FFFFFF; box-shadow: var(--shadow-sm); }
 [data-theme="dark"] .card:hover { border-color: var(--color-border-dark); box-shadow: var(--shadow-md); }

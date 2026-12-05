@@ -354,7 +354,7 @@
   }
 
   .content {
-    padding: 16px;
+    padding: 14px;
     gap: 8px;
   }
 
@@ -383,8 +383,8 @@
 
   /* Уменьшаем badge и процент скидки */
   .badge {
-    top: 12px;
-    left: 12px;
+    top: 8px;
+    left: 8px;
     gap: 4px;
   }
 
@@ -400,9 +400,9 @@
     border-radius: 6px;
   }
 
-  /* Увеличиваем padding изображения чтобы badge не перекрывал товар */
+  /* Минимальный padding сверху, чтобы товар был крупнее */
   .image {
-    padding: 70px 16px 16px 16px;
+    padding: 50px 20px 20px 20px;
   }
 
   .addToCartButton {
@@ -420,11 +420,16 @@
     width: 18px;
     height: 18px;
   }
+
+  .quickActions {
+    top: 8px;
+    right: 8px;
+  }
 }
 
 @media (max-width: 480px) {
   .content {
-    padding: 14px;
+    padding: 12px;
     gap: 6px;
   }
 
@@ -439,8 +444,8 @@
 
   /* Еще меньше badge */
   .badge {
-    top: 10px;
-    left: 10px;
+    top: 6px;
+    left: 6px;
     gap: 3px;
   }
 
@@ -454,17 +459,15 @@
     padding: 2px 6px;
   }
 
-  /* Больше отступ сверху для изображения */
+  /* Оптимальный padding для изображения - товар крупный, badge не перекрывает */
   .image {
-    padding: 65px 12px 12px 12px;
+    padding: 45px 16px 16px 16px;
   }
 
   /* Уменьшаем кнопку избранного еще больше */
   .quickActionButton {
     width: 32px;
     height: 32px;
-    top: 10px;
-    right: 10px;
   }
 
   .quickActionButton svg {
@@ -473,7 +476,7 @@
   }
 
   .quickActions {
-    top: 10px;
-    right: 10px;
+    top: 6px;
+    right: 6px;
   }
 }
