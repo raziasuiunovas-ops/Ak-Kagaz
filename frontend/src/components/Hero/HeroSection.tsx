@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useEffect, memo, useCallback } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Play, Shield, Truck, Heart, Sparkles } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { HeroComposition } from './HeroComposition';
@@ -11,12 +11,19 @@ const HERO_PHRASES = {
   ky: ['Окуу', 'Чыгармачылык', 'Иш', 'Шыктануу', 'Үй', 'Балдар'],
 };
 
-export function HeroSection() {
+export const HeroSection = memo(function HeroSection() {
   const { locale } = useLocale();
+  const navigate = useNavigate();
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
 
   const phrases = HERO_PHRASES[locale as keyof typeof HERO_PHRASES] || HERO_PHRASES.ru;
+
+  // Handler for About navigation
+  const handleAboutClick = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    navigate('/about');
+  }, [navigate]);
 
   // Rotate phrases every 3.5 seconds
   useEffect(() => {
@@ -75,7 +82,11 @@ export function HeroSection() {
                 <ArrowRight size={20} className={styles.buttonIcon} />
               </Link>
 
-              <Link to="/about" className={styles.secondaryButton}>
+              <Link 
+                to="/about" 
+                className={styles.secondaryButton}
+                onClick={handleAboutClick}
+              >
                 <Play size={18} className={styles.playIcon} />
                 <span>{locale === 'ru' ? 'Узнать больше' : 'Көбүрөөк билүү'}</span>
               </Link>
@@ -128,4 +139,4 @@ export function HeroSection() {
       </div>
     </section>
   );
-}
+});

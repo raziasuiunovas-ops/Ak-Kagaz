@@ -13,8 +13,11 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 1000 * 60 * 5, // 5 minutes
-      retry: 2, // Увеличено с 1 до 2 для большей стабильности
+      gcTime: 1000 * 60 * 10, // 10 minutes (ранее cacheTime)
+      retry: 2,
       refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
     },
   },
 });

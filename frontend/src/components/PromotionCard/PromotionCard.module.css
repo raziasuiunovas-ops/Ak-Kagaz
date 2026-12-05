@@ -367,36 +367,113 @@
     font-size: 0.8125rem;
   }
 
+  /* Уменьшаем цены для мобильных */
+  .priceBlock {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .originalPrice {
+    font-size: 0.75rem;
+  }
+
   .discountedPrice {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
+  }
+
+  /* Уменьшаем badge и процент скидки */
+  .badge {
+    top: 12px;
+    left: 12px;
+    gap: 4px;
   }
 
   .badgeText {
-    font-size: 0.6875rem;
-    padding: 5px 10px;
+    font-size: 0.625rem;
+    padding: 4px 8px;
+    border-radius: 6px;
   }
 
   .badgeDiscount {
-    font-size: 0.8125rem;
-    padding: 4px 10px;
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 6px;
   }
 
+  /* Увеличиваем padding изображения чтобы badge не перекрывал товар */
   .image {
-    padding: 16px;
+    padding: 70px 16px 16px 16px;
   }
 
   .addToCartButton {
     padding: 12px 14px;
     font-size: 0.875rem;
   }
+
+  /* Уменьшаем кнопку избранного */
+  .quickActionButton {
+    width: 36px;
+    height: 36px;
+  }
+
+  .quickActionButton svg {
+    width: 18px;
+    height: 18px;
+  }
 }
 
 @media (max-width: 480px) {
   .content {
     padding: 14px;
+    gap: 6px;
   }
 
+  /* Еще больше уменьшаем цены для очень маленьких экранов */
+  .originalPrice {
+    font-size: 0.6875rem;
+  }
+
+  .discountedPrice {
+    font-size: 1rem;
+  }
+
+  /* Еще меньше badge */
+  .badge {
+    top: 10px;
+    left: 10px;
+    gap: 3px;
+  }
+
+  .badgeText {
+    font-size: 0.5625rem;
+    padding: 3px 6px;
+  }
+
+  .badgeDiscount {
+    font-size: 0.6875rem;
+    padding: 2px 6px;
+  }
+
+  /* Больше отступ сверху для изображения */
   .image {
-    padding: 12px;
+    padding: 65px 12px 12px 12px;
+  }
+
+  /* Уменьшаем кнопку избранного еще больше */
+  .quickActionButton {
+    width: 32px;
+    height: 32px;
+    top: 10px;
+    right: 10px;
+  }
+
+  .quickActionButton svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .quickActions {
+    top: 10px;
+    right: 10px;
   }
 }

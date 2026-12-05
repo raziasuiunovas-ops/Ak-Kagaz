@@ -39,6 +39,12 @@
   grid-template-columns: repeat(2, 1fr);
   gap: 1rem;
   margin-top: 1.5rem;
+  align-items: stretch;
+}
+
+.productsGrid > * {
+  display: flex;
+  height: 100%;
 }
 
 .productCard {

@@ -2,56 +2,78 @@ import { lazy } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { RootLayout } from '@/layouts/RootLayout';
 
+// Helper function to handle chunk loading errors
+const lazyRetry = (componentImport: () => Promise<any>) =>
+  lazy(async () => {
+    const pageHasAlreadyBeenForceRefreshed = JSON.parse(
+      window.sessionStorage.getItem('page-has-been-force-refreshed') || 'false'
+    );
+
+    try {
+      const component = await componentImport();
+      window.sessionStorage.setItem('page-has-been-force-refreshed', 'false');
+      return component;
+    } catch (error) {
+      if (!pageHasAlreadyBeenForceRefreshed) {
+        // Reload the page once to get the latest chunks
+        window.sessionStorage.setItem('page-has-been-force-refreshed', 'true');
+        window.location.reload();
+      }
+      // If the page has already been reloaded, throw the error
+      throw error;
+    }
+  });
+
 // Route components are split so the storefront only downloads the active page.
-const HomePage = lazy(() => import('@/pages/HomePage/HomePage').then((module) => ({ default: module.HomePage })));
-const CatalogPage = lazy(() => import('@/pages/CatalogPage/CatalogPage').then((module) => ({ default: module.CatalogPage })));
-const CategoryPage = lazy(() => import('@/pages/CategoryPage/CategoryPage').then((module) => ({ default: module.CategoryPage })));
-const ProductPage = lazy(() => import('@/pages/ProductPage/ProductPage').then((module) => ({ default: module.ProductPage })));
-const BundlesPage = lazy(() => import('@/pages/BundlesPage/BundlesPage').then((module) => ({ default: module.BundlesPage })));
-const BundleDetailPage = lazy(() => import('@/pages/BundleDetailPage/BundleDetailPage').then((module) => ({ default: module.BundleDetailPage })));
-const CampaignsPage = lazy(() => import('@/pages/CampaignsPage/CampaignsPage').then((module) => ({ default: module.CampaignsPage })));
-const CartPage = lazy(() => import('@/pages/CartPage/CartPage').then((module) => ({ default: module.CartPage })));
-const FavoritesPage = lazy(() => import('@/pages/FavoritesPage/FavoritesPage').then((module) => ({ default: module.FavoritesPage })));
-const CheckoutPage = lazy(() => import('@/pages/CheckoutPage/CheckoutPage').then((module) => ({ default: module.CheckoutPage })));
-const AuthPage = lazy(() => import('@/pages/AuthPage').then((module) => ({ default: module.AuthPage })));
-const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPasswordPage').then((module) => ({ default: module.ForgotPasswordPage })));
-const GoogleCallbackPage = lazy(() => import('@/pages/GoogleCallbackPage').then((module) => ({ default: module.GoogleCallbackPage })));
-const ProfilePage = lazy(() => import('@/pages/ProfilePage/ProfilePage').then((module) => ({ default: module.ProfilePage })));
-const OrderHistoryPage = lazy(() => import('@/pages/OrderHistoryPage/OrderHistoryPage').then((module) => ({ default: module.OrderHistoryPage })));
-const OrderDetailPage = lazy(() => import('@/pages/OrderDetailPage/OrderDetailPage').then((module) => ({ default: module.OrderDetailPage })));
-const AboutPage = lazy(() => import('@/pages/AboutPage/AboutPage').then((module) => ({ default: module.AboutPage })));
-const ContactsPage = lazy(() => import('@/pages/ContactsPage/ContactsPage').then((module) => ({ default: module.ContactsPage })));
-const DeliveryPage = lazy(() => import('@/pages/DeliveryPage/DeliveryPage').then((module) => ({ default: module.DeliveryPage })));
-const InstallmentPage = lazy(() => import('@/pages/InstallmentPage/InstallmentPage').then((module) => ({ default: module.InstallmentPage })));
-const TermsPage = lazy(() => import('@/pages/LegalPages/TermsPage').then((module) => ({ default: module.TermsPage })));
-const PrivacyPage = lazy(() => import('@/pages/LegalPages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })));
-const WriteReviewPage = lazy(() => import('@/pages/WriteReviewPage').then((module) => ({ default: module.WriteReviewPage })));
-const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
-const AdminVerify2FAPage = lazy(() => import('@/pages/AdminVerify2FAPage').then((module) => ({ default: module.AdminVerify2FAPage })));
+const HomePage = lazyRetry(() => import('@/pages/HomePage/HomePage').then((module) => ({ default: module.HomePage })));
+const CatalogPage = lazyRetry(() => import('@/pages/CatalogPage/CatalogPage').then((module) => ({ default: module.CatalogPage })));
+const CategoryPage = lazyRetry(() => import('@/pages/CategoryPage/CategoryPage').then((module) => ({ default: module.CategoryPage })));
+const ProductPage = lazyRetry(() => import('@/pages/ProductPage/ProductPage').then((module) => ({ default: module.ProductPage })));
+const BundlesPage = lazyRetry(() => import('@/pages/BundlesPage/BundlesPage').then((module) => ({ default: module.BundlesPage })));
+const BundleDetailPage = lazyRetry(() => import('@/pages/BundleDetailPage/BundleDetailPage').then((module) => ({ default: module.BundleDetailPage })));
+const CampaignsPage = lazyRetry(() => import('@/pages/CampaignsPage/CampaignsPage').then((module) => ({ default: module.CampaignsPage })));
+const CartPage = lazyRetry(() => import('@/pages/CartPage/CartPage').then((module) => ({ default: module.CartPage })));
+const FavoritesPage = lazyRetry(() => import('@/pages/FavoritesPage/FavoritesPage').then((module) => ({ default: module.FavoritesPage })));
+const CheckoutPage = lazyRetry(() => import('@/pages/CheckoutPage/CheckoutPage').then((module) => ({ default: module.CheckoutPage })));
+const AuthPage = lazyRetry(() => import('@/pages/AuthPage').then((module) => ({ default: module.AuthPage })));
+const ForgotPasswordPage = lazyRetry(() => import('@/pages/ForgotPasswordPage').then((module) => ({ default: module.ForgotPasswordPage })));
+const GoogleCallbackPage = lazyRetry(() => import('@/pages/GoogleCallbackPage').then((module) => ({ default: module.GoogleCallbackPage })));
+const ProfilePage = lazyRetry(() => import('@/pages/ProfilePage/ProfilePage').then((module) => ({ default: module.ProfilePage })));
+const OrderHistoryPage = lazyRetry(() => import('@/pages/OrderHistoryPage/OrderHistoryPage').then((module) => ({ default: module.OrderHistoryPage })));
+const OrderDetailPage = lazyRetry(() => import('@/pages/OrderDetailPage/OrderDetailPage').then((module) => ({ default: module.OrderDetailPage })));
+const AboutPage = lazyRetry(() => import('@/pages/AboutPage/AboutPage').then((module) => ({ default: module.AboutPage })));
+const ContactsPage = lazyRetry(() => import('@/pages/ContactsPage/ContactsPage').then((module) => ({ default: module.ContactsPage })));
+const DeliveryPage = lazyRetry(() => import('@/pages/DeliveryPage/DeliveryPage').then((module) => ({ default: module.DeliveryPage })));
+const InstallmentPage = lazyRetry(() => import('@/pages/InstallmentPage/InstallmentPage').then((module) => ({ default: module.InstallmentPage })));
+const TermsPage = lazyRetry(() => import('@/pages/LegalPages/TermsPage').then((module) => ({ default: module.TermsPage })));
+const PrivacyPage = lazyRetry(() => import('@/pages/LegalPages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })));
+const WriteReviewPage = lazyRetry(() => import('@/pages/WriteReviewPage').then((module) => ({ default: module.WriteReviewPage })));
+const NotFoundPage = lazyRetry(() => import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
+const AdminVerify2FAPage = lazyRetry(() => import('@/pages/AdminVerify2FAPage').then((module) => ({ default: module.AdminVerify2FAPage })));
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { AdminRoute } from '@/components/AdminRoute';
 import { AuthRoute } from '@/components/AuthRoute/AuthRoute';
 import { PaymentResultPage } from '@/pages/PaymentResultPage';
 
-const DashboardPage = lazy(() => import('@/pages/admin/DashboardPage/DashboardPage').then((module) => ({ default: module.DashboardPage })));
-const ProductsPage = lazy(() => import('@/pages/admin/ProductsPage/ProductsPage').then((module) => ({ default: module.ProductsPage })));
-const ProductCreatePage = lazy(() => import('@/pages/admin/ProductsPage/ProductCreatePage').then((module) => ({ default: module.ProductCreatePage })));
-const ProductEditPage = lazy(() => import('@/pages/admin/ProductsPage/ProductEditPage').then((module) => ({ default: module.ProductEditPage })));
-const CategoriesPage = lazy(() => import('@/pages/admin/CategoriesPage/CategoriesPage').then((module) => ({ default: module.CategoriesPage })));
-const CategoryCreatePage = lazy(() => import('@/pages/admin/CategoriesPage/CategoryCreatePage').then((module) => ({ default: module.CategoryCreatePage })));
-const CategoryEditPage = lazy(() => import('@/pages/admin/CategoriesPage/CategoryEditPage').then((module) => ({ default: module.CategoryEditPage })));
-const OrdersPage = lazy(() => import('@/pages/admin/OrdersPage/OrdersPage').then((module) => ({ default: module.OrdersPage })));
-const CustomersPage = lazy(() => import('@/pages/admin/CustomersPage/CustomersPage').then((module) => ({ default: module.CustomersPage })));
-const WarehousePage = lazy(() => import('@/pages/admin/WarehousePage/WarehousePage').then((module) => ({ default: module.WarehousePage })));
-const BundlesAdminPage = lazy(() => import('@/pages/admin/BundlesAdminPage/BundlesAdminPage').then((module) => ({ default: module.BundlesAdminPage })));
-const RecommendationsAdminPage = lazy(() => import('@/pages/admin/RecommendationsAdminPage/RecommendationsAdminPage').then((module) => ({ default: module.RecommendationsAdminPage })));
-const CampaignsAdminPage = lazy(() => import('@/pages/admin/CampaignsAdminPage/CampaignsAdminPage').then((module) => ({ default: module.CampaignsAdminPage })));
-const ReviewsAdminPage = lazy(() => import('@/pages/admin/ReviewsAdminPage/ReviewsAdminPage').then((module) => ({ default: module.ReviewsAdminPage })));
-const AIAssistantAdminPage = lazy(() => import('@/pages/admin/AIAssistantAdminPage/AIAssistantAdminPage').then((module) => ({ default: module.AIAssistantAdminPage })));
-const EmployeesPage = lazy(() => import('@/pages/admin/EmployeesPage/EmployeesPage').then((module) => ({ default: module.EmployeesPage })));
-const AnalyticsPage = lazy(() => import('@/pages/admin/AnalyticsPage/AnalyticsPage').then((module) => ({ default: module.AnalyticsPage })));
-const SettingsPage = lazy(() => import('@/pages/admin/SettingsPage/SettingsPage').then((module) => ({ default: module.SettingsPage })));
-const StoreInfoAdminPage = lazy(() => import('@/pages/admin/StoreInfoAdminPage/StoreInfoAdminPage').then((module) => ({ default: module.StoreInfoAdminPage })));
+const DashboardPage = lazyRetry(() => import('@/pages/admin/DashboardPage/DashboardPage').then((module) => ({ default: module.DashboardPage })));
+const ProductsPage = lazyRetry(() => import('@/pages/admin/ProductsPage/ProductsPage').then((module) => ({ default: module.ProductsPage })));
+const ProductCreatePage = lazyRetry(() => import('@/pages/admin/ProductsPage/ProductCreatePage').then((module) => ({ default: module.ProductCreatePage })));
+const ProductEditPage = lazyRetry(() => import('@/pages/admin/ProductsPage/ProductEditPage').then((module) => ({ default: module.ProductEditPage })));
+const CategoriesPage = lazyRetry(() => import('@/pages/admin/CategoriesPage/CategoriesPage').then((module) => ({ default: module.CategoriesPage })));
+const CategoryCreatePage = lazyRetry(() => import('@/pages/admin/CategoriesPage/CategoryCreatePage').then((module) => ({ default: module.CategoryCreatePage })));
+const CategoryEditPage = lazyRetry(() => import('@/pages/admin/CategoriesPage/CategoryEditPage').then((module) => ({ default: module.CategoryEditPage })));
+const OrdersPage = lazyRetry(() => import('@/pages/admin/OrdersPage/OrdersPage').then((module) => ({ default: module.OrdersPage })));
+const CustomersPage = lazyRetry(() => import('@/pages/admin/CustomersPage/CustomersPage').then((module) => ({ default: module.CustomersPage })));
+const WarehousePage = lazyRetry(() => import('@/pages/admin/WarehousePage/WarehousePage').then((module) => ({ default: module.WarehousePage })));
+const BundlesAdminPage = lazyRetry(() => import('@/pages/admin/BundlesAdminPage/BundlesAdminPage').then((module) => ({ default: module.BundlesAdminPage })));
+const RecommendationsAdminPage = lazyRetry(() => import('@/pages/admin/RecommendationsAdminPage/RecommendationsAdminPage').then((module) => ({ default: module.RecommendationsAdminPage })));
+const CampaignsAdminPage = lazyRetry(() => import('@/pages/admin/CampaignsAdminPage/CampaignsAdminPage').then((module) => ({ default: module.CampaignsAdminPage })));
+const ReviewsAdminPage = lazyRetry(() => import('@/pages/admin/ReviewsAdminPage/ReviewsAdminPage').then((module) => ({ default: module.ReviewsAdminPage })));
+const AIAssistantAdminPage = lazyRetry(() => import('@/pages/admin/AIAssistantAdminPage/AIAssistantAdminPage').then((module) => ({ default: module.AIAssistantAdminPage })));
+const EmployeesPage = lazyRetry(() => import('@/pages/admin/EmployeesPage/EmployeesPage').then((module) => ({ default: module.EmployeesPage })));
+const AnalyticsPage = lazyRetry(() => import('@/pages/admin/AnalyticsPage/AnalyticsPage').then((module) => ({ default: module.AnalyticsPage })));
+const SettingsPage = lazyRetry(() => import('@/pages/admin/SettingsPage/SettingsPage').then((module) => ({ default: module.SettingsPage })));
+const StoreInfoAdminPage = lazyRetry(() => import('@/pages/admin/StoreInfoAdminPage/StoreInfoAdminPage').then((module) => ({ default: module.StoreInfoAdminPage })));
 
 export const router = createBrowserRouter([
   {
