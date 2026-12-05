@@ -1,6 +1,7 @@
 import { Truck, MapPin, CreditCard, Clock, Package, Banknote } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
+import { DeliveryCalculator } from '@/components/DeliveryCalculator';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useInfoPageMetadata } from '@/hooks/usePageMetadata';
 import styles from './DeliveryPage.module.css';
@@ -33,40 +34,50 @@ export function DeliveryPage() {
           </div>
         </div>
 
-        {/* Bottom Info Panel */}
-        <div className={styles.infoPanel}>
-          <div className={styles.infoPanelSection}>
-            <div className={styles.infoPanelIcon}>
-              <MapPin size={20} />
-            </div>
-            <div className={styles.infoPanelContent}>
-              <div className={styles.infoPanelLabel}>
-                {t('delivery.info.minOrder')}
+        {/* Main Content with Calculator */}
+        <div className={styles.contentGrid}>
+          {/* Left Column - Info Panel */}
+          <div className={styles.leftColumn}>
+            <div className={styles.infoPanel}>
+              <div className={styles.infoPanelSection}>
+                <div className={styles.infoPanelIcon}>
+                  <MapPin size={20} />
+                </div>
+                <div className={styles.infoPanelContent}>
+                  <div className={styles.infoPanelLabel}>
+                    {t('delivery.info.minOrder')}
+                  </div>
+                  <div className={styles.infoPanelValue}>
+                    {t('delivery.info.minOrderValue')}
+                  </div>
+                </div>
               </div>
-              <div className={styles.infoPanelValue}>
-                {t('delivery.info.minOrderValue')}
+
+              <div className={styles.infoPanelDivider}></div>
+
+              <div className={styles.infoPanelSection}>
+                <div className={styles.infoPanelIcon}>
+                  <Banknote size={20} />
+                </div>
+                <div className={styles.infoPanelContent}>
+                  <div className={styles.infoPanelLabel}>
+                    {t('delivery.info.paymentMethods')}
+                  </div>
+                  <div className={styles.infoPanelMethods}>
+                    <span className={styles.paymentMethod}>{t('delivery.info.cash')}</span>
+                    <span className={styles.methodDot}>•</span>
+                    <span className={styles.paymentMethod}>{t('delivery.info.cards')}</span>
+                    <span className={styles.methodDot}>•</span>
+                    <span className={styles.paymentMethod}>{t('delivery.info.transfers')}</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className={styles.infoPanelDivider}></div>
-
-          <div className={styles.infoPanelSection}>
-            <div className={styles.infoPanelIcon}>
-              <Banknote size={20} />
-            </div>
-            <div className={styles.infoPanelContent}>
-              <div className={styles.infoPanelLabel}>
-                {t('delivery.info.paymentMethods')}
-              </div>
-              <div className={styles.infoPanelMethods}>
-                <span className={styles.paymentMethod}>{t('delivery.info.cash')}</span>
-                <span className={styles.methodDot}>•</span>
-                <span className={styles.paymentMethod}>{t('delivery.info.cards')}</span>
-                <span className={styles.methodDot}>•</span>
-                <span className={styles.paymentMethod}>{t('delivery.info.transfers')}</span>
-              </div>
-            </div>
+          {/* Right Column - Calculator */}
+          <div className={styles.rightColumn}>
+            <DeliveryCalculator />
           </div>
         </div>
 

@@ -87,6 +87,28 @@
 }
 
 /* ============================================
+   CONTENT GRID WITH CALCULATOR
+   ============================================ */
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 2rem;
+  margin: 3rem 0;
+  align-items: start;
+}
+
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.rightColumn {
+  position: relative;
+}
+
+/* ============================================
    INFO PANEL
    ============================================ */
 
@@ -101,7 +123,6 @@
   background: linear-gradient(135deg, rgba(173, 216, 230, 0.15) 0%, rgba(235, 228, 209, 0.12) 100%);
   border: 1.5px solid rgba(38, 87, 124, 0.18);
   border-radius: 1.5rem;
-  margin: 3rem 0;
   box-shadow: 0 8px 24px rgba(38, 87, 124, 0.08);
 }
 
@@ -363,6 +384,15 @@
   
   .heroContent {
     padding: 0;
+  }
+
+  .contentGrid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .rightColumn {
+    order: -1; /* Calculator goes first on mobile */
   }
   
   .detailsGrid {

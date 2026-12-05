@@ -24,6 +24,6 @@ export class UpdateProfileDto {
   gender?: Gender;
 
   @IsOptional()
-  @IsUrl()
+  @IsString()
   avatarUrl?: string;
 }
