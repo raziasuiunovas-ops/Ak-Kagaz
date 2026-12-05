@@ -5,33 +5,51 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
-    <!-- BUILD VERSION: 2.0.0 - FORCE REFRESH -->
-    <!-- Force clear service worker -->
+    <!-- BUILD VERSION: 3.0.0 - FORCE CACHE CLEAR -->
+    <!-- AGGRESSIVE CACHE CLEARING -->
     <script>
-      // Clear all caches and service workers
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function(registrations) {
-          for(let registration of registrations) {
-            registration.unregister();
+      (function() {
+        const APP_VERSION = '3.0.0';
+        const STORED_VERSION = localStorage.getItem('app_version');
+        
+        // Force clear if version changed
+        if (STORED_VERSION !== APP_VERSION) {
+          console.log('New version detected, clearing all caches...');
+          
+          // Clear localStorage except version
+          const keys = Object.keys(localStorage);
+          keys.forEach(key => {
+            if (key !== 'app_version') localStorage.removeItem(key);
+          });
+          
+          // Clear sessionStorage
+          sessionStorage.clear();
+          
+          // Clear service workers
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(registrations) {
+              for(let registration of registrations) {
+                registration.unregister();
+              }
+            });
           }
-        });
-      }
-      if ('caches' in window) {
-        caches.keys().then(function(names) {
-          for (let name of names) caches.delete(name);
-        });
-      }
-      // Force reload if old assets detected
-      if (window.location.pathname.includes('/promotions/') || window.location.pathname.includes('/product/')) {
-        const scripts = document.getElementsByTagName('script');
-        for (let script of scripts) {
-          if (script.src && script.src.includes('/assets/') && !script.src.includes('/assets-v2/')) {
-            console.log('Old assets detected, forcing reload...');
-            window.location.reload(true);
-            break;
+          
+          // Clear all caches
+          if ('caches' in window) {
+            caches.keys().then(function(names) {
+              for (let name of names) caches.delete(name);
+            });
+          }
+          
+          // Update version
+          localStorage.setItem('app_version', APP_VERSION);
+          
+          // Force reload without cache
+          if (!window.location.search.includes('cache_cleared=1')) {
+            window.location.href = window.location.pathname + '?cache_cleared=1&v=' + Date.now();
           }
         }
-      }
+      })();
     </script>
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="/icons/ak-kagaz-favicon-transparent.ico" />
