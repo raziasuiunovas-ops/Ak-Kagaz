@@ -181,15 +181,17 @@ export class ProductsService {
     if (brandId) where.brandId = brandId;
     if (status) where.status = status;
     if (search) {
-      // Normalize search query: trim spaces, remove extra whitespace
+      // Normalize search query: trim spaces, remove extra whitespace, convert to lowercase for stemming
       const normalizedSearch = search.trim().replace(/\s+/g, ' ');
       
       // Split into words for multi-word search
       const words = normalizedSearch.split(' ');
       
       // Create stemmed versions for Russian/Kyrgyz morphology (remove common endings)
-      const stemWords = words.map(word => 
-        word
+      // Convert to lowercase first for consistent stemming
+      const stemWords = words.map(word => {
+        const lowerWord = word.toLowerCase();
+        return lowerWord
           .replace(/[иы]$/, '') // тетради -> тетрад, ручки -> ручк
           .replace(/ей$/, '')   // тетрадей -> тетрад
           .replace(/ами$/, '')  // тетрадями -> тетрад
@@ -198,8 +200,8 @@ export class ProductsService {
           .replace(/ую$/, '')   // школьную -> школьн
           .replace(/ая$/, '')   // школьная -> школьн
           .replace(/ой$/, '')   // школьной -> школьн
-          .replace(/ые$/, '')   // школьные -> школьн
-      );
+          .replace(/ые$/, '');  // школьные -> школьн
+      });
 
       const searchConditions = [];
 
