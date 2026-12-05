@@ -48,13 +48,13 @@ export function CatalogPage() {
         <Container>
           <BackButton fallback="/catalog" />
           <Breadcrumbs items={breadcrumbs} />
-          <section className={styles.catalogIntro}>
-            <div className={styles.catalogIntroContent}>
-              <h1 className={styles.title}>
-                {locale === 'ru' ? `Результаты поиска: "${searchQuery}"` : `Издөө натыйжалары: "${searchQuery}"`}
-              </h1>
-            </div>
-          </section>
+          
+          {/* Compact search header */}
+          <div style={{ margin: '1.5rem 0 0.5rem' }}>
+            <h1 className={styles.title} style={{ fontSize: '1.75rem', margin: '0' }}>
+              {locale === 'ru' ? `Поиск: "${searchQuery}"` : `Издөө: "${searchQuery}"`}
+            </h1>
+          </div>
           
           {searchResults.isLoading ? (
             <LoadingState message={t('common.loading')} />
@@ -64,8 +64,8 @@ export function CatalogPage() {
             <>
               <p className={styles.searchResultsCount}>
                 {locale === 'ru' 
-                  ? `Найдено товаров: ${searchResults.data.meta.total}`
-                  : `Табылган товарлар: ${searchResults.data.meta.total}`
+                  ? `Найдено: ${searchResults.data.meta.total} ${searchResults.data.meta.total === 1 ? 'товар' : searchResults.data.meta.total < 5 ? 'товара' : 'товаров'}`
+                  : `Табылды: ${searchResults.data.meta.total} товар`
                 }
               </p>
               <div className={styles.productsGrid}>
@@ -78,7 +78,7 @@ export function CatalogPage() {
             <div className={styles.emptyState}>
               <p>
                 {locale === 'ru' 
-                  ? `По запросу "${searchQuery}" ничего не найдено. Попробуйте изменить запрос.`
+                  ? `По запросу "${searchQuery}" ничего не найдено. Попробуйте изменить запрос или использовать другие ключевые слова.`
                   : `"${searchQuery}" издөө боюнча эч нерсе табылган жок. Башка сөз менен кайра аракет кылыңыз.`
                 }
               </p>

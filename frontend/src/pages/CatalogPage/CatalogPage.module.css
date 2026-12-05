@@ -188,17 +188,21 @@
 
 /* Search Results */
 .searchResultsCount {
-  margin: 1.5rem 0 1rem;
-  font-size: 1rem;
-  font-weight: 600;
-  color: #26577c;
+  margin: 0.75rem 0 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #64748b;
+}
+
+[data-theme="dark"] .searchResultsCount {
+  color: #94a3b8;
 }
 
 .productsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 1.5rem;
-  margin: 2rem 0;
+  margin: 0 0 2rem;
 }
 
 .emptyState {
@@ -211,22 +215,30 @@
   text-align: center;
   color: #64748b;
   min-height: 300px;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, rgba(38, 87, 124, 0.03) 0%, rgba(229, 86, 4, 0.02) 100%);
+}
+
+[data-theme="dark"] .emptyState {
+  color: #94a3b8;
+  background: linear-gradient(135deg, rgba(38, 87, 124, 0.08) 0%, rgba(229, 86, 4, 0.05) 100%);
 }
 
 .emptyState p {
   font-size: 1.125rem;
+  line-height: 1.6;
   max-width: 500px;
   margin: 0;
 }
 
 @media (max-width: 768px) {
   .productsGrid {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 1rem;
   }
   
   .searchResultsCount {
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
   }
   
   .emptyState {
