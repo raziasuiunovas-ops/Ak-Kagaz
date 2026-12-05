@@ -32,7 +32,6 @@ const ProductPage = lazyRetry(() => import('@/pages/ProductPage/ProductPage').th
 const BundlesPage = lazyRetry(() => import('@/pages/BundlesPage/BundlesPage').then((module) => ({ default: module.BundlesPage })));
 const BundleDetailPage = lazyRetry(() => import('@/pages/BundleDetailPage/BundleDetailPage').then((module) => ({ default: module.BundleDetailPage })));
 const CampaignsPage = lazyRetry(() => import('@/pages/CampaignsPage/CampaignsPage').then((module) => ({ default: module.CampaignsPage })));
-const PromotionDetailPage = lazyRetry(() => import('@/pages/PromotionDetailPage/PromotionDetailPage').then((module) => ({ default: module.PromotionDetailPage })));
 const CartPage = lazyRetry(() => import('@/pages/CartPage/CartPage').then((module) => ({ default: module.CartPage })));
 const FavoritesPage = lazyRetry(() => import('@/pages/FavoritesPage/FavoritesPage').then((module) => ({ default: module.FavoritesPage })));
 const CheckoutPage = lazyRetry(() => import('@/pages/CheckoutPage/CheckoutPage').then((module) => ({ default: module.CheckoutPage })));
