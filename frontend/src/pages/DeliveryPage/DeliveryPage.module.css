@@ -122,9 +122,9 @@
 .backgroundImage {
   position: absolute;
   bottom: -5%;
-  right: 10%;
-  left: -15%;
-  width: 135%;
+  right: -15%;
+  left: 0%;
+  width: 150%;
   height: 95%;
   object-fit: cover;
   object-position: center bottom;
@@ -515,9 +515,9 @@
   }
   
   .backgroundImage {
-    width: 140%;
-    right: 12%;
-    left: -18%;
+    width: 155%;
+    right: -18%;
+    left: 2%;
   }
   
   .truckImage {
@@ -539,9 +539,9 @@
   }
   
   .backgroundImage {
-    width: 138%;
-    right: 8%;
-    left: -16%;
+    width: 152%;
+    right: -16%;
+    left: 1%;
   }
   
   .truckImage {
@@ -564,9 +564,9 @@
   }
   
   .backgroundImage {
-    width: 135%;
-    right: 5%;
-    left: -14%;
+    width: 148%;
+    right: -14%;
+    left: 0%;
   }
   
   .truckImage {
@@ -608,11 +608,11 @@
   }
   
   .backgroundImage {
-    right: 5%;
-    width: 125%;
+    right: -8%;
+    width: 138%;
     height: 90%;
     bottom: -3%;
-    left: -10%;
+    left: -2%;
   }
   
   .truckImage {
@@ -653,11 +653,11 @@
   }
   
   .backgroundImage {
-    width: 130%;
+    width: 142%;
     height: 85%;
-    right: 2%;
+    right: -10%;
     bottom: -2%;
-    left: -12%;
+    left: -4%;
   }
   
   .truckImage {
@@ -715,11 +715,11 @@
   }
   
   .backgroundImage {
-    width: 135%;
+    width: 145%;
     height: 80%;
-    right: 0%;
+    right: -12%;
     bottom: -1%;
-    left: -15%;
+    left: -6%;
   }
   
   .truckImage {
