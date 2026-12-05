@@ -23,9 +23,13 @@ export function ProfilePage() {
 
   const handleAvatarSave = async (avatarData: { type: 'upload' | 'preset'; value: string }) => {
     try {
+      const token = localStorage.getItem('auth_token');
       const response = await fetch('/api/users/me/profile', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          ...(token && { 'Authorization': `Bearer ${token}` })
+        },
         credentials: 'include',
         body: JSON.stringify({ avatarUrl: avatarData.value }),
       });
