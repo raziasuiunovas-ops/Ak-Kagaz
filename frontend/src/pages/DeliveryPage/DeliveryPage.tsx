@@ -1,6 +1,7 @@
 import { Truck, MapPin, CreditCard, Clock, Package, Banknote } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
+import { DeliveryCalculator } from '@/components/DeliveryCalculator';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useInfoPageMetadata } from '@/hooks/usePageMetadata';
 import styles from './DeliveryPage.module.css';
@@ -76,7 +77,7 @@ export function DeliveryPage() {
 
           {/* Right Column - Calculator */}
           <div className={styles.rightColumn}>
-            {/* Калькулятор доставки временно отключен */}
+            <DeliveryCalculator />
           </div>
         </div>
 
