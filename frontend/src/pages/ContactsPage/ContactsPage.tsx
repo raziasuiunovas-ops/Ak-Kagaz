@@ -2,6 +2,7 @@ import { MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
+import { StoreMap } from '@/components/StoreMap';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useInfoPageMetadata } from '@/hooks/usePageMetadata';
 import { settingsApi, parseSettings } from '@/services/settings.api';
@@ -126,9 +127,19 @@ export function ContactsPage() {
 
           <section className={styles.mapSection}>
             <h2 className={styles.sectionTitle}>Как нас найти</h2>
-            <div className={styles.mapPlaceholder}>
-              <p>Карта будет добавлена</p>
-            </div>
+            {settings ? (
+              <StoreMap
+                latitude={settings.latitude}
+                longitude={settings.longitude}
+                zoom={settings.mapZoom}
+                storeName="AK KAGAZ"
+                address={settings.address}
+              />
+            ) : (
+              <div className={styles.mapPlaceholder}>
+                <p>Загрузка карты...</p>
+              </div>
+            )}
           </section>
         </div>
       </Container>
