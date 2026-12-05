@@ -87,3 +87,42 @@ export function useActivePromotions(params?: {
 
   return { promotions, total: promotions.length, loading, error, refetch: fetchPromotions };
 }
+
+export function usePromotionById(id: string) {
+  const [promotion, setPromotion] = useState<ProductPromotion | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchPromotion = async () => {
+    if (!id) {
+      setError('Promotion ID is required');
+      setLoading(false);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+
+      const response = await fetch(`${API_URL}/promotions/${id}`);
+      if (!response.ok) {
+        throw new Error('Promotion not found');
+      }
+      
+      const result = await response.json();
+      const data = result.data || result;
+      setPromotion(data);
+    } catch (err: any) {
+      setError(err.message || 'Failed to fetch promotion');
+      setPromotion(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPromotion();
+  }, [id]);
+
+  return { promotion, loading, error, refetch: fetchPromotion };
+}
