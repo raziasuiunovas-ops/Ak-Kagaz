@@ -127,22 +127,19 @@ export function AboutPage() {
           </div>
         </div>
 
-        {/* Address Block */}
+        {/* Address Block - Compact Design */}
         <div className={styles.addressBlock}>
-          <div className={styles.addressLeft}>
-            <div className={styles.mapIllustration}>
-              <MapPin className={styles.mapIcon} />
+          <div className={styles.addressContent}>
+            <div className={styles.addressHeader}>
+              <MapPin className={styles.addressIcon} size={20} />
+              <div>
+                <h3 className={styles.addressTitle}>
+                  {locale === 'ru' ? 'Адрес' : 'Дареги'}
+                </h3>
+                <p className={styles.addressText}>{address}</p>
+              </div>
             </div>
           </div>
-
-          <div className={styles.addressContent}>
-            <h3 className={styles.addressTitle}>
-              {locale === 'ru' ? 'Адрес' : 'Дареги'}
-            </h3>
-            <p className={styles.addressText}>{address}</p>
-          </div>
-
-          <div className={styles.addressDivider}></div>
 
           <div className={styles.mapsLinks}>
             <p className={styles.mapsLabel}>
@@ -169,16 +166,6 @@ export function AboutPage() {
               </a>
             </div>
           </div>
-
-          <a
-            href={googleMapsDirectionsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.directionsButton}
-            title={locale === 'ru' ? 'Как добраться' : 'Кантип жетсе болот?'}
-          >
-            <Navigation size={20} />
-          </a>
         </div>
       </Container>
     </div>
