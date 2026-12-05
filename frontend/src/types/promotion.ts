@@ -19,5 +19,6 @@ export interface ProductPromotion {
   sortOrder: number;
   createdAt: string;
   updatedAt: string;
+  productSlug?: string; // Added for linking to product detail page
 }
 

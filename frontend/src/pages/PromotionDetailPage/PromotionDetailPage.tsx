@@ -257,7 +257,7 @@ export function PromotionDetailPage() {
               </button>
             </div>
 
-            <Link to={`/product/${promotion.productId}`} className={styles.viewProductLink}>
+            <Link to={`/product/${promotion.productSlug || promotion.productId}`} className={styles.viewProductLink}>
               {locale === 'ru' ? 'Посмотреть полную информацию о товаре' : 'Товар жөнүндө толук маалымат'}
             </Link>
           </div>

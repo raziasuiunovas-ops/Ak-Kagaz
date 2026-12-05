@@ -64,4 +64,30 @@ export class PromotionsService {
       };
     }
   }
+
+  async findOne(id: string) {
+    try {
+      const promotion = await this.prisma.productPromotion.findUnique({
+        where: { id },
+      });
+
+      if (!promotion) {
+        return null;
+      }
+
+      // Try to fetch the product to get the slug
+      const product = await this.prisma.product.findUnique({
+        where: { id: promotion.productId },
+        select: { slug: true },
+      });
+
+      return {
+        ...promotion,
+        productSlug: product?.slug,
+      };
+    } catch (error) {
+      console.error(`Error fetching promotion with ID ${id}:`, error);
+      return null;
+    }
+  }
 }

@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, Param, NotFoundException } from '@nestjs/common';
 import { PromotionsService } from './promotions.service';
 
 @Controller('promotions')
@@ -27,5 +27,14 @@ export class PromotionsController {
   @Get('debug')
   async debug() {
     return this.promotionsService.debug();
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id: string) {
+    const promotion = await this.promotionsService.findOne(id);
+    if (!promotion) {
+      throw new NotFoundException(`Promotion with ID ${id} not found`);
+    }
+    return promotion;
   }
 }
