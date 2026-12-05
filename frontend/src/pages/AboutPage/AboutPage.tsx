@@ -1,4 +1,4 @@
-import { MapPin, Package, Truck, Headphones, Map, Navigation } from 'lucide-react';
+import { MapPin, Package, Truck, Headphones, Map } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -23,7 +23,6 @@ export function AboutPage() {
   // Links for maps
   const twoGisUrl = storeInfo?.twoGisUrl || 'https://2gis.kg/osh/search/Аскар%20Шакиров%2C%20258';
   const googleMapsUrl = storeInfo?.googleMapsUrl || 'https://www.google.com/maps/search/?api=1&query=Улица%20Аскар%20Шакиров%2C%20258%2C%20Ош%2C%20Кыргызстан';
-  const googleMapsDirectionsUrl = storeInfo?.googleMapsDirectionsUrl || 'https://www.google.com/maps/dir/?api=1&destination=Улица%20Аскар%20Шакиров%2C%20258%2C%20Ош%2C%20Кыргызстан';
 
   const features = [
     {
