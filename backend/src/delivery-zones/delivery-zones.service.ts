@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../common/prisma.service';
+import { PrismaService } from '../common/services/prisma.service';
 
 @Injectable()
 export class DeliveryZonesService {
@@ -27,8 +27,8 @@ export class DeliveryZonesService {
     });
 
     // Remove duplicates by city (case insensitive)
-    const uniqueZones = zones.filter((zone, index, self) =>
-      index === self.findIndex((z) => 
+    const uniqueZones = zones.filter((zone: any, index: number, self: any[]) =>
+      index === self.findIndex((z: any) => 
         z.city.toLowerCase() === zone.city.toLowerCase()
       )
     );

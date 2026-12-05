@@ -127,6 +127,11 @@ export function ContactsPage() {
 
           <section className={styles.mapSection}>
             <h2 className={styles.sectionTitle}>{t('contacts.map.title')}</h2>
+            <img 
+              src="/contacts/Оранжевый маркер на карте.png" 
+              alt="Map location illustration"
+              className={styles.mapHeroImage}
+            />
             {settings ? (
               <StoreMap
                 latitude={settings.latitude}
