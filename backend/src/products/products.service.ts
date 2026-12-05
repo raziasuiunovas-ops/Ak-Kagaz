@@ -211,14 +211,19 @@ export class ProductsService {
         { slug: { contains: normalizedSearch, mode: 'insensitive' } },
       );
 
-      // For each word, search in name, description
+      // For each word, search in name, description, and category name
       words.forEach((word, index) => {
         const stemmed = stemWords[index];
         searchConditions.push(
+          // Product name
           { translations: { some: { name: { contains: word, mode: 'insensitive' } } } },
           { translations: { some: { name: { contains: stemmed, mode: 'insensitive' } } } },
+          // Product description
           { translations: { some: { description: { contains: word, mode: 'insensitive' } } } },
           { translations: { some: { shortDescription: { contains: word, mode: 'insensitive' } } } },
+          // Category name
+          { category: { translations: { some: { name: { contains: word, mode: 'insensitive' } } } } },
+          { category: { translations: { some: { name: { contains: stemmed, mode: 'insensitive' } } } } },
         );
       });
 
