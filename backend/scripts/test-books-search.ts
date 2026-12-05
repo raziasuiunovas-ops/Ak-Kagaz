@@ -87,6 +87,8 @@ async function testBooksSearch() {
       { translations: { some: { name: { contains: stemmed, mode: 'insensitive' as const } } } },
       { translations: { some: { description: { contains: word, mode: 'insensitive' as const } } } },
       { translations: { some: { shortDescription: { contains: word, mode: 'insensitive' as const } } } },
+      { category: { translations: { some: { name: { contains: word, mode: 'insensitive' as const } } } } },
+      { category: { translations: { some: { name: { contains: stemmed, mode: 'insensitive' as const } } } } },
     );
   });
 

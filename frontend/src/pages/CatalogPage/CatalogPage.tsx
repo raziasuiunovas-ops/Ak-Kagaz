@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Container } from '@/components/Container';
 import { CategoryCard } from '@/components/CategoryCard/CategoryCard';
 import { ProductCard } from '@/components/ProductCard';
@@ -6,6 +6,7 @@ import { Breadcrumbs, type BreadcrumbItem } from '@/components/Breadcrumbs';
 import { BackButton } from '@/components/BackButton';
 import { LoadingState } from '@/components/LoadingState';
 import { ErrorState } from '@/components/ErrorState';
+import { Icon } from '@/components/Icon';
 import { useCategories, useProducts } from '@/hooks';
 import { useLocale } from '@/contexts/LocaleContext';
 import { usePageMetadata } from '@/hooks/usePageMetadata';
@@ -15,6 +16,7 @@ import styles from './CatalogPage.module.css';
 export function CatalogPage() {
   const { t, locale } = useLocale();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const searchQuery = searchParams.get('search') || '';
   const catalogIntroRef = usePointerTilt<HTMLElement>(3.2);
   
@@ -49,11 +51,37 @@ export function CatalogPage() {
           <BackButton fallback="/catalog" />
           <Breadcrumbs items={breadcrumbs} />
           
-          {/* Compact search header */}
-          <div style={{ margin: '1.5rem 0 0.5rem' }}>
-            <h1 className={styles.title} style={{ fontSize: '1.75rem', margin: '0' }}>
-              {locale === 'ru' ? `Поиск: "${searchQuery}"` : `Издөө: "${searchQuery}"`}
-            </h1>
+          {/* Inline Search Bar */}
+          <div className={styles.searchHeader}>
+            <form className={styles.searchForm} onSubmit={(e) => { e.preventDefault(); }}>
+              <div className={styles.searchInputWrapper}>
+                <Icon name="search" className={styles.searchIcon} />
+                <input
+                  type="text"
+                  className={styles.searchInput}
+                  defaultValue={searchQuery}
+                  placeholder={locale === 'ru' ? 'Поиск товаров...' : 'Товарларды издөө...'}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      const newQuery = e.currentTarget.value.trim();
+                      if (newQuery) {
+                        navigate(`/catalog?search=${encodeURIComponent(newQuery)}`);
+                      }
+                    }
+                  }}
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className={styles.clearButton}
+                    onClick={() => navigate('/catalog')}
+                    aria-label={locale === 'ru' ? 'Очистить' : 'Тазалоо'}
+                  >
+                    <Icon name="x" />
+                  </button>
+                )}
+              </div>
+            </form>
           </div>
           
           {searchResults.isLoading ? (
@@ -76,12 +104,24 @@ export function CatalogPage() {
             </>
           ) : (
             <div className={styles.emptyState}>
-              <p>
+              <div className={styles.emptyIcon}>
+                <Icon name="search-x" size={48} />
+              </div>
+              <h3 className={styles.emptyTitle}>
+                {locale === 'ru' ? 'Ничего не найдено' : 'Эч нерсе табылган жок'}
+              </h3>
+              <p className={styles.emptyText}>
                 {locale === 'ru' 
-                  ? `По запросу "${searchQuery}" ничего не найдено. Попробуйте изменить запрос или использовать другие ключевые слова.`
-                  : `"${searchQuery}" издөө боюнча эч нерсе табылган жок. Башка сөз менен кайра аракет кылыңыз.`
+                  ? `По запросу "${searchQuery}" товары не найдены. Попробуйте изменить запрос или использовать другие ключевые слова.`
+                  : `"${searchQuery}" издөө боюнча товарлар табылган жок. Башка сөз менен кайра аракет кылыңыз.`
                 }
               </p>
+              <button
+                className={styles.backToCatalogButton}
+                onClick={() => navigate('/catalog')}
+              >
+                {locale === 'ru' ? 'Вернуться в каталог' : 'Каталогго кайтуу'}
+              </button>
             </div>
           )}
         </Container>

@@ -1,7 +1,6 @@
 import { Truck, MapPin, CreditCard, Clock, Package, Banknote } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
-import { DeliveryCalculator } from '@/components/DeliveryCalculator';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useInfoPageMetadata } from '@/hooks/usePageMetadata';
 import styles from './DeliveryPage.module.css';
@@ -34,9 +33,9 @@ export function DeliveryPage() {
           </div>
         </div>
 
-        {/* Main Content with Calculator */}
+        {/* Main Content */}
         <div className={styles.contentGrid}>
-          {/* Left Column - Info Panel */}
+          {/* Info Panel */}
           <div className={styles.leftColumn}>
             <div className={styles.infoPanel}>
               <div className={styles.infoPanelSection}>
@@ -73,11 +72,6 @@ export function DeliveryPage() {
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Right Column - Calculator */}
-          <div className={styles.rightColumn}>
-            <DeliveryCalculator />
           </div>
         </div>
 
