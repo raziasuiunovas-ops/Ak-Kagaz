@@ -32,11 +32,27 @@ export class PromotionsService {
     const { take } = params || {};
 
     try {
-      return await this.prisma.productPromotion.findMany({
+      const promotions = await this.prisma.productPromotion.findMany({
         where: { isActive: true },
         take,
         orderBy: { sortOrder: 'asc' },
       });
+
+      // Fetch product slugs for each promotion
+      const promotionsWithSlugs = await Promise.all(
+        promotions.map(async (promotion) => {
+          const product = await this.prisma.product.findUnique({
+            where: { id: promotion.productId },
+            select: { slug: true },
+          });
+          return {
+            ...promotion,
+            productSlug: product?.slug,
+          };
+        })
+      );
+
+      return promotionsWithSlugs;
     } catch (error) {
       console.error('Error fetching active promotions:', error);
       return [];
