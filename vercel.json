@@ -16,6 +16,10 @@
       "destination": "/api/index.js"
     },
     {
+      "source": "/promotions/:id",
+      "destination": "/index.html"
+    },
+    {
       "source": "/:path((?!assets|icons|opengraph|manifest\\.json).*)",
       "destination": "/index.html"
     }
