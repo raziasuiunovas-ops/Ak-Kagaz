@@ -45,6 +45,27 @@
   width: 2rem;
   height: 2rem;
   animation: spin 1.5s linear infinite;
+  
+  /* Critical: Hide icon text during load */
+  overflow: hidden;
+  color: transparent !important;
+}
+
+/* Show spinner after font loads */
+.spinner.material-symbols-outlined {
+  color: var(--color-secondary) !important;
+  transition: color 0.2s ease-in 0.15s;
+}
+
+/* Fallback: Pure CSS spinner if icon doesn't load */
+.spinner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-top-color: var(--color-secondary);
+  border-radius: 50%;
+  animation: spin 1.5s linear infinite;
 }
 
 .global .markRing {
