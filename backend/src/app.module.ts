@@ -25,6 +25,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { SettingsModule } from './settings/settings.module';
 import { StoreInfoModule } from './store-info/store-info.module';
 import { PromotionsModule } from './promotions/promotions.module';
+import { DeliveryZonesModule } from './delivery-zones/delivery-zones.module';
 
 @Module({
   imports: [
@@ -69,6 +70,7 @@ import { PromotionsModule } from './promotions/promotions.module';
     SettingsModule,
     StoreInfoModule,
     PromotionsModule,
+    DeliveryZonesModule,
   ],
   controllers: [AppController],
   providers: [

@@ -12,12 +12,12 @@ interface ProfileSettingsModalProps {
 
 // Готовые аватары АК КАГАЗ
 const PRESET_AVATARS = [
-  { url: '/avatars/reader.svg', name: 'reader' },
-  { url: '/avatars/book-lover.svg', name: 'bookLover' },
-  { url: '/avatars/creative.svg', name: 'creative' },
-  { url: '/avatars/student.svg', name: 'student' },
-  { url: '/avatars/book-world.svg', name: 'bookWorld' },
-  { url: '/avatars/floral.svg', name: 'floral' },
+  { url: '/profile/Глянцевый глобус на стильной подставке.png', name: 'globe' },
+  { url: '/profile/Набор акварели и кистей на бежевом фоне.png', name: 'palette' },
+  { url: '/profile/Стопка книг с канцелярией.png', name: 'books' },
+  { url: '/profile/Весёлый снежный барс с книгой.png', name: 'snowLeopard' },
+  { url: '/profile/Мечтательница с книгами.png', name: 'girlReader' },
+  { url: '/profile/Весёлый школьник с книгой и рюкзаком.png', name: 'boyStudent' },
 ];
 
 // Утилита для создания квадратного изображения

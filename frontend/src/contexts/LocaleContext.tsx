@@ -427,6 +427,26 @@ const translationsRu: Record<string, string> = {
   'reviews.ratingAverage': 'Средне',
   'reviews.ratingPoor': 'Плохо',
   'reviews.ratingVeryPoor': 'Очень плохо',
+  
+  // Delivery Calculator
+  'delivery.calculator.title': 'Калькулятор доставки',
+  'delivery.calculator.subtitle': 'Узнайте стоимость доставки мгновенно',
+  'delivery.calculator.cityLabel': 'Ваш город',
+  'delivery.calculator.loading': 'Загрузка...',
+  'delivery.calculator.selectCity': 'Выберите город',
+  'delivery.calculator.amountLabel': 'Сумма заказа',
+  'delivery.calculator.amountPlaceholder': 'Введите сумму',
+  'delivery.calculator.currency': 'сом',
+  'delivery.calculator.calculate': 'Рассчитать',
+  'delivery.calculator.freeDeliveryTitle': 'Бесплатная доставка!',
+  'delivery.calculator.freeDeliveryText': 'Поздравляем! Вы экономите',
+  'delivery.calculator.deliveryCost': 'Стоимость доставки:',
+  'delivery.calculator.addMore': 'Добавьте еще',
+  'delivery.calculator.forFree': 'для бесплатной доставки',
+  'delivery.calculator.orderAmount': 'Сумма заказа:',
+  'delivery.calculator.totalCost': 'Итого к оплате:',
+  'delivery.calculator.info1': 'Быстрая доставка по всему Кыргызстану',
+  'delivery.calculator.info2': 'Минимальная сумма заказа - 400 сом',
 };
 
 const translationsKy: Record<string, string> = {
@@ -803,4 +823,24 @@ const translationsKy: Record<string, string> = {
   'reviews.ratingAverage': 'Орточо',
   'reviews.ratingPoor': 'Начар',
   'reviews.ratingVeryPoor': 'Абдан начар',
+  
+  // Delivery Calculator
+  'delivery.calculator.title': 'Жеткирүү калькулятору',
+  'delivery.calculator.subtitle': 'Жеткирүү баасын дароо билиңиз',
+  'delivery.calculator.cityLabel': 'Сиздин шаарыңыз',
+  'delivery.calculator.loading': 'Жүктөлүүдө...',
+  'delivery.calculator.selectCity': 'Шаарды тандаңыз',
+  'delivery.calculator.amountLabel': 'Буюртма суммасы',
+  'delivery.calculator.amountPlaceholder': 'Сумманы киргизиңиз',
+  'delivery.calculator.currency': 'сом',
+  'delivery.calculator.calculate': 'Эсептөө',
+  'delivery.calculator.freeDeliveryTitle': 'Акысыз жеткирүү!',
+  'delivery.calculator.freeDeliveryText': 'Куттуктайбыз! Сиз үнөмдөйсүз',
+  'delivery.calculator.deliveryCost': 'Жеткирүү баасы:',
+  'delivery.calculator.addMore': 'Дагы кошуңуз',
+  'delivery.calculator.forFree': 'акысыз жеткирүү үчүн',
+  'delivery.calculator.orderAmount': 'Буюртма суммасы:',
+  'delivery.calculator.totalCost': 'Жалпы төлөө:',
+  'delivery.calculator.info1': 'Кыргызстан боюнча тез жеткирүү',
+  'delivery.calculator.info2': 'Минималдуу буюртма суммасы - 400 сом',
 };

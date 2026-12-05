@@ -16,6 +16,9 @@ export interface SiteSettings {
   email: string;
   address: string;
   workingHours: string;
+  latitude: number;
+  longitude: number;
+  mapZoom: number;
   social: {
     instagram?: string;
     whatsapp?: string;
@@ -61,6 +64,9 @@ export function parseSettings(settings: StoreSetting[]): SiteSettings {
     email: settingsMap.get('site.email') || '',
     address: settingsMap.get('site.address') || '',
     workingHours: settingsMap.get('site.working_hours') || '',
+    latitude: parseFloat(settingsMap.get('site.latitude') || '40.5283'),
+    longitude: parseFloat(settingsMap.get('site.longitude') || '72.7985'),
+    mapZoom: parseInt(settingsMap.get('site.map.zoom') || '16', 10),
     social: {
       instagram: settingsMap.get('social.instagram'),
       whatsapp: settingsMap.get('social.whatsapp'),
