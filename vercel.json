@@ -14,6 +14,10 @@
     {
       "source": "/api/:path*",
       "destination": "/api/index.js"
+    },
+    {
+      "source": "/:path((?!assets|icons|opengraph|manifest\\.json).*)",
+      "destination": "/index.html"
     }
   ],
   "headers": [
