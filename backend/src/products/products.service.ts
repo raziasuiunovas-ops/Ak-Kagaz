@@ -184,29 +184,43 @@ export class ProductsService {
       // Normalize search query: trim spaces, remove extra whitespace
       const normalizedSearch = search.trim().replace(/\s+/g, ' ');
       
-      // Create stemmed version for Russian/Kyrgyz morphology (remove common endings)
-      const stemmedSearch = normalizedSearch
-        .replace(/[иы]$/, '') // тетради -> тетрад, ручки -> ручк
-        .replace(/ей$/, '')   // тетрадей -> тетрад
-        .replace(/ами$/, '')  // тетрадями -> тетрад
-        .replace(/ах$/, '')   // тетрадях -> тетрад
-        .replace(/ом$/, '')   // блокнотом -> блокнот
-        .replace(/ами$/, ''); // карандашами -> карандаш
+      // Split into words for multi-word search
+      const words = normalizedSearch.split(' ');
+      
+      // Create stemmed versions for Russian/Kyrgyz morphology (remove common endings)
+      const stemWords = words.map(word => 
+        word
+          .replace(/[иы]$/, '') // тетради -> тетрад, ручки -> ручк
+          .replace(/ей$/, '')   // тетрадей -> тетрад
+          .replace(/ами$/, '')  // тетрадями -> тетрад
+          .replace(/ах$/, '')   // тетрадях -> тетрад
+          .replace(/ом$/, '')   // блокнотом -> блокнот
+          .replace(/ую$/, '')   // школьную -> школьн
+          .replace(/ая$/, '')   // школьная -> школьн
+          .replace(/ой$/, '')   // школьной -> школьн
+          .replace(/ые$/, '')   // школьные -> школьн
+      );
 
-      where.OR = [
-        // Search in SKU
+      const searchConditions = [];
+
+      // Search in SKU and slug
+      searchConditions.push(
         { sku: { contains: normalizedSearch, mode: 'insensitive' } },
-        // Search in slug
         { slug: { contains: normalizedSearch, mode: 'insensitive' } },
-        // Search in name (exact match)
-        { translations: { some: { name: { contains: normalizedSearch, mode: 'insensitive' } } } },
-        // Search in name (stemmed for morphology)
-        { translations: { some: { name: { contains: stemmedSearch, mode: 'insensitive' } } } },
-        // Search in description
-        { translations: { some: { description: { contains: normalizedSearch, mode: 'insensitive' } } } },
-        // Search in short description
-        { translations: { some: { shortDescription: { contains: normalizedSearch, mode: 'insensitive' } } } },
-      ];
+      );
+
+      // For each word, search in name, description
+      words.forEach((word, index) => {
+        const stemmed = stemWords[index];
+        searchConditions.push(
+          { translations: { some: { name: { contains: word, mode: 'insensitive' } } } },
+          { translations: { some: { name: { contains: stemmed, mode: 'insensitive' } } } },
+          { translations: { some: { description: { contains: word, mode: 'insensitive' } } } },
+          { translations: { some: { shortDescription: { contains: word, mode: 'insensitive' } } } },
+        );
+      });
+
+      where.OR = searchConditions;
     }
 
     const [products, total] = await Promise.all([

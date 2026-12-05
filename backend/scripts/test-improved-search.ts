@@ -8,15 +8,12 @@ async function testImprovedSearch() {
   const testQueries = [
     'тетради',
     'тетрадь',
-    'тетрадка',
     'ручки',
     'ручка',
-    'карандаши',
-    'карандаш',
     'блокноты',
-    'блокнот',
     'школьные тетради',
     'тетради в клетку',
+    'клетку',
   ];
 
   for (const search of testQueries) {
@@ -24,30 +21,45 @@ async function testImprovedSearch() {
     
     // Normalize search
     const normalizedSearch = search.trim().replace(/\s+/g, ' ');
+    const words = normalizedSearch.split(' ');
     
-    // Create stemmed version
-    const stemmedSearch = normalizedSearch
-      .replace(/[иы]$/, '')
-      .replace(/ей$/, '')
-      .replace(/ами$/, '')
-      .replace(/ах$/, '')
-      .replace(/ом$/, '')
-      .replace(/ами$/, '');
+    // Create stemmed versions
+    const stemWords = words.map(word => 
+      word
+        .replace(/[иы]$/, '')
+        .replace(/ей$/, '')
+        .replace(/ами$/, '')
+        .replace(/ах$/, '')
+        .replace(/ом$/, '')
+        .replace(/ую$/, '')
+        .replace(/ая$/, '')
+        .replace(/ой$/, '')
+        .replace(/ые$/, '')
+    );
 
-    console.log(`Normalized: "${normalizedSearch}", Stemmed: "${stemmedSearch}"`);
+    console.log(`Words: [${words.join(', ')}], Stemmed: [${stemWords.join(', ')}]`);
+
+    const searchConditions = [];
+    searchConditions.push(
+      { sku: { contains: normalizedSearch, mode: 'insensitive' } },
+      { slug: { contains: normalizedSearch, mode: 'insensitive' } },
+    );
+
+    words.forEach((word, index) => {
+      const stemmed = stemWords[index];
+      searchConditions.push(
+        { translations: { some: { name: { contains: word, mode: 'insensitive' } } } },
+        { translations: { some: { name: { contains: stemmed, mode: 'insensitive' } } } },
+        { translations: { some: { description: { contains: word, mode: 'insensitive' } } } },
+        { translations: { some: { shortDescription: { contains: word, mode: 'insensitive' } } } },
+      );
+    });
 
     const results = await prisma.product.findMany({
       where: {
         status: 'ACTIVE',
         category: { isActive: true },
-        OR: [
-          { sku: { contains: normalizedSearch, mode: 'insensitive' } },
-          { slug: { contains: normalizedSearch, mode: 'insensitive' } },
-          { translations: { some: { name: { contains: normalizedSearch, mode: 'insensitive' } } } },
-          { translations: { some: { name: { contains: stemmedSearch, mode: 'insensitive' } } } },
-          { translations: { some: { description: { contains: normalizedSearch, mode: 'insensitive' } } } },
-          { translations: { some: { shortDescription: { contains: normalizedSearch, mode: 'insensitive' } } } },
-        ],
+        OR: searchConditions,
       },
       include: {
         translations: { where: { locale: 'ru' } },
