@@ -33,6 +33,21 @@ export class BundlesController {
     return this.bundlesService.create(createBundleDto);
   }
 
+  @Get('admin/list')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  async findAllForAdmin(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('isActive') isActive?: string,
+  ) {
+    const pageNum = Math.max(1, Number.parseInt(page ?? '1', 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit ?? '100', 10) || 100));
+    const isActiveBool = isActive === 'true' ? true : isActive === 'false' ? false : undefined;
+
+    return this.bundlesService.findAll(pageNum, limitNum, undefined, undefined, isActiveBool);
+  }
+
   /**
    * Get all product bundles with optional filters
    * Public endpoint
@@ -43,19 +58,15 @@ export class BundlesController {
     @Query('limit') limit?: string,
     @Query('locale') locale?: string,
     @Query('type') type?: string,
-    @Query('isActive') isActive?: string,
   ) {
-    const pageNum = page ? parseInt(page, 10) : 1;
-    const limitNum = limit ? parseInt(limit, 10) : 20;
-    const isActiveBool =
-      isActive === 'true' ? true : isActive === 'false' ? false : undefined;
-
+    const pageNum = Math.max(1, Number.parseInt(page ?? '1', 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit ?? '20', 10) || 20));
     return this.bundlesService.findAll(
       pageNum,
       limitNum,
       locale,
       type,
-      isActiveBool,
+      true,
     );
   }
 

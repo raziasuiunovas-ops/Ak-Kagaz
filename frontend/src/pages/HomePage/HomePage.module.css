@@ -6,6 +6,91 @@
   min-width: 0;
 }
 
+.bundlesSection {
+  padding: clamp(2rem, 4vw, 3.5rem) 0;
+  border-top: 1px solid rgba(38, 87, 124, 0.12);
+  border-bottom: 1px solid rgba(38, 87, 124, 0.12);
+  background:
+    radial-gradient(ellipse at 92% 8%, rgba(229, 86, 4, 0.1), transparent 34%),
+    linear-gradient(135deg, #f4f8fb 0%, #fffaf4 100%);
+}
+
+.bundlesHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.bundlesEyebrow {
+  display: inline-block;
+  margin-bottom: 0.55rem;
+  color: #c24a07;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.bundlesDescription {
+  max-width: 42rem;
+  margin: 0.5rem 0 0;
+  color: #586778;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.bundlesLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(38, 87, 124, 0.2);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #26577c;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.bundlesLink:hover {
+  transform: translateY(-2px);
+  border-color: #e55604;
+  box-shadow: 0 0.5rem 1.5rem rgba(38, 87, 124, 0.12);
+}
+
+.bundlesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+[data-theme='dark'] .bundlesSection {
+  border-color: rgba(173, 216, 230, 0.14);
+  background:
+    radial-gradient(ellipse at 92% 8%, rgba(229, 86, 4, 0.12), transparent 34%),
+    linear-gradient(135deg, #132431 0%, #172631 100%);
+}
+
+[data-theme='dark'] .bundlesEyebrow { color: #f08a4f; }
+[data-theme='dark'] .bundlesDescription { color: var(--color-text-secondary); }
+[data-theme='dark'] .bundlesLink { border-color: rgba(173, 216, 230, 0.22); background: #1b3040; color: #ebe4d1; }
+[data-theme='dark'] .bundlesLink:hover { border-color: #e55604; }
+
+@media (max-width: 900px) {
+  .bundlesGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .bundlesHeader { align-items: flex-start; flex-direction: column; }
+  .bundlesGrid { grid-template-columns: 1fr; }
+  .bundlesLink { align-self: flex-start; }
+}
+
 /* Hero Section */
 .hero {
   padding: 3rem 0;

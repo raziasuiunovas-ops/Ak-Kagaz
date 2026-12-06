@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/services/api';
 import type { Bundle } from '@/types';
+import { getSessionId, isAuthenticated } from '@/utils/session';
 
 interface UseBundlesParams {
   locale?: string;
@@ -13,14 +14,16 @@ export function useBundles(params: UseBundlesParams = {}) {
 
   return useQuery<Bundle[]>({
     queryKey: ['bundles', { locale, type, isActive }],
-    queryFn: () =>
-      apiClient.get<Bundle[]>('/bundles', {
+    queryFn: async () => {
+      const response = await apiClient.get<{ data: Bundle[]; meta: { total: number } }>('/bundles', {
         params: {
           locale,
           ...(type && { type }),
           ...(isActive !== undefined && { isActive }),
         },
-      }),
+      });
+      return response.data;
+    },
   });
 }
 
@@ -53,11 +56,13 @@ export function useAddBundleToCart() {
     mutationFn: async (data: { bundleId: string; customQuantities?: Record<string, number> }) => {
       const { bundleId, customQuantities } = data;
       
-      // Add all bundle items to cart
-      return apiClient.post('/cart/bundle', {
+      const body = {
         bundleId,
         customQuantities,
-      });
+      };
+      return isAuthenticated()
+        ? apiClient.post('/cart/bundle', body)
+        : apiClient.post(`/cart/session/${getSessionId()}/bundle`, body);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['cart'] });

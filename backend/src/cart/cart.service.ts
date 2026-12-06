@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../common/services/prisma.service';
-import { AddToCartDto, UpdateCartItemDto } from './dto';
+import { AddBundleToCartDto, AddToCartDto, UpdateCartItemDto } from './dto';
 
 @Injectable()
 export class CartService {
@@ -14,6 +14,93 @@ export class CartService {
   async addSessionItem(sessionId: string, dto: AddToCartDto) {
     this.validateSessionId(sessionId);
     return this.addItem(dto, undefined, sessionId);
+  }
+
+  async addBundle(dto: AddBundleToCartDto, userId?: string, sessionId?: string) {
+    if (!userId) this.validateSessionId(sessionId ?? '');
+
+    const cart = await this.getOrCreateCart(userId, sessionId);
+    const now = new Date();
+    const bundle = await this.prisma.productBundle.findUnique({
+      where: { id: dto.bundleId },
+      include: {
+        items: {
+          orderBy: { sortOrder: 'asc' },
+          include: {
+            product: {
+              include: {
+                prices: {
+                  where: {
+                    isActive: true,
+                    isEstimate: false,
+                    effectiveFrom: { lte: now },
+                    OR: [{ effectiveUntil: null }, { effectiveUntil: { gte: now } }],
+                  },
+                  include: { tier: true },
+                  orderBy: { effectiveFrom: 'desc' },
+                },
+                stocks: {
+                  where: { warehouse: { isActive: true } },
+                  select: { quantity: true, reserved: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!bundle || !bundle.isActive) throw new NotFoundException('Bundle not found');
+    if (!bundle.items.length) throw new BadRequestException('This bundle has no products');
+
+    const itemIds = new Set(bundle.items.map((item) => item.productId));
+    for (const [productId, quantity] of Object.entries(dto.customQuantities ?? {})) {
+      if (!itemIds.has(productId)) throw new BadRequestException('A selected product is not part of this bundle');
+      if (!Number.isInteger(quantity) || quantity < 0 || quantity > 100) {
+        throw new BadRequestException('Bundle quantities must be whole numbers from 0 to 100');
+      }
+    }
+
+    const additions = bundle.items.flatMap((item) => {
+      const quantity = dto.customQuantities?.[item.productId] ?? item.quantity;
+      return quantity > 0 ? [{ item, quantity }] : [];
+    });
+    if (!additions.length) throw new BadRequestException('Choose at least one product in the bundle');
+
+    const prepared = additions.map(({ item, quantity }) => {
+      if (item.product.status !== 'ACTIVE') throw new BadRequestException('A product in this bundle is unavailable');
+      const currentPrice = item.product.prices.find((price) => price.tier.minQuantity === 1);
+      if (!currentPrice) throw new BadRequestException('A product in this bundle has no current price');
+
+      const available = item.product.stocks.reduce((sum, stock) => sum + stock.quantity - stock.reserved, 0);
+      if (available < quantity) {
+        throw new BadRequestException(`Not enough stock for ${item.product.sku}; available: ${Math.max(0, available)}`);
+      }
+
+      const basePrice = Number(currentPrice.sellingPrice);
+      const price = Number((basePrice * (1 - bundle.discountPercent / 100)).toFixed(2));
+      return { productId: item.productId, quantity, price };
+    });
+
+    return this.prisma.$transaction(async (tx: any) => {
+      for (const item of prepared) {
+        await tx.cartItem.create({
+          data: {
+            cartId: cart.id,
+            productId: item.productId,
+            quantity: item.quantity,
+            price: item.price,
+            subtotal: item.price * item.quantity,
+          },
+        });
+      }
+
+      const updated = await tx.cart.findUnique({
+        where: { id: cart.id },
+        include: this.cartItemsInclude(),
+      });
+      return this.calculateCartTotals(updated);
+    });
   }
 
   async updateSessionItem(sessionId: string, itemId: string, dto: UpdateCartItemDto) {

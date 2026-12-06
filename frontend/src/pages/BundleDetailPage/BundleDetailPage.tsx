@@ -20,6 +20,10 @@ export function BundleDetailPage() {
   const [customQuantities, setCustomQuantities] = useState<Record<string, number>>({});
 
   const translation = bundle?.translations.find((tr) => tr.locale === locale) || bundle?.translations[0];
+  const bundlePreviewImages = bundle?.items
+    .map((item) => item.product?.thumbnailUrl)
+    .filter((image): image is string => !!image)
+    .slice(0, 4) ?? [];
 
   // Calculate custom totals based on modified quantities
   const { customTotal, customFinalPrice } = useMemo(() => {
@@ -111,8 +115,15 @@ export function BundleDetailPage() {
 
         <div className={styles.content}>
           <div className={styles.imageSection}>
-            {bundle.imageUrl ? (
-              <img src={bundle.imageUrl} alt={translation?.name || 'Bundle'} className={styles.image} />
+            {bundlePreviewImages.length ? (
+              <div className={styles.bundlePreview}>
+                <img src={bundle.imageUrl || bundlePreviewImages[0]} alt={translation?.name || 'Bundle'} className={styles.image} />
+                {bundlePreviewImages.slice(1).map((image, index) => (
+                  <span className={`${styles.previewTile} ${styles[`previewTile${index + 2}`]}`} key={`${image}-${index}`}>
+                    <img src={image} alt="" loading="lazy" />
+                  </span>
+                ))}
+              </div>
             ) : (
               <div className={styles.imagePlaceholder}>
                 <Package className={styles.placeholderIcon} />
@@ -202,6 +213,12 @@ export function BundleDetailPage() {
                   ? '✨ Вы изменили состав набора. Цена пересчитана с учётом скидки.'
                   : '✨ Сиз топтомдун курамын өзгөрттүңүз. Баасы арзандатуу менен эсептелди.'}
               </div>
+            )}
+
+            {addToCart.error && (
+              <p className={styles.addToCartError} role="alert">
+                {addToCart.error.message || (locale === 'ru' ? 'Не удалось добавить набор в корзину.' : 'Топтомду себетке кошуу мүмкүн болгон жок.')}
+              </p>
             )}
 
             <button

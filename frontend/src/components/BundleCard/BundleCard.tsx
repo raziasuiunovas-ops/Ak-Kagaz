@@ -23,12 +23,23 @@ export function BundleCard({ bundle, onAddToCart, showQuickAdd = true }: BundleC
 
   const itemsCount = bundle.items.reduce((sum, item) => sum + item.quantity, 0);
   const discount = Math.round(bundle.discountPercentage);
+  const previewImages = bundle.items
+    .map((item) => item.product?.thumbnailUrl)
+    .filter((image): image is string => !!image)
+    .slice(0, 4);
 
   return (
     <Link to={`/bundles/${bundle.slug}`} className={styles.card}>
       <div className={styles.imageContainer}>
-        {bundle.imageUrl ? (
-          <img src={bundle.imageUrl} alt={translation?.name || 'Bundle'} className={styles.image} />
+        {previewImages.length ? (
+          <div className={styles.bundlePreview} aria-label={translation?.name || 'Bundle'}>
+            <img src={bundle.imageUrl || previewImages[0]} alt={translation?.name || 'Bundle'} className={styles.image} />
+            {previewImages.slice(1).map((image, index) => (
+              <span className={`${styles.previewTile} ${styles[`previewTile${index + 2}`]}`} key={`${image}-${index}`}>
+                <img src={image} alt="" loading="lazy" />
+              </span>
+            ))}
+          </div>
         ) : (
           <div className={styles.imagePlaceholder}>
             <Package className={styles.placeholderIcon} />

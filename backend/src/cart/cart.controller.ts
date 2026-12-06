@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards, Request, HttpCode, HttpStatus } from '@nestjs/common';
 import { CartService } from './cart.service';
-import { AddToCartDto, UpdateCartItemDto } from './dto';
+import { AddBundleToCartDto, AddToCartDto, UpdateCartItemDto } from './dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller('cart')
@@ -18,10 +18,21 @@ export class CartController {
     return this.cartService.getSessionCart(sessionId);
   }
 
+  @Post('session/:sessionId/bundle')
+  async addSessionBundle(@Param('sessionId') sessionId: string, @Body() dto: AddBundleToCartDto) {
+    return this.cartService.addBundle(dto, undefined, sessionId);
+  }
+
   @Post('items')
   @UseGuards(JwtAuthGuard)
   async addItem(@Body() dto: AddToCartDto, @Request() req: any) {
     return this.cartService.addItem(dto, req.user.userId);
+  }
+
+  @Post('bundle')
+  @UseGuards(JwtAuthGuard)
+  async addBundle(@Body() dto: AddBundleToCartDto, @Request() req: any) {
+    return this.cartService.addBundle(dto, req.user.userId);
   }
 
   @Post('session/:sessionId/items')

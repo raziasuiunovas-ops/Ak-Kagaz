@@ -23,7 +23,7 @@ export class BundlesService {
     // Verify all products exist
     const productIds = dto.items.map((item) => item.productId);
     const products = await this.prisma.product.findMany({
-      where: { id: { in: productIds } },
+      where: { id: { in: productIds }, status: 'ACTIVE' },
     });
 
     if (products.length !== productIds.length) {
@@ -156,7 +156,7 @@ export class BundlesService {
       },
     });
 
-    if (!bundle) {
+    if (!bundle || !bundle.isActive) {
       throw new NotFoundException('Bundle not found');
     }
 
@@ -186,7 +186,7 @@ export class BundlesService {
       },
     });
 
-    if (!bundle) {
+    if (!bundle || !bundle.isActive) {
       throw new NotFoundException('Bundle not found');
     }
 
@@ -313,7 +313,7 @@ export class BundlesService {
       const product = item.product;
       // Get default tier price (tier with minQuantity = 1)
       const price = product.prices.find(
-        (p: any) => p.tier.minQuantity === 1,
+        (p: any) => p.isActive && !p.isEstimate && p.tier.minQuantity === 1,
       )?.sellingPrice;
 
       if (price) {
@@ -325,13 +325,21 @@ export class BundlesService {
     const discountAmount = (totalPrice * bundle.discountPercent) / 100;
     const finalPrice = totalPrice - discountAmount;
 
+    const discountPercentage = bundle.discountPercent;
+    const roundedTotal = Number(totalPrice.toFixed(2));
+    const roundedDiscount = Number(discountAmount.toFixed(2));
+    const roundedFinal = Number(finalPrice.toFixed(2));
+
     return {
       ...bundle,
+      totalPrice: roundedTotal,
+      discountPercentage,
+      finalPrice: roundedFinal,
       pricing: {
-        totalPrice: totalPrice.toFixed(2),
-        discountPercent: bundle.discountPercent,
-        discountAmount: discountAmount.toFixed(2),
-        finalPrice: finalPrice.toFixed(2),
+        totalPrice: roundedTotal,
+        discountPercent: discountPercentage,
+        discountAmount: roundedDiscount,
+        finalPrice: roundedFinal,
         currency: 'KGS',
       },
     };

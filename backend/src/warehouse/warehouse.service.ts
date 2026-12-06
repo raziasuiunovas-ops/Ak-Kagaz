@@ -6,6 +6,101 @@ import { StockAdjustmentDto } from './dto';
 export class WarehouseService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async getAdminInventory(params: { page: number; pageSize: number; search?: string }) {
+    const { page, pageSize, search } = params;
+    const normalizedSearch = search?.trim();
+    const where: any = {
+      status: 'ACTIVE',
+      ...(normalizedSearch
+        ? {
+            OR: [
+              { sku: { contains: normalizedSearch, mode: 'insensitive' } },
+              { slug: { contains: normalizedSearch, mode: 'insensitive' } },
+              { translations: { some: { locale: 'ru', name: { contains: normalizedSearch, mode: 'insensitive' } } } },
+              { translations: { some: { locale: 'ky', name: { contains: normalizedSearch, mode: 'insensitive' } } } },
+            ],
+          }
+        : {}),
+    };
+
+    const [products, total, allActiveProducts] = await Promise.all([
+      this.prisma.product.findMany({
+        where,
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        orderBy: { sku: 'asc' },
+        select: {
+          id: true,
+          sku: true,
+          slug: true,
+          thumbnailUrl: true,
+          translations: { where: { locale: { in: ['ru', 'ky'] } }, select: { locale: true, name: true } },
+          stocks: {
+            where: { warehouse: { isActive: true } },
+            select: { quantity: true, reserved: true, minQuantity: true, warehouse: { select: { name: true } } },
+          },
+        },
+      }),
+      this.prisma.product.count({ where }),
+      this.prisma.product.findMany({
+        where: { status: 'ACTIVE' },
+        select: {
+          id: true,
+          stocks: {
+            where: { warehouse: { isActive: true } },
+            select: { quantity: true, reserved: true, minQuantity: true },
+          },
+        },
+      }),
+    ]);
+
+    const mapInventory = (product: any) => {
+      const quantity = product.stocks.reduce((sum: number, stock: any) => sum + stock.quantity, 0);
+      const reserved = product.stocks.reduce((sum: number, stock: any) => sum + stock.reserved, 0);
+      const available = Math.max(0, quantity - reserved);
+      const minQuantity = product.stocks.reduce((sum: number, stock: any) => sum + stock.minQuantity, 0);
+      const name = product.translations?.find((translation: any) => translation.locale === 'ru')?.name
+        ?? product.translations?.[0]?.name
+        ?? product.slug;
+
+      return {
+        id: product.id,
+        sku: product.sku,
+        slug: product.slug,
+        name,
+        thumbnailUrl: product.thumbnailUrl,
+        quantity,
+        reserved,
+        available,
+        minQuantity,
+        warehouseNames: [...new Set(product.stocks.map((stock: any) => stock.warehouse?.name).filter(Boolean))],
+        availabilityStatus: available <= 0 ? 'OUT_OF_STOCK' : available <= minQuantity ? 'LOW_STOCK' : 'IN_STOCK',
+      };
+    };
+
+    const inventory = products.map(mapInventory);
+    const summaryRows = allActiveProducts.map(mapInventory);
+
+    return {
+      data: inventory,
+      pagination: {
+        total,
+        page,
+        pageSize,
+        totalPages: Math.ceil(total / pageSize),
+      },
+      summary: {
+        totalProducts: summaryRows.length,
+        inStock: summaryRows.filter((product) => product.available > 0 && product.available > product.minQuantity).length,
+        lowStock: summaryRows.filter((product) => product.available > 0 && product.available <= product.minQuantity).length,
+        outOfStock: summaryRows.filter((product) => product.available <= 0).length,
+        totalQuantity: summaryRows.reduce((sum, product) => sum + product.quantity, 0),
+        reservedQuantity: summaryRows.reduce((sum, product) => sum + product.reserved, 0),
+        availableQuantity: summaryRows.reduce((sum, product) => sum + product.available, 0),
+      },
+    };
+  }
+
   async getStock(productId: string, warehouseId?: string) {
     const where: any = { productId };
     if (warehouseId) where.warehouseId = warehouseId;

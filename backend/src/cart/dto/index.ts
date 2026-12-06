@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { IsString, IsNotEmpty, IsInt, IsOptional, Min } from 'class-validator';
+import { IsString, IsNotEmpty, IsInt, IsOptional, IsObject, Min } from 'class-validator';
 
 export class AddToCartDto {
   @IsString()
@@ -19,5 +19,15 @@ export class UpdateCartItemDto {
   @IsInt()
   @Min(1)
   quantity: number;
+}
+
+export class AddBundleToCartDto {
+  @IsString()
+  @IsNotEmpty()
+  bundleId: string;
+
+  @IsOptional()
+  @IsObject()
+  customQuantities?: Record<string, number>;
 }
 

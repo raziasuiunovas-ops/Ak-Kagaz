@@ -10,6 +10,7 @@ import { RepeatPurchases } from '@/components/RepeatPurchases';
 import { HeroSection } from '@/components/Hero';
 import { ReviewsCarousel } from '@/components/ReviewsCarousel';
 import { PromotionCard } from '@/components/PromotionCard';
+import { BundleCard } from '@/components/BundleCard';
 import { useLocale } from '@/contexts/LocaleContext';
 import { usePageMetadata } from '@/hooks/usePageMetadata';
 import { useActivePromotions } from '@/hooks/usePromotions';
@@ -21,6 +22,7 @@ import {
   useActiveCampaigns,
   useCategories,
   useProducts,
+  useBundles,
 } from '@/hooks';
 import { useStoreInfoByKey } from '@/hooks/useStoreInfo';
 import { isAuthenticated, getSessionId } from '@/utils/session';
@@ -68,6 +70,7 @@ export function HomePage() {
 
   const activeCampaigns = useActiveCampaigns(locale);
   const categories = useCategories({ locale, isActive: true, limit: 4 });
+  const bundles = useBundles({ locale, isActive: true });
 
   // Fetch promotions for homepage
   const { promotions: activePromotions, loading: promotionsLoading } = useActivePromotions({
@@ -136,6 +139,37 @@ export function HomePage() {
           </div>
         </Container>
       </section>
+
+      {bundles.data && bundles.data.length > 0 && (
+        <section className={`${styles.section} ${styles.bundlesSection}`}>
+          <Container size="wide">
+            <div className={styles.bundlesHeader}>
+              <div>
+                <span className={styles.bundlesEyebrow}>
+                  {locale === 'ky' ? 'АК КАГАЗ · ДАЯР ТОПТОМДОР' : 'АК КАГАЗ · ГОТОВЫЕ НАБОРЫ'}
+                </span>
+                <h2 className={styles.sectionTitle}>
+                  {locale === 'ky' ? 'Өз учуруна ылайык топтомдор' : 'Наборы к важным моментам'}
+                </h2>
+                <p className={styles.bundlesDescription}>
+                  {locale === 'ky'
+                    ? 'Мектепке, чыгармачылыкка жана майрамдарга керектүү буюмдар бир топтомдо.'
+                    : 'Всё нужное для школы, творчества и праздников — уже собрано вместе.'}
+                </p>
+              </div>
+              <Link to="/bundles" className={styles.bundlesLink}>
+                {locale === 'ky' ? 'Бардык топтомдор' : 'Все наборы'}
+                <ArrowRight size={17} />
+              </Link>
+            </div>
+            <div className={styles.bundlesGrid}>
+              {bundles.data.slice(0, 3).map((bundle) => (
+                <BundleCard key={bundle.id} bundle={bundle} showQuickAdd={false} />
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
 
       {/* Promotional Products Section */}
       {activePromotions.length > 0 && (

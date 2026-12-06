@@ -10,6 +10,25 @@ import { Roles } from '../auth/decorators/roles.decorator';
 export class WarehouseController {
   constructor(private readonly service: WarehouseService) {}
 
+  @Get('admin/inventory')
+  @Roles('SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE')
+  async getAdminInventory(
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+    @Query('search') search?: string,
+  ) {
+    const parsedPage = Number.parseInt(page ?? '1', 10);
+    const parsedPageSize = Number.parseInt(pageSize ?? '50', 10);
+    const currentPage = Number.isFinite(parsedPage) ? Math.max(1, parsedPage) : 1;
+    const take = Number.isFinite(parsedPageSize) ? Math.min(100, Math.max(1, parsedPageSize)) : 50;
+
+    return this.service.getAdminInventory({
+      page: currentPage,
+      pageSize: take,
+      search,
+    });
+  }
+
   @Get('stock')
   @Roles('SUPER_ADMIN', 'ADMIN', 'WAREHOUSE')
   async getStock(@Query('productId') productId: string, @Query('warehouseId') warehouseId?: string) {
