@@ -50,6 +50,16 @@ export function ProductPage() {
 
   const productCampaigns = useProductCampaigns(product?.id || '', locale);
 
+  const selectedVariant = product?.variants?.find((variant) => variant.id === selectedVariantId && variant.isActive);
+
+  // Prepare gallery images before any early returns so hooks run on every render.
+  const galleryImages = [
+    selectedVariant?.imageUrl || product?.thumbnailUrl,
+    ...(product?.images?.map((img) => img.url) || [])
+  ].filter(Boolean) as string[];
+
+  const currentImage = galleryImages[selectedImageIndex] || product?.thumbnailUrl;
+
   // Track product view
   useEffect(() => {
     if (product?.id) {
@@ -60,6 +70,31 @@ export function ProductPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.id]);
+
+  // Preload adjacent images
+  useEffect(() => {
+    if (galleryImages.length > 1) {
+      const nextIndex = (selectedImageIndex + 1) % galleryImages.length;
+      const prevIndex = (selectedImageIndex - 1 + galleryImages.length) % galleryImages.length;
+      [galleryImages[nextIndex], galleryImages[prevIndex]].forEach((src) => {
+        if (src) {
+          const img = new Image();
+          img.src = src;
+        }
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedImageIndex, galleryImages.length]);
+
+  // Reset image loading when image changes
+  useEffect(() => {
+    setImageLoading(true);
+  }, [currentImage]);
+
+  // Reset selected image when variant changes
+  useEffect(() => {
+    setSelectedImageIndex(0);
+  }, [selectedVariantId]);
 
   if (isLoading) {
     return (
@@ -87,43 +122,9 @@ export function ProductPage() {
   const translation = product.translations.find((tr) => tr.locale === locale) || product.translations[0];
   const priceValue = getCurrentDisplayPrice(product.prices)?.price.sellingPrice;
   const price = priceValue === undefined ? undefined : Number(priceValue);
-  const selectedVariant = product.variants?.find((variant) => variant.id === selectedVariantId && variant.isActive);
   const localizedVariantName = (name: string) => locale === 'ky'
     ? ({ 'Зелёный': 'Жашыл', 'Красный': 'Кызыл', 'Синий': 'Көк', 'Чёрный': 'Кара', 'Розовый': 'Кызгылт', 'Голубой': 'Көгүлтүр', 'Светло-голубой': 'Ачык көк' }[name] ?? name)
     : name;
-
-  // Prepare gallery images
-  const galleryImages = [
-    selectedVariant?.imageUrl || product.thumbnailUrl,
-    ...(product.images?.map((img) => img.url) || [])
-  ].filter(Boolean) as string[];
-
-  const currentImage = galleryImages[selectedImageIndex] || product.thumbnailUrl;
-
-  // Preload adjacent images
-  useEffect(() => {
-    if (galleryImages.length > 1) {
-      const nextIndex = (selectedImageIndex + 1) % galleryImages.length;
-      const prevIndex = (selectedImageIndex - 1 + galleryImages.length) % galleryImages.length;
-      [galleryImages[nextIndex], galleryImages[prevIndex]].forEach((src) => {
-        if (src) {
-          const img = new Image();
-          img.src = src;
-        }
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedImageIndex, galleryImages.length]);
-
-  // Reset image loading when image changes
-  useEffect(() => {
-    setImageLoading(true);
-  }, [currentImage]);
-
-  // Reset selected image when variant changes
-  useEffect(() => {
-    setSelectedImageIndex(0);
-  }, [selectedVariantId]);
 
   // Check if product is in active campaign
   const activeCampaign = productCampaigns.data?.[0];
