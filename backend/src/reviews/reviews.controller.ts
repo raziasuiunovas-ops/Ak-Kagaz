@@ -1,6 +1,13 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Request } from '@nestjs/common';
 import { ReviewsService } from './reviews.service';
-import { CreateReviewDto, UpdateReviewDto, ApproveReviewDto, RejectReviewDto } from './dto';
+import {
+  CreateProductReviewDto,
+  CreateReviewDto,
+  ReviewMediaUploadDto,
+  UpdateReviewDto,
+  ApproveReviewDto,
+  RejectReviewDto,
+} from './dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -18,6 +25,33 @@ export class ReviewsController {
   @Get('approved')
   async findApproved(@Query('limit') limit?: string) {
     return this.service.findApproved(limit ? +limit : 10);
+  }
+
+  @Get('product/:productId')
+  async findProductReviews(
+    @Param('productId') productId: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.service.findProductReviews(productId, limit ? +limit : 50);
+  }
+
+  @Post('product/upload-url')
+  @UseGuards(JwtAuthGuard)
+  async createProductReviewUploadUrl(
+    @Body() dto: ReviewMediaUploadDto,
+    @Request() req: any,
+  ) {
+    return this.service.createProductReviewUploadUrl(req.user.userId, dto);
+  }
+
+  @Post('product/:productId')
+  @UseGuards(JwtAuthGuard)
+  async createProductReview(
+    @Param('productId') productId: string,
+    @Body() dto: CreateProductReviewDto,
+    @Request() req: any,
+  ) {
+    return this.service.createProductReview(productId, dto, req.user.userId);
   }
 
   // Создание отзыва (может быть с авторизацией или без)

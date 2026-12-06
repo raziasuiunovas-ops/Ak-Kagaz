@@ -6,11 +6,12 @@ import { Breadcrumbs, type BreadcrumbItem } from '@/components/Breadcrumbs';
 import { BackButton } from '@/components/BackButton';
 import { FrequentlyBoughtTogether } from '@/components/FrequentlyBoughtTogether';
 import { RecommendationsBlock } from '@/components/RecommendationsBlock';
+import { ProductReviews } from '@/components/ProductReviews/ProductReviews';
 import { LoadingState } from '@/components/LoadingState';
 import { ErrorState } from '@/components/ErrorState';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useToast } from '@/contexts/ToastContext';
-import { useAddProductToCart, useFavorites, useProductBySlug, useSimilarProducts, useTrackView, useProductCampaigns } from '@/hooks';
+import { useAddProductToCart, useFavorites, useProductBySlug, useSimilarProducts, useTrackView, useProductCampaigns, useProductReviews } from '@/hooks';
 import { useProductMetadata } from '@/hooks/usePageMetadata';
 import { getSessionId } from '@/utils/session';
 import { getCurrentDisplayPrice } from '@/utils/productPrice';
@@ -49,6 +50,7 @@ export function ProductPage() {
   });
 
   const productCampaigns = useProductCampaigns(product?.id || '', locale);
+  const productReviews = useProductReviews(product?.id || '');
 
   const selectedVariant = product?.variants?.find((variant) => variant.id === selectedVariantId && variant.isActive);
 
@@ -255,9 +257,15 @@ export function ProductPage() {
             <div className={styles.productMeta}>
               <div className={styles.rating}>
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className={styles.star} />
+                  <Star
+                    key={i}
+                    className={styles.star}
+                    fill={(productReviews.data?.stats.averageRating ?? 0) >= i + 1 ? 'currentColor' : 'none'}
+                  />
                 ))}
-                <span className={styles.ratingText}>(0 {t('product.reviews')})</span>
+                <span className={styles.ratingText}>
+                  ({productReviews.data?.stats.count ?? 0} {t('product.reviews').toLowerCase()})
+                </span>
               </div>
               <div className={styles.availability}>
                 <span className={`${styles.availabilityBadge} ${product.status === 'ACTIVE' ? styles.inStock : styles.outOfStock}`}>
@@ -368,11 +376,7 @@ export function ProductPage() {
               </div>
             )}
             {selectedTab === 'reviews' && (
-              <div>
-                <p className={styles.placeholder}>
-                  {locale === 'ru' ? 'Отзывы отсутствуют' : 'Пикирлер жок'}
-                </p>
-              </div>
+              <ProductReviews productId={product.id} returnPath={`/product/${product.slug}`} />
             )}
           </div>
         </div>

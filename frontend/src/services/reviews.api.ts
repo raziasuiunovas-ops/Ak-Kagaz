@@ -18,6 +18,7 @@ export interface Review {
   moderationNotes: string | null;
   createdAt: string;
   updatedAt: string;
+  images?: ReviewMedia[];
   user?: {
     id: string;
     email: string;
@@ -35,6 +36,35 @@ export interface Review {
       name: string;
     }>;
   } | null;
+}
+
+export type ReviewMediaType = 'IMAGE' | 'VIDEO';
+
+export interface ReviewMedia {
+  id: string;
+  url: string;
+  mediaType: ReviewMediaType;
+  altText: string | null;
+  sortOrder: number;
+}
+
+export interface ProductReviewsResponse {
+  data: Review[];
+  stats: {
+    count: number;
+    averageRating: number;
+  };
+}
+
+export interface CreateProductReviewDto {
+  rating: number;
+  comment: string;
+  media: Array<{ key: string; type: ReviewMediaType }>;
+}
+
+export interface UploadedReviewMedia {
+  key: string;
+  type: ReviewMediaType;
 }
 
 export interface ReviewsResponse {
@@ -85,6 +115,49 @@ export const reviewsApi = {
   // Public endpoints
   getApprovedReviews: (limit = 10): Promise<Review[]> => {
     return apiClient.get<Review[]>('reviews/approved', { params: { limit } });
+  },
+
+  getProductReviews: (productId: string): Promise<ProductReviewsResponse> => {
+    return apiClient.get<ProductReviewsResponse>(`reviews/product/${encodeURIComponent(productId)}`, {
+      params: { limit: 50 },
+    });
+  },
+
+  createProductReview: (productId: string, data: CreateProductReviewDto): Promise<Review> => {
+    return apiClient.post<Review>(`reviews/product/${encodeURIComponent(productId)}`, data);
+  },
+
+  uploadProductReviewMedia: async (
+    file: File,
+    onProgress?: (loaded: number, total: number) => void,
+  ): Promise<UploadedReviewMedia> => {
+    const signedUpload = await apiClient.post<{ uploadUrl: string; key: string }>(
+      'reviews/product/upload-url',
+      { filename: file.name, contentType: file.type, size: file.size },
+    );
+
+    await new Promise<void>((resolve, reject) => {
+      const request = new XMLHttpRequest();
+      request.open('PUT', signedUpload.uploadUrl);
+      request.setRequestHeader('Content-Type', file.type);
+      request.upload.onprogress = (event) => {
+        onProgress?.(event.loaded, event.lengthComputable ? event.total : file.size);
+      };
+      request.onload = () => {
+        if (request.status >= 200 && request.status < 300) {
+          resolve();
+        } else {
+          reject(new Error(`Upload failed (${request.status})`));
+        }
+      };
+      request.onerror = () => reject(new Error('Upload failed'));
+      request.send(file);
+    });
+
+    return {
+      key: signedUpload.key,
+      type: file.type.startsWith('video/') ? 'VIDEO' : 'IMAGE',
+    };
   },
 
   createReview: (data: CreateReviewDto): Promise<Review> => {

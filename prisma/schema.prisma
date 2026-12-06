@@ -864,6 +864,7 @@ model ReviewImage {
   reviewId  String
   url       String
   altText   String?
+  mediaType ReviewMediaType @default(IMAGE)
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
   review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
@@ -1393,6 +1394,11 @@ enum ReviewStatus {
   PENDING
   APPROVED
   REJECTED
+}
+
+enum ReviewMediaType {
+  IMAGE
+  VIDEO
 }
 
 enum NotificationType {

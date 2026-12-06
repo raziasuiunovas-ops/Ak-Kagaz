@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { ConfigService } from '@nestjs/config';
 
@@ -97,6 +97,22 @@ export class StorageService {
       this.logger.error('Failed to generate presigned URL', error);
       throw error;
     }
+  }
+
+  getPublicFileUrl(key: string): string {
+    return `${this.endpoint}/${this.bucket}/${key}`;
+  }
+
+  async getFileMetadata(key: string): Promise<{ contentLength?: number; contentType?: string }> {
+    const result = await this.s3Client.send(new HeadObjectCommand({
+      Bucket: this.bucket,
+      Key: key,
+    }));
+
+    return {
+      contentLength: result.ContentLength,
+      contentType: result.ContentType,
+    };
   }
 
   /**
