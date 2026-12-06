@@ -58,6 +58,7 @@ export function ProductPage() {
         sessionId: getSessionId(),
       });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.id]);
 
   if (isLoading) {
@@ -111,7 +112,8 @@ export function ProductPage() {
         }
       });
     }
-  }, [selectedImageIndex, galleryImages]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedImageIndex, galleryImages.length]);
 
   // Reset image loading when image changes
   useEffect(() => {
