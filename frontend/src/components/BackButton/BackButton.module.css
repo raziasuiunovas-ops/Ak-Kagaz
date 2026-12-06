@@ -27,3 +27,14 @@
 .backButton svg {
   flex-shrink: 0;
 }
+
+[data-theme="dark"] .backButton {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .backButton:hover {
+  border-color: var(--color-border-dark);
+  background: var(--color-hover);
+}

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Heart, Minus, Plus, ShoppingCart, Star, Tag } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Expand, Heart, Minus, Plus, ShoppingCart, Star, Tag, X } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { Breadcrumbs, type BreadcrumbItem } from '@/components/Breadcrumbs';
 import { BackButton } from '@/components/BackButton';
@@ -27,6 +27,7 @@ export function ProductPage() {
   const [selectedTab, setSelectedTab] = useState<'description' | 'specifications' | 'reviews'>('description');
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [imageLoading, setImageLoading] = useState(true);
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false);
 
   const { data: product, isLoading, error } = useProductBySlug(slug || '', locale);
   
@@ -61,6 +62,16 @@ export function ProductPage() {
   ].filter(Boolean) as string[];
 
   const currentImage = galleryImages[selectedImageIndex] || product?.thumbnailUrl;
+
+  const showPreviousPhoto = () => {
+    if (galleryImages.length < 2) return;
+    setSelectedImageIndex((current) => (current - 1 + galleryImages.length) % galleryImages.length);
+  };
+
+  const showNextPhoto = () => {
+    if (galleryImages.length < 2) return;
+    setSelectedImageIndex((current) => (current + 1) % galleryImages.length);
+  };
 
   // Track product view
   useEffect(() => {
@@ -97,6 +108,29 @@ export function ProductPage() {
   useEffect(() => {
     setSelectedImageIndex(0);
   }, [selectedVariantId]);
+
+  useEffect(() => {
+    if (!isGalleryOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsGalleryOpen(false);
+      } else if (event.key === 'ArrowLeft' && galleryImages.length > 1) {
+        setSelectedImageIndex((current) => (current - 1 + galleryImages.length) % galleryImages.length);
+      } else if (event.key === 'ArrowRight' && galleryImages.length > 1) {
+        setSelectedImageIndex((current) => (current + 1) % galleryImages.length);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isGalleryOpen, galleryImages.length]);
 
   if (isLoading) {
     return (
@@ -185,22 +219,50 @@ export function ProductPage() {
             <div className={styles.mainImage} aria-busy={imageLoading}>
               {currentImage ? (
                 <>
-                  <img 
-                    src={currentImage} 
-                    alt={translation?.name}
-                    loading="eager"
-                    fetchPriority="high"
-                    decoding="async"
-                    onLoad={() => setImageLoading(false)}
-                    style={{
-                      opacity: imageLoading ? 0 : 1,
-                      transition: 'opacity 0.3s ease'
-                    }}
-                  />
+                  <button
+                    type="button"
+                    className={styles.mainImageOpen}
+                    onClick={() => setIsGalleryOpen(true)}
+                    aria-label={t('product.openPhoto')}
+                  >
+                    <img
+                      src={currentImage}
+                      alt={translation?.name}
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="async"
+                      onLoad={() => setImageLoading(false)}
+                      style={{
+                        opacity: imageLoading ? 0 : 1,
+                        transition: 'opacity 0.3s ease'
+                      }}
+                    />
+                    <span className={styles.expandIcon} aria-hidden="true"><Expand /></span>
+                  </button>
                   {imageLoading && (
                     <div className={styles.imageLoading}>
                       <LoadingState variant="inline" message={t('common.loading')} />
                     </div>
+                  )}
+                  {galleryImages.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        className={`${styles.galleryArrow} ${styles.galleryArrowLeft}`}
+                        onClick={showPreviousPhoto}
+                        aria-label={t('product.previousPhoto')}
+                      >
+                        <ChevronLeft aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.galleryArrow} ${styles.galleryArrowRight}`}
+                        onClick={showNextPhoto}
+                        aria-label={t('product.nextPhoto')}
+                      >
+                        <ChevronRight aria-hidden="true" />
+                      </button>
+                    </>
                   )}
                 </>
               ) : (
@@ -327,6 +389,51 @@ export function ProductPage() {
             </div>
           </div>
         </div>
+
+        {isGalleryOpen && currentImage && (
+          <div
+            className={styles.lightbox}
+            role="dialog"
+            aria-modal="true"
+            aria-label={translation?.name || t('product.openPhoto')}
+            onClick={() => setIsGalleryOpen(false)}
+          >
+            <button
+              type="button"
+              className={styles.lightboxClose}
+              onClick={() => setIsGalleryOpen(false)}
+              aria-label={t('product.closePhoto')}
+            >
+              <X aria-hidden="true" />
+            </button>
+            <div className={styles.lightboxContent} onClick={(event) => event.stopPropagation()}>
+              {galleryImages.length > 1 && (
+                <button
+                  type="button"
+                  className={`${styles.lightboxArrow} ${styles.lightboxArrowLeft}`}
+                  onClick={showPreviousPhoto}
+                  aria-label={t('product.previousPhoto')}
+                >
+                  <ChevronLeft aria-hidden="true" />
+                </button>
+              )}
+              <img className={styles.lightboxImage} src={currentImage} alt={translation?.name || ''} />
+              {galleryImages.length > 1 && (
+                <button
+                  type="button"
+                  className={`${styles.lightboxArrow} ${styles.lightboxArrowRight}`}
+                  onClick={showNextPhoto}
+                  aria-label={t('product.nextPhoto')}
+                >
+                  <ChevronRight aria-hidden="true" />
+                </button>
+              )}
+              <span className={styles.lightboxCounter} aria-live="polite">
+                {selectedImageIndex + 1} / {galleryImages.length}
+              </span>
+            </div>
+          </div>
+        )}
 
         {/* Frequently Bought Together */}
         {product.status === 'ACTIVE' && (

@@ -43,6 +43,159 @@
   object-fit: contain;
 }
 
+.mainImageOpen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.expandIcon {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: .65rem;
+  background: rgba(16, 24, 32, .72);
+  color: white;
+  opacity: .82;
+  transition: opacity .15s ease, transform .15s ease;
+}
+
+.expandIcon svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.mainImageOpen:hover .expandIcon,
+.mainImageOpen:focus-visible .expandIcon {
+  opacity: 1;
+  transform: scale(1.04);
+}
+
+.galleryArrow,
+.lightboxArrow,
+.lightboxClose {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: rgba(16, 24, 32, .78);
+  color: white;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+
+.galleryArrow:hover,
+.lightboxArrow:hover,
+.lightboxClose:hover {
+  border-color: rgba(255, 255, 255, .55);
+  background: rgba(38, 87, 124, .94);
+}
+
+.galleryArrow {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.galleryArrow:hover {
+  transform: translateY(-50%) scale(1.05);
+}
+
+.galleryArrowLeft { left: .9rem; }
+.galleryArrowRight { right: .9rem; }
+
+.galleryArrow svg,
+.lightboxArrow svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.lightbox {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 4rem 1.5rem 3.5rem;
+  background: rgba(5, 10, 16, .96);
+  color-scheme: dark;
+}
+
+.lightboxClose {
+  position: absolute;
+  z-index: 2;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+}
+
+.lightboxClose svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.lightboxContent {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 1500px);
+  height: min(100%, 1000px);
+}
+
+.lightboxImage {
+  display: block;
+  max-width: calc(100vw - 10rem);
+  max-height: calc(100vh - 9rem);
+  object-fit: contain;
+  user-select: none;
+}
+
+.lightboxArrow {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.lightboxArrow:hover {
+  transform: translateY(-50%) scale(1.05);
+}
+
+.lightboxArrowLeft { left: .5rem; }
+.lightboxArrowRight { right: .5rem; }
+
+.lightboxCounter {
+  position: absolute;
+  bottom: -2.2rem;
+  left: 50%;
+  color: #e8eef5;
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+}
+
 .thumbnails {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -109,7 +262,6 @@
 .star {
   width: 1.125rem;
   height: 1.125rem;
-  fill: #fbbf24;
   color: #fbbf24;
 }
 
@@ -493,6 +645,8 @@
 
 [data-theme="dark"] .productPage {
   background: var(--color-background);
+  color: var(--color-text-primary);
+  color-scheme: dark;
 }
 
 [data-theme="dark"] .mainImage {
@@ -529,7 +683,7 @@
 }
 
 [data-theme="dark"] .price {
-  color: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 [data-theme="dark"] .oldPrice {
@@ -643,9 +797,41 @@
   background: linear-gradient(135deg, rgba(38, 87, 124, 0.3) 0%, rgba(38, 87, 124, 0.2) 100%);
 }
 
+[data-theme="dark"] .expandIcon {
+  border-color: var(--color-border);
+  background: rgba(16, 24, 32, .84);
+}
+
 [data-theme="dark"] .shortDescription {
   background: var(--color-surface);
   color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .variantLabel {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .variantOption {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+[data-theme="dark"] .variantOption:hover {
+  border-color: var(--color-primary-text);
+  background: var(--color-surface-elevated);
+}
+
+[data-theme="dark"] .variantSelected {
+  border-color: var(--color-primary-text);
+  background: rgba(143, 198, 236, 0.14);
+  color: #f4f8fc;
+  box-shadow: 0 0 0 1px var(--color-primary-text);
+}
+
+[data-theme="dark"] .relatedPrice {
+  color: var(--color-primary-text);
 }
 
 [data-theme="dark"] .description {
@@ -658,4 +844,31 @@
 
 [data-theme="dark"] .campaignTag:hover {
   box-shadow: 0 4px 12px rgba(251, 191, 36, 0.5), 0 0 30px rgba(251, 191, 36, 0.3);
+}
+
+@media (max-width: 600px) {
+  .galleryArrow {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .galleryArrowLeft { left: .55rem; }
+  .galleryArrowRight { right: .55rem; }
+
+  .lightbox {
+    padding: 3.5rem .5rem 3rem;
+  }
+
+  .lightboxImage {
+    max-width: calc(100vw - 5rem);
+    max-height: calc(100vh - 7rem);
+  }
+
+  .lightboxArrow {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+
+  .lightboxArrowLeft { left: 0; }
+  .lightboxArrowRight { right: 0; }
 }

@@ -36,7 +36,7 @@ export function ProductEditPage() {
 
   const product = useQuery({
     queryKey: ['admin', 'product', id],
-    queryFn: () => apiClient.get<Product>(`/products/${id}`),
+    queryFn: () => apiClient.get<Product>(`/products/id/${encodeURIComponent(id!)}`),
     enabled: !!id,
   });
 

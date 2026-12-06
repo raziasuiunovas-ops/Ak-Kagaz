@@ -209,6 +209,55 @@
   height: 18px;
 }
 
+[data-theme="dark"] .container {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .title {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .productItem,
+[data-theme="dark"] .summary {
+  background: var(--color-surface-elevated);
+}
+
+[data-theme="dark"] .checkbox {
+  border-color: var(--color-border-dark);
+  background: var(--color-surface);
+}
+
+[data-theme="dark"] .checkboxChecked {
+  border-color: var(--color-primary-text);
+  background: var(--color-primary);
+}
+
+[data-theme="dark"] .checkboxChecked:hover {
+  border-color: var(--color-primary-text);
+  background: var(--color-primary-hover);
+}
+
+[data-theme="dark"] .productImage {
+  background: #fff;
+}
+
+[data-theme="dark"] .productName {
+  color: var(--color-text-primary);
+}
+
+[data-theme="dark"] .productPrice,
+[data-theme="dark"] .summaryPrice {
+  color: var(--color-primary-text);
+}
+
+[data-theme="dark"] .plusIcon,
+[data-theme="dark"] .summaryTitle,
+[data-theme="dark"] .summaryCount {
+  color: var(--color-text-secondary);
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
   .content {

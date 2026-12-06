@@ -409,6 +409,39 @@
   border-color: #334454;
 }
 
+[data-theme="dark"] .summary,
+[data-theme="dark"] .reviewCount,
+[data-theme="dark"] .muted,
+[data-theme="dark"] .fieldHintRow,
+[data-theme="dark"] .attachmentHeading span,
+[data-theme="dark"] .reviewDate,
+[data-theme="dark"] .emptyState {
+  color: #b6c4d0;
+}
+
+[data-theme="dark"] .successMessage {
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  background: rgba(16, 185, 129, 0.14);
+  color: #8ce8bd;
+}
+
+[data-theme="dark"] .errorMessage {
+  color: #ff9b9b;
+}
+
+[data-theme="dark"] .fileButton:hover:not(:disabled),
+[data-theme="dark"] .cancelButton:hover:not(:disabled) {
+  border-color: var(--color-border-dark);
+  background: var(--color-hover);
+}
+
+[data-theme="dark"] .reviewMedia a,
+[data-theme="dark"] .reviewMedia video {
+  border-color: #334454;
+  background: #101820;
+  color-scheme: dark;
+}
+
 @media (max-width: 600px) {
   .heading,
   .authNotice {
