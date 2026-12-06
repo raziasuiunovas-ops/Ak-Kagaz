@@ -196,6 +196,75 @@ export class UsersService {
     };
   }
 
+  async findCustomers(params: {
+    skip?: number;
+    take?: number;
+    search?: string;
+    status?: UserStatus;
+  }) {
+    const { skip = 0, take = 20, search, status } = params;
+    const normalizedSearch = search?.trim();
+    const where: any = {
+      userRoles: { some: { role: { name: 'CUSTOMER' } } },
+      ...(status ? { status } : {}),
+      ...(normalizedSearch
+        ? {
+            OR: [
+              { email: { contains: normalizedSearch, mode: 'insensitive' } },
+              { phone: { contains: normalizedSearch } },
+              { profile: { firstName: { contains: normalizedSearch, mode: 'insensitive' } } },
+              { profile: { lastName: { contains: normalizedSearch, mode: 'insensitive' } } },
+            ],
+          }
+        : {}),
+    };
+
+    const [customers, total] = await Promise.all([
+      this.prisma.user.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          email: true,
+          phone: true,
+          status: true,
+          createdAt: true,
+          lastLoginAt: true,
+          profile: { select: { firstName: true, lastName: true, middleName: true } },
+          _count: { select: { orders: true } },
+        },
+      }),
+      this.prisma.user.count({ where }),
+    ]);
+
+    return {
+      data: customers.map(({ _count, ...customer }) => ({ ...customer, orderCount: _count.orders })),
+      pagination: {
+        total,
+        page: Math.floor(skip / take) + 1,
+        pageSize: take,
+        totalPages: Math.ceil(total / take),
+      },
+    };
+  }
+
+  async getCustomerSummary() {
+    const customerRole = { userRoles: { some: { role: { name: 'CUSTOMER' } } } };
+    const monthStart = new Date();
+    monthStart.setUTCDate(1);
+    monthStart.setUTCHours(0, 0, 0, 0);
+
+    const [total, active, newThisMonth] = await Promise.all([
+      this.prisma.user.count({ where: customerRole }),
+      this.prisma.user.count({ where: { ...customerRole, status: UserStatus.ACTIVE } }),
+      this.prisma.user.count({ where: { ...customerRole, createdAt: { gte: monthStart } } }),
+    ]);
+
+    return { total, active, newThisMonth };
+  }
+
   async findOne(id: string) {
     const user = await this.prisma.user.findUnique({
       where: { id },

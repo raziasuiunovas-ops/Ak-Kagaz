@@ -43,6 +43,13 @@ export class OrdersController {
     return this.ordersService.getAdminDashboard();
   }
 
+  @Get('admin/summary')
+  @UseGuards(RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN', 'MANAGER')
+  async getAdminOrderSummary() {
+    return this.ordersService.getAdminOrderSummary();
+  }
+
   @Get(':id')
   async findOne(@Param('id') id: string, @Request() req: any) {
     // Check if user has admin role

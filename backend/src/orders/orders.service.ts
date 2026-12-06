@@ -135,6 +135,25 @@ export class OrdersService {
     };
   }
 
+  async getAdminOrderSummary() {
+    const rows = await this.prisma.order.groupBy({
+      by: ['status'],
+      _count: { _all: true },
+    });
+    const counts = rows.reduce<Record<string, number>>((summary, row) => {
+      summary[row.status] = row._count._all;
+      return summary;
+    }, {});
+    const processingStatuses = ['PENDING', 'CONFIRMED', 'PROCESSING', 'READY', 'SHIPPED'] as const;
+
+    return {
+      total: rows.reduce((sum, row) => sum + row._count._all, 0),
+      processing: processingStatuses.reduce((sum, status) => sum + (counts[status] ?? 0), 0),
+      completed: counts.DELIVERED ?? 0,
+      cancelled: counts.CANCELLED ?? 0,
+    };
+  }
+
   async create(dto: CreateOrderDto, userId: string) {
     const createdOrder = await this.prisma.$transaction(async (tx: any) => {
       // Get active cart with lock (use findFirst with status check inside transaction)

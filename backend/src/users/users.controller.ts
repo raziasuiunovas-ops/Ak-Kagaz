@@ -53,6 +53,35 @@ export class UsersController {
     return this.usersService.findAll({ skip, take, search, status });
   }
 
+  @Get('admin/customers')
+  @UseGuards(RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN', 'MANAGER')
+  findCustomers(
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
+    @Query('search') search?: string,
+    @Query('status') status?: UserStatus,
+  ) {
+    const parsedPage = Number.parseInt(page ?? '1', 10);
+    const parsedPageSize = Number.parseInt(pageSize ?? '20', 10);
+    const currentPage = Number.isFinite(parsedPage) ? Math.max(1, parsedPage) : 1;
+    const take = Number.isFinite(parsedPageSize) ? Math.min(100, Math.max(1, parsedPageSize)) : 20;
+
+    return this.usersService.findCustomers({
+      skip: (currentPage - 1) * take,
+      take,
+      search,
+      status,
+    });
+  }
+
+  @Get('admin/customer-summary')
+  @UseGuards(RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN', 'MANAGER')
+  getCustomerSummary() {
+    return this.usersService.getCustomerSummary();
+  }
+
   @Get('me')
   getProfile(@Request() req: any) {
     return this.usersService.findOne(req.user.userId);
