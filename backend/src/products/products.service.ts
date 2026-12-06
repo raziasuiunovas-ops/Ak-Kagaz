@@ -8,6 +8,20 @@ import { PrismaService } from '../common/services/prisma.service';
 import { CreateProductDto, UpdateProductDto } from './dto';
 import { productCardInclude } from './product-card.include';
 
+const MAX_PRODUCT_PHOTOS = 12;
+
+function getUniquePhotoUrls(
+  thumbnailUrl: string | null | undefined,
+  images: Array<{ url: string }> = [],
+  variants: Array<{ imageUrl?: string | null }> = [],
+) {
+  return new Set([
+    thumbnailUrl,
+    ...images.map((image) => image.url),
+    ...variants.map((variant) => variant.imageUrl),
+  ].filter((url): url is string => Boolean(url)));
+}
+
 @Injectable()
 export class ProductsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -35,6 +49,10 @@ export class ProductsService {
       images,
       attributes,
     } = createProductDto;
+
+    if (getUniquePhotoUrls(thumbnailUrl, images, variants).size > MAX_PRODUCT_PHOTOS) {
+      throw new BadRequestException(`A product can have at most ${MAX_PRODUCT_PHOTOS} photos, including its main and variant photos`);
+    }
 
     // Validation: SKU uniqueness
     const existingSku = await this.prisma.product.findUnique({ where: { sku } });
@@ -118,6 +136,9 @@ export class ProductsService {
             productId: product.id,
             sku: v.sku,
             name: v.name,
+            nameRu: v.nameRu,
+            nameKy: v.nameKy,
+            price: v.price,
             sortOrder: v.sortOrder ?? index,
             imageUrl: v.imageUrl,
             isActive: v.isActive ?? true,
@@ -339,9 +360,29 @@ export class ProductsService {
     } = updateProductDto;
 
     // Check product exists
-    const existingProduct = await this.prisma.product.findUnique({ where: { id } });
+    const existingProduct = await this.prisma.product.findUnique({
+      where: { id },
+      include: { images: { select: { url: true } }, variants: { select: { imageUrl: true } } },
+    });
     if (!existingProduct) {
       throw new NotFoundException(`Product with ID "${id}" not found`);
+    }
+
+    const currentPhotoUrls = getUniquePhotoUrls(
+      existingProduct.thumbnailUrl,
+      existingProduct.images,
+      existingProduct.variants,
+    );
+    const requestedPhotoUrls = getUniquePhotoUrls(
+      thumbnailUrl === undefined ? existingProduct.thumbnailUrl : thumbnailUrl,
+      images ?? existingProduct.images,
+      variants ?? existingProduct.variants,
+    );
+    const preservesLegacyPhotoSet = currentPhotoUrls.size > MAX_PRODUCT_PHOTOS &&
+      currentPhotoUrls.size === requestedPhotoUrls.size &&
+      [...currentPhotoUrls].every((url) => requestedPhotoUrls.has(url));
+    if (requestedPhotoUrls.size > MAX_PRODUCT_PHOTOS && !preservesLegacyPhotoSet) {
+      throw new BadRequestException(`A product can have at most ${MAX_PRODUCT_PHOTOS} photos, including its main and variant photos`);
     }
 
     // Validate SKU uniqueness if changed
@@ -414,18 +455,44 @@ export class ProductsService {
 
       // Update variants
       if (variants) {
-        await tx.productVariant.deleteMany({ where: { productId: id } });
-        if (variants.length > 0) {
-          await tx.productVariant.createMany({
-            data: variants.map((v: any, index: number) => ({
-              productId: id,
-              sku: v.sku,
-              name: v.name,
-              sortOrder: v.sortOrder ?? index,
-              imageUrl: v.imageUrl,
-              isActive: v.isActive ?? true,
-            })),
-          });
+        const currentVariants = await tx.productVariant.findMany({
+          where: { productId: id },
+          select: { id: true },
+        });
+        const currentVariantIds = new Set(currentVariants.map((variant: { id: string }) => variant.id));
+        const submittedVariantIds = new Set<string>();
+
+        for (const [index, variant] of variants.entries()) {
+          const data = {
+            sku: variant.sku,
+            name: variant.name,
+            nameRu: variant.nameRu,
+            nameKy: variant.nameKy,
+            price: variant.price,
+            sortOrder: variant.sortOrder ?? index,
+            imageUrl: variant.imageUrl,
+            isActive: variant.isActive ?? true,
+          };
+
+          if (variant.id) {
+            if (!currentVariantIds.has(variant.id) || submittedVariantIds.has(variant.id)) {
+              throw new BadRequestException('Invalid or duplicate product variant');
+            }
+            submittedVariantIds.add(variant.id);
+            await tx.productVariant.update({ where: { id: variant.id }, data });
+          } else {
+            await tx.productVariant.create({ data: { ...data, productId: id } });
+          }
+        }
+
+        for (const currentVariant of currentVariants) {
+          if (submittedVariantIds.has(currentVariant.id)) continue;
+          const isReferencedByCart = await tx.cartItem.count({ where: { variantId: currentVariant.id } });
+          if (isReferencedByCart > 0) {
+            await tx.productVariant.update({ where: { id: currentVariant.id }, data: { isActive: false } });
+          } else {
+            await tx.productVariant.delete({ where: { id: currentVariant.id } });
+          }
         }
       }
 

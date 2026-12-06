@@ -3,6 +3,10 @@ import { IsString, IsNotEmpty, IsOptional, IsBoolean, IsInt, IsNumber, IsPositiv
 
 export class ProductVariantDto {
   @IsString()
+  @IsOptional()
+  id?: string;
+
+  @IsString()
   @IsNotEmpty({ message: 'SKU is required' })
   @MaxLength(50, { message: 'SKU must not exceed 50 characters' })
   @Matches(/^[A-Z0-9-_]+$/, { message: 'SKU must contain only uppercase letters, numbers, hyphens, and underscores' })

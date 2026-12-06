@@ -1,0 +1,354 @@
+.section {
+  padding: 1.5rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.sectionHeading,
+.variantHeading,
+.photoActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sectionHeading {
+  margin-bottom: 1.25rem;
+}
+
+.sectionTitle {
+  margin: 0 0 0.4rem;
+  color: #374151;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.photoCount {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: #edf4f8;
+  color: #26577c;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.85rem;
+}
+
+.photoCard,
+.addPhotoButton,
+.mainUploadButton {
+  min-width: 0;
+  min-height: 180px;
+  overflow: hidden;
+  border: 1px solid #d9e0e6;
+  border-radius: 0.65rem;
+  background: #f8fafc;
+}
+
+.photoCard {
+  display: flex;
+  flex-direction: column;
+}
+
+.mainPhotoCard {
+  border-color: #26577c;
+  box-shadow: inset 0 0 0 1px #26577c;
+}
+
+.photoPreview {
+  width: 100%;
+  height: 135px;
+  background: #f1f4f6;
+  object-fit: contain;
+}
+
+.photoActions {
+  flex: 1;
+  min-height: 42px;
+  padding: 0.4rem 0.55rem;
+  background: #fff;
+}
+
+.mainPhotoLabel {
+  color: #26577c;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.iconButton,
+.smallIconButton,
+.addVariantButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 1px solid #d3dce4;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: #344054;
+  cursor: pointer;
+  font: inherit;
+}
+
+.iconButton {
+  min-height: 30px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.smallIconButton {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+
+.smallIconButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.deleteButton:hover:not(:disabled) {
+  border-color: #e7a59e;
+  color: #b42318;
+}
+
+.iconActions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.25rem;
+}
+
+.addPhotoButton,
+.mainUploadButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 1rem;
+  border-style: dashed;
+  color: #26577c;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+}
+
+.addPhotoButton svg,
+.mainUploadButton svg {
+  width: 30px;
+  height: 30px;
+}
+
+.addPhotoButton small {
+  color: #6b7280;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.addPhotoButton:hover:not(:disabled),
+.mainUploadButton:hover:not(:disabled) {
+  border-color: #26577c;
+  background: #f0f6fa;
+}
+
+.addPhotoButton:disabled,
+.mainUploadButton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.error {
+  margin: 0.8rem 0 0;
+  color: #b42318;
+  font-size: 0.875rem;
+}
+
+.addVariantButton {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0.5rem 0.8rem;
+  background: #26577c;
+  border-color: #26577c;
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.variantList {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.variantCard {
+  padding: 1rem;
+  border: 1px solid #e1e7ec;
+  border-radius: 0.65rem;
+  background: #fbfcfd;
+}
+
+.inactiveVariant {
+  opacity: 0.7;
+}
+
+.variantHeading {
+  margin-bottom: 0.9rem;
+  color: #344054;
+}
+
+.variantFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  color: #475467;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #cfd7df;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #17212b;
+  font: inherit;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: 2px solid rgb(38 87 124 / 22%);
+  border-color: #26577c;
+}
+
+.activeToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+  color: #475467;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.activeToggle input {
+  width: 1rem;
+  height: 1rem;
+}
+
+.emptyVariants {
+  padding: 1rem;
+  border: 1px dashed #d5dde4;
+  border-radius: 0.55rem;
+  color: #667085;
+  font-size: 0.9rem;
+}
+
+[data-theme='dark'] .section {
+  border-color: #3b5366;
+  background: #1b2a37;
+}
+
+[data-theme='dark'] .sectionTitle,
+[data-theme='dark'] .variantHeading,
+[data-theme='dark'] .field,
+[data-theme='dark'] .activeToggle {
+  color: #e4edf4;
+}
+
+[data-theme='dark'] .hint,
+[data-theme='dark'] .emptyVariants {
+  color: #b9c6d1;
+}
+
+[data-theme='dark'] .photoCard,
+[data-theme='dark'] .addPhotoButton,
+[data-theme='dark'] .mainUploadButton,
+[data-theme='dark'] .variantCard,
+[data-theme='dark'] .emptyVariants {
+  border-color: #3b5366;
+  background: #14212c;
+}
+
+[data-theme='dark'] .photoActions {
+  background: #1b2a37;
+}
+
+[data-theme='dark'] .photoPreview {
+  background: #20313e;
+}
+
+[data-theme='dark'] .field input,
+[data-theme='dark'] .field select {
+  border-color: #496579;
+  background: #14212c;
+  color: #f3f0e7;
+}
+
+[data-theme='dark'] .iconButton,
+[data-theme='dark'] .smallIconButton {
+  border-color: #496579;
+  background: #223645;
+  color: #e4edf4;
+}
+
+[data-theme='dark'] .mainPhotoLabel {
+  color: #8fc6ec;
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding: 1rem;
+  }
+
+  .sectionHeading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .photoGrid {
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+  }
+
+  .photoCard,
+  .addPhotoButton,
+  .mainUploadButton {
+    min-height: 155px;
+  }
+
+  .photoPreview {
+    height: 112px;
+  }
+
+  .variantFields {
+    grid-template-columns: 1fr;
+  }
+}

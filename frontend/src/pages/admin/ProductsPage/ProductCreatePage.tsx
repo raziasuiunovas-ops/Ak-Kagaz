@@ -6,7 +6,7 @@ import type { Category, ProductAttribute, ProductStatus } from '@/types';
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
 import { Select, SelectOption } from '@/components/Select';
-import { ImageUpload } from '@/components/ImageUpload';
+import { ProductMediaEditor, type ProductImageDraft, type ProductVariantDraft } from './ProductMediaEditor';
 import styles from './ProductForm.module.css';
 
 type ProductDraft = {
@@ -22,15 +22,15 @@ type ProductDraft = {
   ruShort: string;
   kyShort: string;
   image: string;
-  extraImages: string;
-  variants: string;
+  galleryImages: ProductImageDraft[];
+  variants: ProductVariantDraft[];
   attributeValues: Record<string, string>;
 };
 
 const emptyDraft: ProductDraft = {
   sku: '', slug: '', categoryId: '', status: 'INACTIVE', isFeatured: false,
   ruName: '', kyName: '', ruDescription: '', kyDescription: '', ruShort: '', kyShort: '',
-  image: '', extraImages: '', variants: '', attributeValues: {},
+  image: '', galleryImages: [], variants: [], attributeValues: {},
 };
 
 const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
@@ -47,6 +47,7 @@ export function ProductCreatePage() {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<ProductDraft>(emptyDraft);
   const [errorMessage, setErrorMessage] = useState('');
+  const [mediaUploading, setMediaUploading] = useState(false);
 
   const categories = useQuery({
     queryKey: ['admin', 'categories'],
@@ -62,13 +63,20 @@ export function ProductCreatePage() {
 
   const saveProduct = useMutation({
     mutationFn: (value: ProductDraft) => {
-      const variants = value.variants.split('\n').map((line) => line.trim()).filter(Boolean)
-        .map((line, index) => {
-          const [name, sku, imageUrl] = line.split('|').map((part) => part.trim());
-          return { name, sku, imageUrl: imageUrl || undefined, sortOrder: index, isActive: true };
-        });
-      const images = [value.image, ...value.extraImages.split('\n').map((line) => line.trim())].filter(Boolean)
-        .map((url, sortOrder) => ({ url, altText: sortOrder === 0 ? value.ruName : undefined, sortOrder }));
+      const variants = value.variants.map((variant, index) => ({
+        name: variant.nameRu?.trim() || variant.name.trim(),
+        nameRu: variant.nameRu?.trim() || undefined,
+        nameKy: variant.nameKy?.trim() || undefined,
+        sku: variant.sku.trim().toUpperCase(),
+        imageUrl: variant.imageUrl || undefined,
+        sortOrder: index,
+        isActive: variant.isActive,
+      }));
+      const images = value.galleryImages.map((image, sortOrder) => ({
+        url: image.url,
+        altText: value.ruName.trim() || image.altText,
+        sortOrder,
+      }));
       const payload = {
         sku: value.sku.trim().toUpperCase(),
         slug: value.slug.trim().toLowerCase(),
@@ -99,6 +107,14 @@ export function ProductCreatePage() {
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (mediaUploading) {
+      setErrorMessage('Дождитесь завершения загрузки фотографий.');
+      return;
+    }
+    if (!draft.image) {
+      setErrorMessage('Добавьте главное фото товара.');
+      return;
+    }
     if (wordCount(draft.ruDescription) < 40 || wordCount(draft.ruDescription) > 80 ||
         wordCount(draft.kyDescription) < 40 || wordCount(draft.kyDescription) > 80) {
       setErrorMessage('Описания должны содержать 40–80 слов каждое.');
@@ -107,6 +123,10 @@ export function ProductCreatePage() {
     if (wordCount(draft.ruShort) < 10 || wordCount(draft.ruShort) > 20 ||
         wordCount(draft.kyShort) < 10 || wordCount(draft.kyShort) > 20) {
       setErrorMessage('Краткие описания должны содержать 10–20 слов каждое.');
+      return;
+    }
+    if (draft.variants.some((variant) => !(variant.nameRu ?? variant.name).trim() || !variant.sku.trim())) {
+      setErrorMessage('Укажите название и артикул для каждого варианта товара.');
       return;
     }
     saveProduct.mutate(draft);
@@ -164,10 +184,17 @@ export function ProductCreatePage() {
           </div>
         </div>
 
-        <div className={styles.section}>
-          <h2 className={styles.sectionTitle}>Изображение</h2>
-          <ImageUpload label="Основное изображение" value={draft.image} onChange={(url) => change('image', url)} required />
-        </div>
+        <ProductMediaEditor
+          mainImage={draft.image}
+          images={draft.galleryImages}
+          variants={draft.variants}
+          productName={draft.ruName}
+          productSku={draft.sku}
+          onMainImageChange={(image) => setDraft((current) => ({ ...current, image }))}
+          onImagesChange={(galleryImages) => setDraft((current) => ({ ...current, galleryImages }))}
+          onVariantsChange={(variants) => setDraft((current) => ({ ...current, variants }))}
+          onUploadingChange={setMediaUploading}
+        />
 
         <div className={styles.section}>
           <h2 className={styles.sectionTitle}>Названия</h2>
@@ -235,8 +262,8 @@ export function ProductCreatePage() {
 
         <div className={styles.actions}>
           <button type="button" className={styles.secondaryButton} onClick={() => navigate('/admin/products')}>Отмена</button>
-          <button type="submit" className={styles.primaryButton} disabled={saveProduct.isPending}>
-            {saveProduct.isPending ? 'Сохранение...' : 'Создать товар'}
+          <button type="submit" className={styles.primaryButton} disabled={saveProduct.isPending || mediaUploading}>
+            {mediaUploading ? 'Загрузка фото...' : saveProduct.isPending ? 'Сохранение...' : 'Создать товар'}
           </button>
         </div>
       </form>

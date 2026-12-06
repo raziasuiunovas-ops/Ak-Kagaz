@@ -103,9 +103,12 @@ export interface ProductVariant {
   productId: string;
   sku: string;
   name: string;
+  nameRu?: string | null;
+  nameKy?: string | null;
   sortOrder: number;
   imageUrl?: string;
   isActive: boolean;
+  price?: number | null;
 }
 
 export interface ProductPrice {

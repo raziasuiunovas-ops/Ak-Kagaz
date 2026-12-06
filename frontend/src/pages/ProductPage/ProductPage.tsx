@@ -16,6 +16,7 @@ import { useProductMetadata } from '@/hooks/usePageMetadata';
 import { getSessionId } from '@/utils/session';
 import { getCurrentDisplayPrice } from '@/utils/productPrice';
 import { getAbsoluteImageUrl } from '@/utils/metadata';
+import type { ProductVariant } from '@/types';
 import styles from './ProductPage.module.css';
 
 export function ProductPage() {
@@ -56,10 +57,10 @@ export function ProductPage() {
   const selectedVariant = product?.variants?.find((variant) => variant.id === selectedVariantId && variant.isActive);
 
   // Prepare gallery images before any early returns so hooks run on every render.
-  const galleryImages = [
+  const galleryImages = Array.from(new Set([
     selectedVariant?.imageUrl || product?.thumbnailUrl,
     ...(product?.images?.map((img) => img.url) || [])
-  ].filter(Boolean) as string[];
+  ].filter(Boolean) as string[]));
 
   const currentImage = galleryImages[selectedImageIndex] || product?.thumbnailUrl;
 
@@ -161,6 +162,10 @@ export function ProductPage() {
   const localizedVariantName = (name: string) => locale === 'ky'
     ? ({ 'Зелёный': 'Жашыл', 'Красный': 'Кызыл', 'Синий': 'Көк', 'Чёрный': 'Кара', 'Розовый': 'Кызгылт', 'Голубой': 'Көгүлтүр', 'Светло-голубой': 'Ачык көк' }[name] ?? name)
     : name;
+  const getVariantName = (variant: ProductVariant) =>
+    locale === 'ky'
+      ? variant.nameKy || localizedVariantName(variant.name)
+      : variant.nameRu || variant.name;
 
   // Check if product is in active campaign
   const activeCampaign = productCampaigns.data?.[0];
@@ -300,7 +305,7 @@ export function ProductPage() {
                 <div className={styles.variantOptions}>
                   {product.variants.filter((variant) => variant.isActive).map((variant) => (
                     <button key={variant.id} type="button" className={`${styles.variantOption} ${selectedVariantId === variant.id ? styles.variantSelected : ''}`} onClick={() => setSelectedVariantId(variant.id)} aria-pressed={selectedVariantId === variant.id}>
-                      {variant.imageUrl && <img src={variant.imageUrl} alt="" />}{localizedVariantName(variant.name)}
+                      {variant.imageUrl && <img src={variant.imageUrl} alt="" />}{getVariantName(variant)}
                     </button>
                   ))}
                 </div>

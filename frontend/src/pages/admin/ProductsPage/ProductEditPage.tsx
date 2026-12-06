@@ -6,16 +6,16 @@ import type { Category, Product, ProductAttribute, ProductStatus } from '@/types
 import { BackButton } from '@/components/BackButton';
 import { Icon } from '@/components/Icon';
 import { Select, SelectOption } from '@/components/Select';
-import { ImageUpload } from '@/components/ImageUpload';
 import { LoadingState } from '@/components/LoadingState';
 import { ErrorState } from '@/components/ErrorState';
+import { ProductMediaEditor, type ProductImageDraft, type ProductVariantDraft } from './ProductMediaEditor';
 import styles from './ProductForm.module.css';
 
 type ProductDraft = {
   sku: string; slug: string; categoryId: string; status: ProductStatus; isFeatured: boolean;
   ruName: string; kyName: string; ruDescription: string; kyDescription: string;
-  ruShort: string; kyShort: string; image: string; extraImages: string;
-  variants: string; attributeValues: Record<string, string>;
+  ruShort: string; kyShort: string; image: string; galleryImages: ProductImageDraft[];
+  variants: ProductVariantDraft[]; attributeValues: Record<string, string>;
 };
 
 const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
@@ -33,6 +33,7 @@ export function ProductEditPage() {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<ProductDraft | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [mediaUploading, setMediaUploading] = useState(false);
 
   const product = useQuery({
     queryKey: ['admin', 'product', id],
@@ -56,6 +57,15 @@ export function ProductEditPage() {
     if (product.data) {
       const ru = product.data.translations.find((t) => t.locale === 'ru');
       const ky = product.data.translations.find((t) => t.locale === 'ky');
+      const galleryImages: ProductImageDraft[] = product.data.images
+        .filter((img) => img.url !== product.data.thumbnailUrl)
+        .sort((left, right) => left.sortOrder - right.sortOrder)
+        .map((img) => ({ url: img.url, altText: img.altText ?? ru?.name }));
+      for (const variant of product.data.variants ?? []) {
+        if (variant.imageUrl && variant.imageUrl !== product.data.thumbnailUrl && !galleryImages.some((img) => img.url === variant.imageUrl)) {
+          galleryImages.push({ url: variant.imageUrl, altText: ru?.name });
+        }
+      }
       setDraft({
         sku: product.data.sku,
         slug: product.data.slug,
@@ -69,8 +79,17 @@ export function ProductEditPage() {
         ruShort: ru?.shortDescription ?? '',
         kyShort: ky?.shortDescription ?? '',
         image: product.data.thumbnailUrl ?? '',
-        extraImages: product.data.images.filter((img) => img.url !== product.data.thumbnailUrl).map((img) => img.url).join('\n'),
-        variants: (product.data.variants ?? []).map((v) => `${v.name}|${v.sku}|${v.imageUrl ?? ''}`).join('\n'),
+        galleryImages,
+        variants: (product.data.variants ?? []).map((variant, sortOrder) => ({
+          id: variant.id,
+          name: variant.name,
+          nameRu: variant.nameRu ?? variant.name,
+          nameKy: variant.nameKy ?? '',
+          sku: variant.sku,
+          imageUrl: variant.imageUrl ?? undefined,
+          isActive: variant.isActive,
+          sortOrder,
+        })),
         attributeValues: Object.fromEntries((product.data.attributes ?? []).map((a) => [a.attributeId, a.value])),
       });
     }
@@ -78,13 +97,21 @@ export function ProductEditPage() {
 
   const updateProduct = useMutation({
     mutationFn: (value: ProductDraft) => {
-      const variants = value.variants.split('\n').map((line) => line.trim()).filter(Boolean)
-        .map((line, index) => {
-          const [name, sku, imageUrl] = line.split('|').map((part) => part.trim());
-          return { name, sku, imageUrl: imageUrl || undefined, sortOrder: index, isActive: true };
-        });
-      const images = [value.image, ...value.extraImages.split('\n').map((line) => line.trim())].filter(Boolean)
-        .map((url, sortOrder) => ({ url, altText: sortOrder === 0 ? value.ruName : undefined, sortOrder }));
+      const variants = value.variants.map((variant, sortOrder) => ({
+        ...(variant.id ? { id: variant.id } : {}),
+        name: variant.nameRu?.trim() || variant.name.trim(),
+        nameRu: variant.nameRu?.trim() || undefined,
+        nameKy: variant.nameKy?.trim() || undefined,
+        sku: variant.sku.trim().toUpperCase(),
+        imageUrl: variant.imageUrl || undefined,
+        sortOrder,
+        isActive: variant.isActive,
+      }));
+      const images = value.galleryImages.map((image, sortOrder) => ({
+        url: image.url,
+        altText: value.ruName.trim() || image.altText,
+        sortOrder,
+      }));
       const payload = {
         sku: value.sku.trim().toUpperCase(),
         slug: value.slug.trim().toLowerCase(),
@@ -119,6 +146,14 @@ export function ProductEditPage() {
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!draft) return;
+    if (mediaUploading) {
+      setErrorMessage('Дождитесь завершения загрузки фотографий.');
+      return;
+    }
+    if (!draft.image) {
+      setErrorMessage('Добавьте главное фото товара.');
+      return;
+    }
     if (wordCount(draft.ruDescription) < 40 || wordCount(draft.ruDescription) > 80 ||
         wordCount(draft.kyDescription) < 40 || wordCount(draft.kyDescription) > 80) {
       setErrorMessage('Описания должны содержать 40–80 слов каждое.');
@@ -127,6 +162,10 @@ export function ProductEditPage() {
     if (wordCount(draft.ruShort) < 10 || wordCount(draft.ruShort) > 20 ||
         wordCount(draft.kyShort) < 10 || wordCount(draft.kyShort) > 20) {
       setErrorMessage('Краткие описания должны содержать 10–20 слов каждое.');
+      return;
+    }
+    if (draft.variants.some((variant) => !(variant.nameRu ?? variant.name).trim() || !variant.sku.trim())) {
+      setErrorMessage('Укажите название и артикул для каждого варианта товара.');
       return;
     }
     updateProduct.mutate(draft);
@@ -192,10 +231,17 @@ export function ProductEditPage() {
           </div>
         </div>
 
-        <div className={styles.section}>
-          <h2 className={styles.sectionTitle}>Изображение</h2>
-          <ImageUpload label="Основное изображение" value={draft.image} onChange={(url) => change('image', url)} required />
-        </div>
+        <ProductMediaEditor
+          mainImage={draft.image}
+          images={draft.galleryImages}
+          variants={draft.variants}
+          productName={draft.ruName}
+          productSku={draft.sku}
+          onMainImageChange={(image) => setDraft((current) => current ? { ...current, image } : current)}
+          onImagesChange={(galleryImages) => setDraft((current) => current ? { ...current, galleryImages } : current)}
+          onVariantsChange={(variants) => setDraft((current) => current ? { ...current, variants } : current)}
+          onUploadingChange={setMediaUploading}
+        />
 
         <div className={styles.section}>
           <h2 className={styles.sectionTitle}>Названия</h2>
@@ -255,8 +301,8 @@ export function ProductEditPage() {
 
         <div className={styles.actions}>
           <button type="button" className={styles.secondaryButton} onClick={() => navigate('/admin/products')}>Отмена</button>
-          <button type="submit" className={styles.primaryButton} disabled={updateProduct.isPending}>
-            {updateProduct.isPending ? 'Сохранение...' : 'Сохранить изменения'}
+          <button type="submit" className={styles.primaryButton} disabled={updateProduct.isPending || mediaUploading}>
+            {mediaUploading ? 'Загрузка фото...' : updateProduct.isPending ? 'Сохранение...' : 'Сохранить изменения'}
           </button>
         </div>
       </form>
