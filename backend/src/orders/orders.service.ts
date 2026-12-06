@@ -16,6 +16,125 @@ export class OrdersService {
     return this.prisma.pickupLocation.findMany({ where: { isActive: true }, orderBy: [{ city: 'asc' }, { name: 'asc' }] });
   }
 
+  async getAdminDashboard() {
+    const saleStatuses = ['CONFIRMED', 'PROCESSING', 'READY', 'SHIPPED', 'DELIVERED'] as const;
+    const weekStart = new Date();
+    weekStart.setUTCHours(0, 0, 0, 0);
+    weekStart.setUTCDate(weekStart.getUTCDate() - 6);
+
+    const [totalOrders, saleOrders, revenue, customers, recentOrders, weekOrders, stockRows] = await Promise.all([
+      this.prisma.order.count(),
+      this.prisma.order.count({ where: { status: { in: [...saleStatuses] } } }),
+      this.prisma.order.aggregate({
+        where: { status: { in: [...saleStatuses] }, currency: 'KGS' },
+        _sum: { total: true },
+      }),
+      this.prisma.user.count({
+        where: { orders: { some: { status: { in: [...saleStatuses] } } } },
+      }),
+      this.prisma.order.findMany({
+        take: 8,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          orderNumber: true,
+          status: true,
+          total: true,
+          currency: true,
+          createdAt: true,
+          user: {
+            select: {
+              email: true,
+              profile: { select: { firstName: true, lastName: true } },
+            },
+          },
+          _count: { select: { items: true } },
+        },
+      }),
+      this.prisma.order.findMany({
+        where: { createdAt: { gte: weekStart }, status: { in: [...saleStatuses] }, currency: 'KGS' },
+        select: { createdAt: true, total: true },
+      }),
+      this.prisma.stock.findMany({
+        where: {
+          warehouse: { isActive: true },
+          product: { status: 'ACTIVE' },
+        },
+        select: {
+          productId: true,
+          quantity: true,
+          reserved: true,
+          minQuantity: true,
+          product: {
+            select: {
+              slug: true,
+              thumbnailUrl: true,
+              translations: { where: { locale: 'ru' }, select: { name: true }, take: 1 },
+            },
+          },
+        },
+      }),
+    ]);
+
+    const dailySales = new Map<string, { orders: number; revenue: number }>();
+    for (let offset = 0; offset < 7; offset += 1) {
+      const date = new Date(weekStart);
+      date.setUTCDate(date.getUTCDate() + offset);
+      dailySales.set(date.toISOString().slice(0, 10), { orders: 0, revenue: 0 });
+    }
+    for (const order of weekOrders) {
+      const day = dailySales.get(order.createdAt.toISOString().slice(0, 10));
+      if (!day) continue;
+      day.orders += 1;
+      day.revenue += Number(order.total);
+    }
+
+    const stockByProduct = new Map<string, {
+      name: string;
+      slug: string;
+      thumbnailUrl: string | null;
+      available: number;
+      minimum: number;
+    }>();
+    for (const row of stockRows) {
+      const product = stockByProduct.get(row.productId) ?? {
+        name: row.product.translations[0]?.name ?? row.product.slug,
+        slug: row.product.slug,
+        thumbnailUrl: row.product.thumbnailUrl,
+        available: 0,
+        minimum: 0,
+      };
+      product.available += Math.max(0, row.quantity - row.reserved);
+      product.minimum += row.minQuantity;
+      stockByProduct.set(row.productId, product);
+    }
+
+    return {
+      overview: {
+        totalOrders,
+        saleOrders,
+        revenue: Number(revenue._sum.total ?? 0),
+        currency: 'KGS',
+        customers,
+      },
+      salesByDay: Array.from(dailySales, ([date, values]) => ({ date, ...values })),
+      recentOrders: recentOrders.map((order) => ({
+        id: order.id,
+        orderNumber: order.orderNumber,
+        status: order.status,
+        total: Number(order.total),
+        currency: order.currency,
+        createdAt: order.createdAt,
+        itemCount: order._count.items,
+        customerName: [order.user.profile?.firstName, order.user.profile?.lastName].filter(Boolean).join(' ') || order.user.email,
+      })),
+      lowStockProducts: Array.from(stockByProduct.values())
+        .filter((product) => product.minimum > 0 && product.available <= product.minimum)
+        .sort((a, b) => a.available - b.available)
+        .slice(0, 8),
+    };
+  }
+
   async create(dto: CreateOrderDto, userId: string) {
     const createdOrder = await this.prisma.$transaction(async (tx: any) => {
       // Get active cart with lock (use findFirst with status check inside transaction)
