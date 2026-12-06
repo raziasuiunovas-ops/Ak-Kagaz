@@ -25,6 +25,7 @@ const lazyRetry = (componentImport: () => Promise<any>) =>
   });
 
 // Route components are split so the storefront only downloads the active page.
+// Updated: 2026-12-05 - Fixed chunk loading with stable hashes
 const HomePage = lazyRetry(() => import('@/pages/HomePage/HomePage').then((module) => ({ default: module.HomePage })));
 const CatalogPage = lazyRetry(() => import('@/pages/CatalogPage/CatalogPage').then((module) => ({ default: module.CatalogPage })));
 const CategoryPage = lazyRetry(() => import('@/pages/CategoryPage/CategoryPage').then((module) => ({ default: module.CategoryPage })));

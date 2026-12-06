@@ -29,6 +29,11 @@ export function PromotionCard({
   const [photoIndex, setPhotoIndex] = useState(0);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
+  
+  // Log product link for debugging
+  if (process.env.NODE_ENV === 'development') {
+    console.log('PromotionCard link:', `/product/${promotion.productSlug || promotion.productId}`);
+  }
 
   const photos = useMemo(() => {
     const attached: ProductCardPhoto[] = [];
