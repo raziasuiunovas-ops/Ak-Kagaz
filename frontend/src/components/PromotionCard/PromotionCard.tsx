@@ -16,6 +16,7 @@ interface PromotionCardProps {
 
 type ProductCardPhoto = { src: string; alt?: string };
 
+// FORCE REBUILD - promotions link to products via productSlug
 export function PromotionCard({
   promotion,
   variant = 'default',
