@@ -21,9 +21,9 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        assetFileNames: `assets-v2/[name]-[hash][extname]`,
-        chunkFileNames: `assets-v2/[name]-[hash].js`,
-        entryFileNames: `assets-v2/[name]-[hash].js`,
+        assetFileNames: `assets/[name]-[hash][extname]`,
+        chunkFileNames: `assets/[name]-[hash].js`,
+        entryFileNames: `assets/[name]-[hash].js`,
       },
     },
     chunkSizeWarningLimit: 1000,
