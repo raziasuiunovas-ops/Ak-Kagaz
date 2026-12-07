@@ -7,36 +7,58 @@
 }
 
 .bundlesSection {
+  position: relative;
+  isolation: isolate;
   padding: clamp(2rem, 4vw, 3.5rem) 0;
   border-top: 1px solid rgba(38, 87, 124, 0.12);
   border-bottom: 1px solid rgba(38, 87, 124, 0.12);
   background:
-    radial-gradient(ellipse at 92% 8%, rgba(229, 86, 4, 0.1), transparent 34%),
-    linear-gradient(135deg, #f4f8fb 0%, #fffaf4 100%);
+    radial-gradient(ellipse at 100% 0%, rgba(229, 86, 4, 0.11), transparent 38%),
+    radial-gradient(ellipse at 0% 100%, rgba(38, 87, 124, 0.08), transparent 42%),
+    linear-gradient(135deg, #f7fafc 0%, #fffaf4 100%);
 }
 
 .bundlesHeader {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   gap: 1.5rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.bundlesHeadingContent {
+  min-width: 0;
 }
 
 .bundlesEyebrow {
-  display: inline-block;
-  margin-bottom: 0.55rem;
-  color: #c24a07;
-  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid rgba(194, 74, 7, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #a33d05;
+  font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.1em;
+}
+
+.bundlesEyebrow svg {
+  color: #e55604;
+}
+
+.bundlesTitle {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  line-height: 1.18;
 }
 
 .bundlesDescription {
   max-width: 42rem;
-  margin: 0.5rem 0 0;
+  margin: 0.65rem 0 0;
   color: #586778;
-  font-size: 1rem;
+  font-size: clamp(0.92rem, 1.2vw, 1.05rem);
   line-height: 1.6;
 }
 
@@ -46,14 +68,15 @@
   justify-content: center;
   flex: 0 0 auto;
   gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid rgba(38, 87, 124, 0.2);
-  border-radius: 0.75rem;
-  background: #fff;
+  padding: 0.78rem 1.05rem;
+  border: 1px solid rgba(38, 87, 124, 0.18);
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.92);
   color: #26577c;
   font-weight: 700;
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow: 0 6px 18px rgba(38, 87, 124, 0.07);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .bundlesLink:hover {
@@ -64,29 +87,31 @@
 
 .bundlesGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
   align-items: stretch;
 }
 
 [data-theme='dark'] .bundlesSection {
   border-color: rgba(173, 216, 230, 0.14);
   background:
-    radial-gradient(ellipse at 92% 8%, rgba(229, 86, 4, 0.12), transparent 34%),
+    radial-gradient(ellipse at 100% 0%, rgba(229, 86, 4, 0.12), transparent 38%),
+    radial-gradient(ellipse at 0% 100%, rgba(38, 87, 124, 0.18), transparent 42%),
     linear-gradient(135deg, #132431 0%, #172631 100%);
 }
 
-[data-theme='dark'] .bundlesEyebrow { color: #f08a4f; }
+[data-theme='dark'] .bundlesEyebrow { border-color: rgba(240, 138, 79, 0.24); background: rgba(18, 34, 47, 0.78); color: #f08a4f; }
+[data-theme='dark'] .bundlesEyebrow svg { color: #ff9a61; }
 [data-theme='dark'] .bundlesDescription { color: var(--color-text-secondary); }
-[data-theme='dark'] .bundlesLink { border-color: rgba(173, 216, 230, 0.22); background: #1b3040; color: #ebe4d1; }
+[data-theme='dark'] .bundlesLink { border-color: rgba(173, 216, 230, 0.22); background: #1b3040; color: #ebe4d1; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16); }
 [data-theme='dark'] .bundlesLink:hover { border-color: #e55604; }
 
-@media (max-width: 900px) {
-  .bundlesGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) {
+  .bundlesGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); }
 }
 
 @media (max-width: 620px) {
-  .bundlesHeader { align-items: flex-start; flex-direction: column; }
+  .bundlesHeader { align-items: flex-start; flex-direction: column; gap: 1rem; }
   .bundlesGrid { grid-template-columns: 1fr; }
   .bundlesLink { align-self: flex-start; }
 }

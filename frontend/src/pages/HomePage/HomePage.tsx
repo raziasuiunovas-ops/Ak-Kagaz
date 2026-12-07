@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight, Gift, MapPin } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { CategoryCard } from '@/components/CategoryCard/CategoryCard';
 import { RecommendationsBlock } from '@/components/RecommendationsBlock';
@@ -140,37 +140,6 @@ export function HomePage() {
         </Container>
       </section>
 
-      {bundles.data && bundles.data.length > 0 && (
-        <section className={`${styles.section} ${styles.bundlesSection}`}>
-          <Container size="wide">
-            <div className={styles.bundlesHeader}>
-              <div>
-                <span className={styles.bundlesEyebrow}>
-                  {locale === 'ky' ? 'АК КАГАЗ · ДАЯР ТОПТОМДОР' : 'АК КАГАЗ · ГОТОВЫЕ НАБОРЫ'}
-                </span>
-                <h2 className={styles.sectionTitle}>
-                  {locale === 'ky' ? 'Өз учуруна ылайык топтомдор' : 'Наборы к важным моментам'}
-                </h2>
-                <p className={styles.bundlesDescription}>
-                  {locale === 'ky'
-                    ? 'Мектепке, чыгармачылыкка жана майрамдарга керектүү буюмдар бир топтомдо.'
-                    : 'Всё нужное для школы, творчества и праздников — уже собрано вместе.'}
-                </p>
-              </div>
-              <Link to="/bundles" className={styles.bundlesLink}>
-                {locale === 'ky' ? 'Бардык топтомдор' : 'Все наборы'}
-                <ArrowRight size={17} />
-              </Link>
-            </div>
-            <div className={styles.bundlesGrid}>
-              {bundles.data.slice(0, 3).map((bundle) => (
-                <BundleCard key={bundle.id} bundle={bundle} showQuickAdd={false} />
-              ))}
-            </div>
-          </Container>
-        </section>
-      )}
-
       {/* Promotional Products Section */}
       {activePromotions.length > 0 && (
         <section className={styles.section}>
@@ -272,6 +241,38 @@ export function HomePage() {
           />
         </Container>
       </section>
+
+      {bundles.data && bundles.data.length > 0 && (
+        <section className={`${styles.section} ${styles.bundlesSection}`} aria-labelledby="home-bundles-title">
+          <Container size="wide">
+            <div className={styles.bundlesHeader}>
+              <div className={styles.bundlesHeadingContent}>
+                <span className={styles.bundlesEyebrow}>
+                  <Gift size={15} aria-hidden="true" />
+                  {locale === 'ky' ? 'АК КАГАЗ · ДАЯР ТОПТОМДОР' : 'АК КАГАЗ · ГОТОВЫЕ НАБОРЫ'}
+                </span>
+                <h2 className={`${styles.sectionTitle} ${styles.bundlesTitle}`} id="home-bundles-title">
+                  {locale === 'ky' ? 'Өз учуруна ылайык топтомдор' : 'Наборы к важным моментам'}
+                </h2>
+                <p className={styles.bundlesDescription}>
+                  {locale === 'ky'
+                    ? 'Мектепке, чыгармачылыкка жана майрамдарга керектүү буюмдар бир топтомдо.'
+                    : 'Всё нужное для школы, творчества и праздников — уже собрано вместе.'}
+                </p>
+              </div>
+              <Link to="/bundles" className={styles.bundlesLink}>
+                {locale === 'ky' ? 'Бардык топтомдор' : 'Все наборы'}
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            </div>
+            <div className={styles.bundlesGrid}>
+              {bundles.data.slice(0, 3).map((bundle) => (
+                <BundleCard key={bundle.id} bundle={bundle} showQuickAdd={false} variant="featured" />
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
 
       {/* About Section - New Design */}
       <section className={styles.aboutSection}>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ShoppingCart, Package } from 'lucide-react';
+import { ArrowRight, ShoppingCart, Package } from 'lucide-react';
 import type { Bundle } from '@/types';
 import { useLocale } from '@/contexts/LocaleContext';
 import styles from './BundleCard.module.css';
@@ -8,9 +8,10 @@ interface BundleCardProps {
   bundle: Bundle;
   onAddToCart?: (bundleId: string) => void;
   showQuickAdd?: boolean;
+  variant?: 'default' | 'featured';
 }
 
-export function BundleCard({ bundle, onAddToCart, showQuickAdd = true }: BundleCardProps) {
+export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, variant = 'default' }: BundleCardProps) {
   const { locale, t } = useLocale();
 
   const translation = bundle.translations.find((tr) => tr.locale === locale) || bundle.translations[0];
@@ -29,7 +30,7 @@ export function BundleCard({ bundle, onAddToCart, showQuickAdd = true }: BundleC
     .slice(0, 4);
 
   return (
-    <Link to={`/bundles/${bundle.slug}`} className={styles.card}>
+    <Link to={`/bundles/${bundle.slug}`} className={`${styles.card} ${variant === 'featured' ? styles.featuredCard : ''}`}>
       <div className={styles.imageContainer}>
         {previewImages.length ? (
           <div className={styles.bundlePreview} aria-label={translation?.name || 'Bundle'}>
@@ -87,6 +88,13 @@ export function BundleCard({ bundle, onAddToCart, showQuickAdd = true }: BundleC
               <ShoppingCart className={styles.cartIcon} />
               <span>{t('product.addToCart')}</span>
             </button>
+          )}
+
+          {variant === 'featured' && (
+            <span className={styles.viewBundle}>
+              <span>{locale === 'ru' ? 'Смотреть набор' : 'Топтомду көрүү'}</span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </span>
           )}
         </div>
       </div>
