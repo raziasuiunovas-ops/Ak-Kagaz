@@ -4,6 +4,22 @@ import { CreateOrderDto, UpdateOrderStatusDto } from './dto';
 import { WarehouseService } from '../warehouse/warehouse.service';
 import { TelegramService } from '../notifications/telegram.service';
 
+const analyticsSalesStatuses = ['CONFIRMED', 'PROCESSING', 'READY', 'SHIPPED', 'DELIVERED'] as const;
+const analyticsOrderStatuses = ['PENDING', 'CONFIRMED', 'PROCESSING', 'READY', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'REFUNDED'] as const;
+
+function bishkekDayKey(date: Date) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bishkek', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((entry) => entry.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+function percentChange(current: number, previous: number) {
+  if (previous === 0) return current === 0 ? 0 : null;
+  return Math.round(((current - previous) / previous) * 1000) / 10;
+}
+
 @Injectable()
 export class OrdersService {
   constructor(
@@ -132,6 +148,150 @@ export class OrdersService {
         .filter((product) => product.minimum > 0 && product.available <= product.minimum)
         .sort((a, b) => a.available - b.available)
         .slice(0, 8),
+    };
+  }
+
+  async getAdminAnalytics(requestedDays = 30) {
+    const days = [7, 30, 90].includes(requestedDays) ? requestedDays : 30;
+    const todayKey = bishkekDayKey(new Date());
+    const todayStart = new Date(`${todayKey}T00:00:00+06:00`);
+    const currentStart = new Date(todayStart);
+    currentStart.setUTCDate(currentStart.getUTCDate() - days + 1);
+    const rangeEnd = new Date(todayStart);
+    rangeEnd.setUTCDate(rangeEnd.getUTCDate() + 1);
+    const previousStart = new Date(currentStart);
+    previousStart.setUTCDate(previousStart.getUTCDate() - days);
+    const currentRange = { gte: currentStart, lt: rangeEnd };
+    const previousRange = { gte: previousStart, lt: currentStart };
+
+    const [orderRows, statusRows, newCustomers, totalProductViews, recentViewers, topItems] = await Promise.all([
+      this.prisma.order.findMany({
+        where: { createdAt: { gte: previousStart, lt: rangeEnd } },
+        select: { userId: true, status: true, total: true, currency: true, createdAt: true, fulfillmentType: true },
+      }),
+      this.prisma.order.groupBy({
+        by: ['status'], where: { createdAt: currentRange }, _count: { _all: true },
+      }),
+      this.prisma.user.count({
+        where: {
+          createdAt: currentRange,
+          userRoles: { some: { role: { name: 'CUSTOMER' } } },
+        },
+      }),
+      this.prisma.productView.aggregate({ _sum: { viewCount: true } }),
+      this.prisma.productView.groupBy({
+        by: ['userId', 'sessionId'],
+        where: { lastViewedAt: currentRange },
+      }),
+      this.prisma.orderItem.findMany({
+        where: {
+          order: { createdAt: currentRange, status: { in: [...analyticsSalesStatuses] }, currency: 'KGS' },
+        },
+        select: {
+          productId: true,
+          quantity: true,
+          subtotal: true,
+          product: {
+            select: {
+              sku: true,
+              thumbnailUrl: true,
+              translations: { where: { locale: 'ru' }, select: { name: true }, take: 1 },
+            },
+          },
+        },
+      }),
+    ]);
+
+    const collectMetrics = (start: Date, end: Date) => {
+      const periodOrders = orderRows.filter((order) => order.createdAt >= start && order.createdAt < end);
+      const salesOrders = periodOrders.filter((order) =>
+        analyticsSalesStatuses.includes(order.status as (typeof analyticsSalesStatuses)[number]) && order.currency === 'KGS',
+      );
+      const revenue = salesOrders.reduce((sum, order) => sum + Number(order.total), 0);
+      return {
+        orders: periodOrders.length,
+        salesOrders: salesOrders.length,
+        revenue: Math.round(revenue * 100) / 100,
+        averageCheck: salesOrders.length ? Math.round((revenue / salesOrders.length) * 100) / 100 : 0,
+        completedOrders: periodOrders.filter((order) => order.status === 'DELIVERED').length,
+        buyers: new Set(salesOrders.map((order) => order.userId)).size,
+      };
+    };
+
+    const current = collectMetrics(currentStart, rangeEnd);
+    const previous = collectMetrics(previousStart, currentStart);
+    const salesTrend = new Map<string, { orders: number; revenue: number }>();
+    for (let offset = 0; offset < days; offset += 1) {
+      const day = new Date(currentStart);
+      day.setUTCDate(day.getUTCDate() + offset);
+      salesTrend.set(bishkekDayKey(day), { orders: 0, revenue: 0 });
+    }
+    for (const order of orderRows) {
+      if (order.createdAt < currentStart || order.createdAt >= rangeEnd || order.currency !== 'KGS') continue;
+      if (!analyticsSalesStatuses.includes(order.status as (typeof analyticsSalesStatuses)[number])) continue;
+      const day = salesTrend.get(bishkekDayKey(order.createdAt));
+      if (!day) continue;
+      day.orders += 1;
+      day.revenue = Math.round((day.revenue + Number(order.total)) * 100) / 100;
+    }
+
+    const statusCounts = new Map(statusRows.map((row) => [row.status, row._count._all]));
+    const viewers = new Set(
+      recentViewers.map((viewer) => viewer.userId ? `user:${viewer.userId}` : viewer.sessionId ? `session:${viewer.sessionId}` : null)
+        .filter((viewer): viewer is string => viewer !== null),
+    );
+    const productTotals = new Map<string, {
+      productId: string; sku: string; name: string; thumbnailUrl: string | null; quantity: number; revenue: number;
+    }>();
+    for (const item of topItems) {
+      const product = productTotals.get(item.productId) ?? {
+        productId: item.productId,
+        sku: item.product.sku,
+        name: item.product.translations[0]?.name ?? item.product.sku,
+        thumbnailUrl: item.product.thumbnailUrl,
+        quantity: 0,
+        revenue: 0,
+      };
+      product.quantity += item.quantity;
+      product.revenue = Math.round((product.revenue + Number(item.subtotal)) * 100) / 100;
+      productTotals.set(item.productId, product);
+    }
+
+    const googleMeasurementIdConfigured = Boolean(process.env.VITE_GOOGLE_ANALYTICS_ID);
+    const googleReportsConfigured = Boolean(
+      process.env.GA4_PROPERTY_ID && (process.env.GA4_SERVICE_ACCOUNT_JSON || process.env.GOOGLE_APPLICATION_CREDENTIALS),
+    );
+
+    return {
+      periodDays: days,
+      range: { from: bishkekDayKey(currentStart), to: todayKey },
+      generatedAt: new Date().toISOString(),
+      metrics: {
+        revenue: { current: current.revenue, previous: previous.revenue, changePercent: percentChange(current.revenue, previous.revenue) },
+        orders: { current: current.orders, previous: previous.orders, changePercent: percentChange(current.orders, previous.orders) },
+        salesOrders: {
+          current: current.salesOrders,
+          previous: previous.salesOrders,
+          changePercent: percentChange(current.salesOrders, previous.salesOrders),
+        },
+        averageCheck: current.averageCheck,
+        completedOrders: current.completedOrders,
+        buyers: current.buyers,
+        newCustomers,
+        productCardViewers: viewers.size,
+        productViewsAllTime: totalProductViews._sum.viewCount ?? 0,
+      },
+      salesTrend: Array.from(salesTrend, ([date, values]) => ({ date, ...values })),
+      orderStatuses: analyticsOrderStatuses.map((status) => ({ status, count: statusCounts.get(status) ?? 0 })),
+      fulfillment: [
+        { type: 'DELIVERY', count: orderRows.filter((order) => order.createdAt >= currentStart && order.createdAt < rangeEnd && order.fulfillmentType === 'DELIVERY').length },
+        { type: 'PICKUP', count: orderRows.filter((order) => order.createdAt >= currentStart && order.createdAt < rangeEnd && order.fulfillmentType === 'PICKUP').length },
+      ],
+      topProducts: Array.from(productTotals.values()).sort((left, right) => right.quantity - left.quantity).slice(0, 10),
+      googleAnalytics: {
+        measurementIdConfigured: googleMeasurementIdConfigured,
+        reportsApiConfigured: googleReportsConfigured,
+      },
     };
   }
 

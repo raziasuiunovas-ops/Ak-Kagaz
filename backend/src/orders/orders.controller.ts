@@ -43,6 +43,14 @@ export class OrdersController {
     return this.ordersService.getAdminDashboard();
   }
 
+  @Get('admin/analytics')
+  @UseGuards(RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN', 'MANAGER')
+  async getAdminAnalytics(@Query('days') days?: string) {
+    const requestedDays = Number(days);
+    return this.ordersService.getAdminAnalytics(Number.isFinite(requestedDays) ? requestedDays : 30);
+  }
+
   @Get('admin/summary')
   @UseGuards(RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN', 'MANAGER')
