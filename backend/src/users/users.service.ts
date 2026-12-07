@@ -4,6 +4,7 @@ import {
   ConflictException,
   Logger,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../common/services/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -16,6 +17,8 @@ import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
+  private readonly employeeRoleNames = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE'];
+
   private readonly logger = new Logger(UsersService.name);
 
   constructor(private readonly prisma: PrismaService) {}
@@ -91,6 +94,19 @@ export class UsersService {
     this.logger.log(`User created: ${user.email}`);
 
     return this.sanitizeUser(user);
+  }
+
+  async createAsAdmin(dto: CreateUserDto, actorRoles: string[]) {
+    if (!actorRoles.includes('SUPER_ADMIN') && dto.roleIds?.length) {
+      const assignedRoles = await this.prisma.role.findMany({
+        where: { id: { in: [...new Set(dto.roleIds)] } },
+        select: { name: true },
+      });
+      if (assignedRoles.some((role) => role.name === 'SUPER_ADMIN')) {
+        throw new ForbiddenException('Создавать аккаунт суперадминистратора может только суперадминистратор.');
+      }
+    }
+    return this.create(dto);
   }
 
   async getFavoriteProductIds(userId: string): Promise<string[]> {
@@ -194,6 +210,89 @@ export class UsersService {
         totalPages: Math.ceil(total / take),
       },
     };
+  }
+
+  async findEmployees(params: { skip?: number; take?: number; search?: string } = {}) {
+    const { skip = 0, take = 100, search } = params;
+    const normalizedSearch = search?.trim();
+    const where: any = {
+      userRoles: { some: { role: { name: { in: this.employeeRoleNames } } } },
+      ...(normalizedSearch
+        ? {
+            OR: [
+              { email: { contains: normalizedSearch, mode: 'insensitive' } },
+              { phone: { contains: normalizedSearch } },
+              { profile: { firstName: { contains: normalizedSearch, mode: 'insensitive' } } },
+              { profile: { lastName: { contains: normalizedSearch, mode: 'insensitive' } } },
+            ],
+          }
+        : {}),
+    };
+
+    const [users, total, active, administrators] = await Promise.all([
+      this.prisma.user.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          email: true,
+          phone: true,
+          status: true,
+          locale: true,
+          lastLoginAt: true,
+          createdAt: true,
+          profile: { select: { firstName: true, lastName: true, middleName: true } },
+          userRoles: {
+            where: { role: { name: { in: this.employeeRoleNames } } },
+            select: { role: { select: { id: true, name: true, displayNameRu: true, displayNameKy: true } } },
+          },
+        },
+      }),
+      this.prisma.user.count({ where }),
+      this.prisma.user.count({ where: { ...where, status: UserStatus.ACTIVE } }),
+      this.prisma.user.count({
+        where: { userRoles: { some: { role: { name: { in: ['SUPER_ADMIN', 'ADMIN'] } } } } },
+      }),
+    ]);
+
+    return {
+      data: users,
+      summary: { total, active, administrators },
+      meta: { total, page: Math.floor(skip / take) + 1, limit: take, totalPages: Math.ceil(total / take) },
+    };
+  }
+
+  async createEmployee(dto: CreateUserDto, actorRoles: string[]) {
+    if (!dto.password || dto.password.length < 8) {
+      throw new BadRequestException('Для аккаунта сотрудника задайте пароль не короче 8 символов.');
+    }
+    const roleIds = [...new Set(dto.roleIds ?? [])];
+    if (roleIds.length !== 1) {
+      throw new BadRequestException('Выберите одну роль для нового сотрудника.');
+    }
+
+    const selectedRoles = await this.prisma.role.findMany({
+      where: { id: { in: roleIds } },
+      select: { id: true, name: true },
+    });
+    if (selectedRoles.length !== roleIds.length || selectedRoles.some((role) => !this.employeeRoleNames.includes(role.name))) {
+      throw new BadRequestException('Для аккаунта сотрудника выберите существующую роль сотрудника.');
+    }
+
+    const canAssignAdministratorRole = actorRoles.includes('SUPER_ADMIN');
+    const selectedRole = selectedRoles[0];
+    if (!canAssignAdministratorRole && selectedRole.name === 'SUPER_ADMIN') {
+      throw new ForbiddenException('Создавать аккаунт суперадминистратора может только суперадминистратор.');
+    }
+
+    return this.create({
+      ...dto,
+      email: dto.email.trim().toLowerCase(),
+      roleIds,
+      status: UserStatus.ACTIVE,
+    });
   }
 
   async findCustomers(params: {

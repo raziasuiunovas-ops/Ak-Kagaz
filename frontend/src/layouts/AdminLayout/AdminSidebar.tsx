@@ -2,7 +2,19 @@ import { useEffect, useState, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
 import { X } from 'lucide-react';
+import { useCurrentUser } from '@/hooks';
 import styles from './AdminSidebar.module.css';
+
+interface AdminNavItem {
+  path: string;
+  label: string;
+  icon: string;
+  roles?: string[];
+}
+
+interface CurrentUserRoleData {
+  userRoles?: Array<{ role: { name: string } }>;
+}
 
 interface AdminSidebarProps {
   isOpen: boolean;
@@ -10,6 +22,9 @@ interface AdminSidebarProps {
 }
 
 export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
+  const currentUserQuery = useCurrentUser();
+  const currentUser = currentUserQuery.data as unknown as CurrentUserRoleData | undefined;
+  const roleNames = currentUser?.userRoles?.map((entry) => entry.role.name) ?? [];
   const [isCollapsed, setIsCollapsed] = useState(() => {
     return localStorage.getItem('adminSidebarCollapsed') === 'true';
   });
@@ -76,22 +91,25 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
     };
   }, [isOpen, onClose, isDragging]);
 
-  const menuItems = [
-    { path: '/admin', label: 'Панель управления', icon: 'dashboard' },
-    { path: '/admin/products', label: 'Товары', icon: 'inventory_2' },
-    { path: '/admin/categories', label: 'Категории', icon: 'folder_open' },
-    { path: '/admin/orders', label: 'Заказы', icon: 'shopping_cart' },
-    { path: '/admin/customers', label: 'Покупатели', icon: 'people' },
-    { path: '/admin/warehouse', label: 'Склад', icon: 'warehouse' },
-    { path: '/admin/bundles', label: 'Наборы', icon: 'inventory' },
-    { path: '/admin/recommendations', label: 'Рекомендации', icon: 'recommend' },
-    { path: '/admin/campaigns', label: 'Акции', icon: 'local_offer' },
-    { path: '/admin/reviews', label: 'Отзывы', icon: 'star' },
-    { path: '/admin/employees', label: 'Сотрудники', icon: 'badge' },
-    { path: '/admin/analytics', label: 'Аналитика', icon: 'analytics' },
+  const menuItems: AdminNavItem[] = [
+    { path: '/admin', label: 'Панель управления', icon: 'dashboard', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER'] },
+    { path: '/admin/products', label: 'Товары', icon: 'inventory_2', roles: ['SUPER_ADMIN', 'ADMIN'] },
+    { path: '/admin/categories', label: 'Категории', icon: 'folder_open', roles: ['SUPER_ADMIN', 'ADMIN'] },
+    { path: '/admin/orders', label: 'Заказы', icon: 'shopping_cart', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER'] },
+    { path: '/admin/customers', label: 'Покупатели', icon: 'people', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER'] },
+    { path: '/admin/warehouse', label: 'Склад', icon: 'warehouse', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE'] },
+    { path: '/admin/bundles', label: 'Наборы', icon: 'inventory', roles: ['SUPER_ADMIN', 'ADMIN'] },
+    { path: '/admin/recommendations', label: 'Рекомендации', icon: 'recommend', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER'] },
+    { path: '/admin/campaigns', label: 'Акции', icon: 'local_offer', roles: ['SUPER_ADMIN', 'ADMIN'] },
+    { path: '/admin/reviews', label: 'Отзывы', icon: 'star', roles: ['SUPER_ADMIN', 'ADMIN'] },
+    { path: '/admin/employees', label: 'Сотрудники', icon: 'badge', roles: ['SUPER_ADMIN', 'ADMIN'] },
+    { path: '/admin/analytics', label: 'Аналитика', icon: 'analytics', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER'] },
     { path: '/admin/store-info', label: 'О магазине', icon: 'store' },
-    { path: '/admin/settings', label: 'Настройки', icon: 'settings' },
+    { path: '/admin/settings', label: 'Настройки', icon: 'settings', roles: ['ADMIN'] },
   ];
+  const visibleMenuItems = roleNames.length
+    ? menuItems.filter((item) => !item.roles || item.roles.some((role) => roleNames.includes(role)))
+    : menuItems;
 
   return (
     <aside 
@@ -119,7 +137,7 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
       </div>
 
       <nav className={styles.nav}>
-        {menuItems.map((item) => (
+        {visibleMenuItems.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}

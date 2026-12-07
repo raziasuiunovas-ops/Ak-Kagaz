@@ -34,8 +34,8 @@ export class UsersController {
   @Post()
   @UseGuards(RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN')
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
+  create(@Body() createUserDto: CreateUserDto, @Request() req: any) {
+    return this.usersService.createAsAdmin(createUserDto, req.user.roles ?? []);
   }
 
   @Get()
@@ -80,6 +80,29 @@ export class UsersController {
   @Roles('SUPER_ADMIN', 'ADMIN', 'MANAGER')
   getCustomerSummary() {
     return this.usersService.getCustomerSummary();
+  }
+
+  @Get('admin/employees')
+  @UseGuards(RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  findEmployees(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+    @Query('search') search?: string,
+  ) {
+    const parsedPage = Number.parseInt(page ?? '1', 10);
+    const parsedLimit = Number.parseInt(limit ?? '100', 10);
+    const currentPage = Number.isFinite(parsedPage) ? Math.max(1, parsedPage) : 1;
+    const take = Number.isFinite(parsedLimit) ? Math.min(100, Math.max(1, parsedLimit)) : 100;
+
+    return this.usersService.findEmployees({ skip: (currentPage - 1) * take, take, search });
+  }
+
+  @Post('admin/employees')
+  @UseGuards(RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN')
+  createEmployee(@Body() dto: CreateUserDto, @Request() req: any) {
+    return this.usersService.createEmployee(dto, req.user.roles ?? []);
   }
 
   @Get('me')

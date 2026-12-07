@@ -3,6 +3,7 @@ import {
   NotFoundException,
   ConflictException,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../common/services/prisma.service';
 import {
@@ -335,7 +336,7 @@ export class RolesService {
   /**
    * Assign a role to a user
    */
-  async assignRoleToUser(dto: AssignRoleDto) {
+  async assignRoleToUser(dto: AssignRoleDto, actorRoles: string[] = []) {
     const { userId, roleId } = dto;
 
     // Check if user exists
@@ -354,6 +355,10 @@ export class RolesService {
 
     if (!role) {
       throw new NotFoundException(`Role with ID "${roleId}" not found`);
+    }
+
+    if (role.name === 'SUPER_ADMIN' && !actorRoles.includes('SUPER_ADMIN')) {
+      throw new ForbiddenException('Назначать роль суперадминистратора может только суперадминистратор.');
     }
 
     // Check if user already has this role

@@ -10,6 +10,7 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
+  Request,
 } from '@nestjs/common';
 import { RolesService } from './roles.service';
 import {
@@ -129,8 +130,8 @@ export class RolesController {
    */
   @Post('assign')
   @Roles('SUPER_ADMIN', 'ADMIN')
-  async assignRoleToUser(@Body() assignRoleDto: AssignRoleDto) {
-    return this.rolesService.assignRoleToUser(assignRoleDto);
+  async assignRoleToUser(@Body() assignRoleDto: AssignRoleDto, @Request() req: any) {
+    return this.rolesService.assignRoleToUser(assignRoleDto, req.user.roles ?? []);
   }
 
   /**
