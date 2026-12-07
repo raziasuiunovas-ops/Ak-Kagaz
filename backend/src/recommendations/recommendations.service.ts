@@ -7,6 +7,112 @@ import { TrackViewDto } from './dto';
 export class RecommendationsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async getAdminOverview() {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setUTCDate(thirtyDaysAgo.getUTCDate() - 30);
+
+    const activePairWhere = {
+      product: { status: 'ACTIVE' as const },
+      relatedProduct: { status: 'ACTIVE' as const },
+    };
+
+    const [pairs, pairStats, allViews, recentProducts, trackedProductIds, deliveredOrders] = await Promise.all([
+      this.prisma.frequentlyBoughtTogether.findMany({
+        where: activePairWhere,
+        take: 50,
+        orderBy: [{ isManual: 'desc' }, { frequency: 'desc' }],
+        select: {
+          id: true,
+          frequency: true,
+          isManual: true,
+          product: {
+            select: {
+              sku: true,
+              translations: { where: { locale: 'ru' }, select: { name: true }, take: 1 },
+            },
+          },
+          relatedProduct: {
+            select: {
+              sku: true,
+              translations: { where: { locale: 'ru' }, select: { name: true }, take: 1 },
+            },
+          },
+        },
+      }),
+      this.prisma.frequentlyBoughtTogether.groupBy({
+        by: ['isManual'],
+        where: activePairWhere,
+        _count: { _all: true },
+      }),
+      this.prisma.productView.aggregate({ _count: { _all: true }, _sum: { viewCount: true } }),
+      this.prisma.productView.groupBy({
+        by: ['productId'],
+        where: { lastViewedAt: { gte: thirtyDaysAgo }, product: { status: 'ACTIVE' } },
+        _sum: { viewCount: true },
+        _max: { lastViewedAt: true },
+        orderBy: { _sum: { viewCount: 'desc' } },
+        take: 10,
+      }),
+      this.prisma.productView.groupBy({
+        by: ['productId'],
+        where: { product: { status: 'ACTIVE' } },
+      }),
+      this.prisma.order.count({ where: { status: 'DELIVERED' } }),
+    ]);
+
+    const viewedProductIds = recentProducts.map((view) => view.productId);
+    const productRecords = viewedProductIds.length
+      ? await this.prisma.product.findMany({
+          where: { id: { in: viewedProductIds } },
+          select: {
+            id: true,
+            sku: true,
+            thumbnailUrl: true,
+            translations: { where: { locale: 'ru' }, select: { name: true }, take: 1 },
+          },
+        })
+      : [];
+    const productById = new Map(productRecords.map((product) => [product.id, product]));
+    const counts = pairStats.reduce((result, row) => {
+      result.total += row._count._all;
+      if (row.isManual) result.manual += row._count._all;
+      else result.automatic += row._count._all;
+      return result;
+    }, { total: 0, manual: 0, automatic: 0 });
+
+    return {
+      stats: {
+        pairCount: counts.total,
+        manualPairCount: counts.manual,
+        automaticPairCount: counts.automatic,
+        trackedProductCount: trackedProductIds.length,
+        totalViewEvents: allViews._sum.viewCount ?? 0,
+        deliveredOrderCount: deliveredOrders,
+      },
+      pairs: pairs.map((pair) => ({
+        id: pair.id,
+        frequency: pair.frequency,
+        source: pair.isManual ? 'MANUAL' : 'AUTOMATIC',
+        product: { sku: pair.product.sku, name: pair.product.translations[0]?.name ?? pair.product.sku },
+        relatedProduct: {
+          sku: pair.relatedProduct.sku,
+          name: pair.relatedProduct.translations[0]?.name ?? pair.relatedProduct.sku,
+        },
+      })),
+      viewedProducts: recentProducts.flatMap((view) => {
+        const product = productById.get(view.productId);
+        return product ? [{
+          id: product.id,
+          sku: product.sku,
+          name: product.translations[0]?.name ?? product.sku,
+          thumbnailUrl: product.thumbnailUrl,
+          viewCount: view._sum.viewCount ?? 0,
+          lastViewedAt: view._max.lastViewedAt,
+        }] : [];
+      }),
+    };
+  }
+
   /**
    * Track product view
    */

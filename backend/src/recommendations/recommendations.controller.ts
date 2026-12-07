@@ -22,6 +22,13 @@ export class RecommendationsController {
     private readonly recommendationsService: RecommendationsService,
   ) {}
 
+  @Get('admin/overview')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN', 'MANAGER')
+  async getAdminOverview() {
+    return this.recommendationsService.getAdminOverview();
+  }
+
   /**
    * Track product view
    * Public endpoint (can be called by guests with sessionId)
