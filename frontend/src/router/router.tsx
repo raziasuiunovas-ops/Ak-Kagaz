@@ -70,7 +70,6 @@ const BundlesAdminPage = lazyRetry(() => import('@/pages/admin/BundlesAdminPage/
 const RecommendationsAdminPage = lazyRetry(() => import('@/pages/admin/RecommendationsAdminPage/RecommendationsAdminPage').then((module) => ({ default: module.RecommendationsAdminPage })));
 const CampaignsAdminPage = lazyRetry(() => import('@/pages/admin/CampaignsAdminPage/CampaignsAdminPage').then((module) => ({ default: module.CampaignsAdminPage })));
 const ReviewsAdminPage = lazyRetry(() => import('@/pages/admin/ReviewsAdminPage/ReviewsAdminPage').then((module) => ({ default: module.ReviewsAdminPage })));
-const AIAssistantAdminPage = lazyRetry(() => import('@/pages/admin/AIAssistantAdminPage/AIAssistantAdminPage').then((module) => ({ default: module.AIAssistantAdminPage })));
 const EmployeesPage = lazyRetry(() => import('@/pages/admin/EmployeesPage/EmployeesPage').then((module) => ({ default: module.EmployeesPage })));
 const AnalyticsPage = lazyRetry(() => import('@/pages/admin/AnalyticsPage/AnalyticsPage').then((module) => ({ default: module.AnalyticsPage })));
 const SettingsPage = lazyRetry(() => import('@/pages/admin/SettingsPage/SettingsPage').then((module) => ({ default: module.SettingsPage })));
@@ -276,10 +275,6 @@ export const router = createBrowserRouter([
       {
         path: 'reviews',
         element: <ReviewsAdminPage />,
-      },
-      {
-        path: 'ai-assistant',
-        element: <AIAssistantAdminPage />,
       },
       {
         path: 'employees',
