@@ -1,6 +1,8 @@
 .card {
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-width: 0;
   background: var(--color-white);
   border-radius: 16px;
   overflow: hidden;
@@ -128,15 +130,21 @@
   position: absolute;
   top: 16px;
   right: 16px;
-  padding: 6px 14px;
-  background: var(--color-error);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 7px 12px;
+  background: linear-gradient(135deg, #e55604, #c64224);
   color: white;
-  font-size: 14px;
-  font-weight: 700;
-  border-radius: 8px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.035em;
+  border-radius: 999px;
   z-index: 2;
   box-shadow: 0 2px 8px rgba(220, 38, 38, 0.3);
 }
+
+.discountBadge span { font-size: 0.8rem; letter-spacing: 0; }
 
 .inactiveBadge {
   position: absolute;
@@ -155,6 +163,7 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-width: 0;
   padding: 20px;
   gap: 12px;
 }

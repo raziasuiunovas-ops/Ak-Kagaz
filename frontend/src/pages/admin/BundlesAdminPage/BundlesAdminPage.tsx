@@ -1,6 +1,6 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Check, Eye, Package, Plus, Search } from 'lucide-react';
+import { ArrowRight, BadgePercent, Check, Eye, Package, Plus, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Bundle, BundleType, Product } from '@/types';
 import { apiClient } from '@/services/api';
@@ -19,11 +19,12 @@ interface BundleDraft {
   nameKy: string;
   descriptionRu: string;
   descriptionKy: string;
+  discountPercent: number;
   quantities: Record<string, number>;
 }
 
 const emptyDraft: BundleDraft = {
-  slug: '', type: 'SCHOOL_KIT', nameRu: '', nameKy: '', descriptionRu: '', descriptionKy: '', quantities: {},
+  slug: '', type: 'SCHOOL_KIT', nameRu: '', nameKy: '', descriptionRu: '', descriptionKy: '', discountPercent: 0, quantities: {},
 };
 
 const bundleTypeLabels: Record<BundleType, string> = {
@@ -59,7 +60,9 @@ export function BundlesAdminPage() {
   const [slugTouched, setSlugTouched] = useState(false);
   const [productSearch, setProductSearch] = useState('');
   const [draft, setDraft] = useState<BundleDraft>(emptyDraft);
+  const [discountDrafts, setDiscountDrafts] = useState<Record<string, string>>({});
   const [errorMessage, setErrorMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
   const bundles = useQuery({
     queryKey: ['admin', 'bundles'],
@@ -90,7 +93,7 @@ export function BundlesAdminPage() {
         slug: value.slug,
         type: value.type,
         imageUrl: cover,
-        discountPercent: 0,
+        discountPercent: value.discountPercent,
         isActive: true,
         sortOrder: bundles.data?.meta.total ?? 0,
         translations: [
@@ -105,6 +108,7 @@ export function BundlesAdminPage() {
       setSlugTouched(false);
       setIsCreating(false);
       setErrorMessage('');
+      setSuccessMessage('Набор опубликован. Скидка применяется только к этому набору.');
       await queryClient.invalidateQueries({ queryKey: ['admin', 'bundles'] });
       await queryClient.invalidateQueries({ queryKey: ['bundles'] });
     },
@@ -119,6 +123,18 @@ export function BundlesAdminPage() {
       await queryClient.invalidateQueries({ queryKey: ['bundles'] });
     },
     onError: (error) => setErrorMessage(error.message || 'Не удалось изменить публикацию.'),
+  });
+
+  const updateBundleDiscount = useMutation({
+    mutationFn: ({ bundleId, discountPercent }: { bundleId: string; discountPercent: number }) =>
+      apiClient.put(`/bundles/${bundleId}`, { discountPercent }),
+    onSuccess: async () => {
+      setErrorMessage('');
+      setSuccessMessage('Скидка на набор обновлена. В каталоге и на главной останется в секции наборов.');
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'bundles'] });
+      await queryClient.invalidateQueries({ queryKey: ['bundles'] });
+    },
+    onError: (error) => setErrorMessage(error.message || 'Не удалось изменить скидку на набор.'),
   });
 
   const allBundles = bundles.data?.data ?? [];
@@ -161,6 +177,19 @@ export function BundlesAdminPage() {
     createBundle.mutate(draft);
   };
 
+  const saveBundleDiscount = (bundle: Bundle) => {
+    const rawValue = discountDrafts[bundle.id] ?? String(bundle.discountPercentage);
+    const discountPercent = Number(rawValue);
+    if (!Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100) {
+      setErrorMessage('Укажите скидку от 0 до 100%. Чтобы отключить акцию, установите 0%.');
+      setSuccessMessage('');
+      return;
+    }
+    setErrorMessage('');
+    setSuccessMessage('');
+    updateBundleDiscount.mutate({ bundleId: bundle.id, discountPercent });
+  };
+
   return (
     <div className={styles.page}>
       <div className={styles.heading}>
@@ -180,6 +209,7 @@ export function BundlesAdminPage() {
       </div>
 
       {errorMessage && <div className={styles.error} role="alert">{errorMessage}</div>}
+      {successMessage && <div className={styles.success} role="status">{successMessage}</div>}
       {bundles.error && <div className={styles.error} role="alert">Не удалось загрузить наборы: {bundles.error.message}</div>}
 
       {isCreating && (
@@ -210,6 +240,11 @@ export function BundlesAdminPage() {
               <select value={draft.type} onChange={(event) => updateDraft('type', event.target.value as BundleType)}>
                 {Object.entries(bundleTypeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
+            </label>
+            <label className={styles.field}>
+              <span>Скидка на набор, %</span>
+              <input type="number" min={0} max={100} step={1} value={draft.discountPercent} onChange={(event) => updateDraft('discountPercent', Math.min(100, Math.max(0, Number(event.target.value) || 0)))} />
+              <small>0% — без акции. Скидка действует на набор и не добавляет его в акции товаров.</small>
             </label>
             <label className={`${styles.field} ${styles.fullWidth}`}>
               <span>Описание на русском</span>
@@ -277,7 +312,7 @@ export function BundlesAdminPage() {
           )}
 
           <div className={styles.formActions}>
-            <span className={styles.muted}>Скидка не применяется автоматически — можно опубликовать по текущим ценам.</span>
+            <span className={styles.muted}>{draft.discountPercent > 0 ? `Для покупателей будет показана скидка ${draft.discountPercent}% с новой и прежней ценой.` : 'Без скидки набор будет опубликован по текущим ценам.'}</span>
             <button className={styles.primaryButton} type="submit" disabled={createBundle.isPending || products.isLoading}>
               {createBundle.isPending ? 'Сохраняю…' : 'Сохранить и опубликовать'} <ArrowRight size={17} />
             </button>
@@ -298,7 +333,12 @@ export function BundlesAdminPage() {
                 {bundle.imageUrl ? <img className={styles.bundleImage} src={bundle.imageUrl} alt="" loading="lazy" /> : <div className={styles.bundleImagePlaceholder}><Package size={24} /></div>}
                 <div className={styles.bundleInfo}>
                   <strong>{bundleName(bundle)}</strong>
-                  <span>{bundleTypeLabels[bundle.type] ?? bundle.type} · {bundle.items.length} товаров · {money.format(bundle.finalPrice)} сом</span>
+                  <span>{bundleTypeLabels[bundle.type] ?? bundle.type} · {bundle.items.length} товаров</span>
+                  <span className={styles.bundlePrices}>{bundle.discountPercentage > 0 && <del>{money.format(bundle.totalPrice)} сом</del>}<strong>{money.format(bundle.finalPrice)} сом</strong>{bundle.discountPercentage > 0 && <em>Акция −{Math.round(bundle.discountPercentage)}%</em>}</span>
+                </div>
+                <div className={styles.discountEditor}>
+                  <label><BadgePercent size={16} /><span className={styles.visuallyHidden}>Скидка на набор {bundleName(bundle)}, в процентах</span><input type="number" min={0} max={100} step={1} value={discountDrafts[bundle.id] ?? String(Math.round(bundle.discountPercentage))} onChange={(event) => setDiscountDrafts((current) => ({ ...current, [bundle.id]: event.target.value }))} /></label>
+                  <button className={styles.discountSaveButton} type="button" disabled={updateBundleDiscount.isPending} onClick={() => saveBundleDiscount(bundle)}>{updateBundleDiscount.isPending ? 'Сохраняю…' : 'Сохранить скидку'}</button>
                 </div>
                 <span className={`${styles.status} ${bundle.isActive ? styles.statusActive : styles.statusInactive}`}>{bundle.isActive ? 'Опубликован' : 'Скрыт'}</span>
                 {bundle.isActive && <Link className={styles.previewLink} to={`/bundles/${bundle.slug}`} target="_blank" rel="noreferrer"><Eye size={17} /> Открыть</Link>}

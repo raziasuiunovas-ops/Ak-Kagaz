@@ -132,20 +132,18 @@ export function BundleDetailPage() {
           </div>
 
           <div className={styles.infoSection}>
+            <span className={styles.bundleEyebrow}>{locale === 'ru' ? `ГОТОВЫЙ НАБОР · ${bundle.items.length} ТОВАРОВ` : `ДАЯР ТОПТОМ · ${bundle.items.length} ТОВАР`}</span>
             <div className={styles.header}>
               <h1 className={styles.title}>{translation?.name || 'Bundle'}</h1>
-              {discount > 0 && <div className={styles.discountBadge}>-{discount}%</div>}
+              {discount > 0 && <div className={styles.discountBadge}>{locale === 'ru' ? 'АКЦИЯ' : 'АКЦИЯ'} <span>−{discount}%</span></div>}
             </div>
 
-            {translation?.description && (
-              <p className={styles.description}>{translation.description}</p>
-            )}
-
             <div className={styles.priceBox}>
-              {discount > 0 && (
-                <div className={styles.oldPrice}>{displayTotal.toLocaleString()} сом</div>
-              )}
-              <div className={styles.price}>{displayFinal.toLocaleString()} сом</div>
+              <span className={styles.priceLabel}>{locale === 'ru' ? 'Цена набора' : 'Топтомдун баасы'}</span>
+              <div className={styles.priceRow}>
+                {discount > 0 && <div className={styles.oldPrice}>{displayTotal.toLocaleString()} сом</div>}
+                <div className={styles.price}>{displayFinal.toLocaleString()} сом</div>
+              </div>
               {discount > 0 && (
                 <div className={styles.savings}>
                   {locale === 'ru' ? 'Вы экономите' : 'Үнөмдөө'}: {(displayTotal - displayFinal).toLocaleString()} сом

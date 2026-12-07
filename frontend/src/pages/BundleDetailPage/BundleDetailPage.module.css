@@ -1,6 +1,6 @@
 .page {
   min-height: calc(100vh - 200px);
-  padding: 32px 0 64px;
+  padding: clamp(40px, 5vw, 64px) 0 clamp(56px, 7vw, 88px);
 }
 
 .backBtn {
@@ -31,17 +31,19 @@
 
 .content {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 4vw, 56px);
   align-items: start;
 }
 
 .imageSection {
   position: sticky;
-  top: 32px;
+  top: 24px;
   overflow: hidden;
-  border-radius: 20px;
-  background: var(--color-gray-50);
+  border: 1px solid var(--color-gray-200);
+  border-radius: 22px;
+  background: var(--color-white);
+  box-shadow: 0 12px 34px rgba(17, 36, 52, 0.09);
 }
 
 .bundlePreview {
@@ -52,11 +54,10 @@
 
 .image {
   width: 100%;
-  aspect-ratio: 1 / 0.92;
+  aspect-ratio: 1 / 0.9;
   display: block;
   object-fit: cover;
-  border-radius: 20px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  border-radius: inherit;
 }
 
 .previewTile {
@@ -97,7 +98,20 @@
 .infoSection {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  min-width: 0;
+  gap: 18px;
+  padding: clamp(1rem, 2.4vw, 1.65rem);
+  border: 1px solid var(--color-gray-200);
+  border-radius: 20px;
+  background: var(--color-white);
+  box-shadow: 0 8px 26px rgba(17, 36, 52, 0.055);
+}
+
+.bundleEyebrow {
+  color: var(--color-text-secondary);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
 }
 
 .header {
@@ -116,14 +130,20 @@
 }
 
 .discountBadge {
-  padding: 8px 16px;
-  background: var(--color-error);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.48rem 0.72rem;
+  background: linear-gradient(135deg, #e55604, #c64224);
   color: white;
-  font-size: 16px;
-  font-weight: 700;
-  border-radius: 10px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border-radius: 999px;
   flex-shrink: 0;
 }
+
+.discountBadge span { font-size: 0.82rem; letter-spacing: 0; }
 
 .description {
   font-size: 16px;
@@ -133,23 +153,26 @@
 }
 
 .priceBox {
-  padding: 20px;
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.1rem 1.15rem;
   background: var(--color-gray-50);
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 14px;
 }
 
+.priceLabel { color: var(--color-text-secondary); font-size: 0.75rem; font-weight: 650; }
+.priceRow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.65rem 0.9rem; }
+
 .oldPrice {
-  font-size: 18px;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--color-text-secondary);
   text-decoration: line-through;
 }
 
 .price {
-  font-size: 36px;
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
   font-weight: 900;
   color: var(--color-primary);
 }
@@ -161,31 +184,31 @@
 }
 
 .itemsSection {
-  padding: 24px;
+  padding: 1.1rem;
   background: var(--color-white);
-  border: 2px solid var(--color-gray-200);
-  border-radius: 16px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 14px;
 }
 
 .itemsTitle {
   font-size: 20px;
   font-weight: 700;
   color: var(--color-text-primary);
-  margin: 0 0 20px;
+  margin: 0 0 0.8rem;
 }
 
 .items {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 .item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px;
+  gap: 12px;
+  padding: 10px;
   background: var(--color-gray-50);
   border-radius: 12px;
 }
@@ -333,7 +356,7 @@
 /* Responsive */
 @media (max-width: 1024px) {
   .content {
-    gap: 32px;
+    gap: 24px;
   }
 
   .title {
@@ -347,7 +370,7 @@
 
 @media (max-width: 768px) {
   .page {
-    padding: 24px 0 48px;
+    padding: 28px 0 52px;
   }
 
   .content {
@@ -359,12 +382,10 @@
     position: static;
   }
 
+  .infoSection { padding: 1rem; }
+
   .title {
     font-size: 24px;
-  }
-
-  .description {
-    font-size: 15px;
   }
 
   .price {
@@ -372,7 +393,7 @@
   }
 
   .priceBox {
-    padding: 16px;
+    padding: 0.9rem;
   }
 
   .itemsSection {
@@ -410,6 +431,18 @@
     height: 80px;
   }
 }
+
+[data-theme="dark"] .imageSection,
+[data-theme="dark"] .infoSection,
+[data-theme="dark"] .itemsSection {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .priceBox,
+[data-theme="dark"] .item { border-color: var(--color-border); background: var(--color-surface-muted); }
+[data-theme="dark"] .backBtn { border-color: var(--color-border); background: var(--color-surface); }
 
 [data-theme="dark"] .addToCartError {
   border-color: #7f1d1d;

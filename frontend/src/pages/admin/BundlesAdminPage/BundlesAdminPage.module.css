@@ -16,6 +16,7 @@
 .primaryButton:disabled,.secondaryButton:disabled { opacity: 0.6; cursor: wait; }
 
 .error { margin: 0 0 1rem; padding: 0.85rem 1rem; border: 1px solid #fecaca; border-radius: 0.7rem; background: #fff1f1; color: #991b1b; }
+.success { margin: 0 0 1rem; padding: 0.85rem 1rem; border: 1px solid #bbf7d0; border-radius: 0.7rem; background: #f0fdf4; color: #166534; }
 .form,.listSection { min-width: 0; margin-bottom: 1.4rem; padding: clamp(1rem, 2vw, 1.5rem); border: 1px solid var(--color-border, #e1e6ed); border-radius: 1rem; background: var(--color-surface, #fff); }
 .formHeading,.productsHeader,.listHeading { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
 .formHeading { margin-bottom: 1.2rem; }
@@ -31,6 +32,7 @@
 }
 .field textarea { resize: vertical; }
 .field input:focus,.field textarea:focus,.field select:focus,.searchForm input:focus { outline: 2px solid rgba(38,87,124,0.2); border-color: #26577c; }
+.field small { color: var(--color-text-secondary, #718096); font-size: 0.74rem; font-weight: 400; line-height: 1.45; }
 .productsHeader { align-items: center; margin: 1.5rem 0 0.8rem; }
 .searchForm { display: flex; align-items: center; gap: 0.55rem; width: min(22rem, 46vw); padding-left: 0.7rem; border: 1px solid var(--color-border, #d1d8e2); border-radius: 0.6rem; color: var(--color-text-secondary, #64748b); }
 .searchForm input { padding: 0.65rem 0.65rem 0.65rem 0; border: 0; outline: 0; background: transparent; }
@@ -62,6 +64,17 @@
 .bundleInfo { display: grid; min-width: 0; flex: 1; gap: 0.25rem; }
 .bundleInfo strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bundleInfo span { color: var(--color-text-secondary, #64748b); font-size: 0.8rem; }
+.bundlePrices { display: flex; align-items: center; flex-wrap: wrap; gap: 0.45rem; }
+.bundlePrices del { color: var(--color-text-secondary, #8792a1); font-size: 0.75rem; }
+.bundlePrices strong { color: var(--color-text-primary, #26374b); font-size: 0.82rem; }
+.bundlePrices em { padding: 0.18rem 0.42rem; border-radius: 999px; background: #fff0e9; color: #bb4c1b; font-size: 0.66rem; font-style: normal; font-weight: 800; }
+.discountEditor { display: flex; flex: 0 0 auto; flex-direction: column; gap: 0.35rem; width: 10.8rem; }
+.discountEditor label { display: flex; align-items: center; gap: 0.4rem; color: #c45019; }
+.discountEditor input { width: 100%; min-width: 0; height: 2.15rem; padding: 0.38rem 0.5rem; border: 1px solid var(--color-border, #d3dce5); border-radius: 0.5rem; background: var(--color-surface, #fff); color: var(--color-text-primary, #172033); font: inherit; font-size: 0.8rem; }
+.discountEditor input:focus { border-color: #e55604; outline: 2px solid rgba(229, 86, 4, 0.15); }
+.discountSaveButton { min-height: 2rem; padding: 0.35rem 0.55rem; border: 1px solid #c8d9e5; border-radius: 0.48rem; background: var(--color-surface, #fff); color: #26577c; font: inherit; font-size: 0.68rem; font-weight: 750; cursor: pointer; white-space: nowrap; }
+.discountSaveButton:hover:not(:disabled) { border-color: #26577c; background: #f0f6fa; }
+.discountSaveButton:disabled { opacity: 0.55; cursor: wait; }
 .status { display: inline-flex; padding: 0.32rem 0.62rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
 .statusActive { background: #dcfce7; color: #166534; }
 .statusInactive { background: #e2e8f0; color: #475569; }
@@ -71,15 +84,19 @@
 .emptyState span { max-width: 28rem; font-size: 0.88rem; line-height: 1.5; }
 
 [data-theme='dark'] .error { border-color: #7f1d1d; background: #3b1717; color: #fecaca; }
+[data-theme='dark'] .success { border-color: #166534; background: rgba(22,101,52,0.24); color: #bbf7d0; }
 [data-theme='dark'] .draftBadge { background: rgba(38,87,124,0.3); color: #c4e4f4; }
 [data-theme='dark'] .statusActive { background: rgba(22,101,52,0.35); color: #bbf7d0; }
 [data-theme='dark'] .statusInactive { background: rgba(71,85,105,0.35); color: #cbd5e1; }
 [data-theme='dark'] .previewLink { color: #9bd4f2; }
+[data-theme='dark'] .bundlePrices em { background: rgba(229,86,4,0.2); color: #ffb487; }
+[data-theme='dark'] .discountEditor input,[data-theme='dark'] .discountSaveButton { border-color: #465d70; background: #223645; color: #e8f0f5; }
 
 @media (max-width: 1000px) {
   .bundleRow { flex-wrap: wrap; }
   .bundleInfo { flex-basis: calc(100% - 5rem); }
   .status { margin-left: 4.35rem; }
+  .discountEditor { margin-left: 4.35rem; width: min(18rem, calc(100% - 4.35rem)); }
 }
 @media (max-width: 700px) {
   .heading { align-items: stretch; flex-direction: column; }
@@ -95,4 +112,5 @@
   .bundleInfo { flex-basis: calc(100% - 4.5rem); }
   .status { margin-left: 0; }
   .previewLink { margin-left: 0.25rem; }
+  .discountEditor { width: 100%; margin-left: 0; }
 }

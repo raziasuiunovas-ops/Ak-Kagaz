@@ -48,7 +48,7 @@ export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, variant =
         )}
 
         {discount > 0 && (
-          <div className={styles.discountBadge}>-{discount}%</div>
+          <div className={styles.discountBadge}>{locale === 'ru' ? 'АКЦИЯ' : 'АКЦИЯ'} <span>−{discount}%</span></div>
         )}
 
         {!bundle.isActive && (
@@ -65,10 +65,6 @@ export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, variant =
             {itemsCount} {locale === 'ru' ? 'товаров' : 'товар'}
           </div>
         </div>
-
-        {translation?.description && (
-          <p className={styles.description}>{translation.description}</p>
-        )}
 
         <div className={styles.footer}>
           <div className={styles.priceContainer}>

@@ -1,177 +1,176 @@
-﻿import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Edit3, Globe2, Search, Share2, X } from 'lucide-react';
 import { settingsApi, type StoreSetting } from '@/services/settings.api';
 import { useToast } from '@/contexts/ToastContext';
 import styles from './SettingsPage.module.css';
+
+const settingNames: Record<string, string> = {
+  'site.address': 'Адрес магазина',
+  'site.description.ru': 'Описание сайта на русском',
+  'site.description.ky': 'Описание сайта на кыргызском',
+  'site.email': 'Электронная почта',
+  'site.latitude': 'Широта магазина',
+  'site.longitude': 'Долгота магазина',
+  'site.working_hours': 'Часы работы',
+  'site.map.zoom': 'Масштаб карты',
+  'site.phone': 'Телефон магазина',
+  'site.phone.1': 'Основной телефон',
+  'site.phone.2': 'Дополнительный телефон',
+  'site.phone.3': 'Дополнительный телефон',
+  'social.instagram': 'Instagram',
+  'social.whatsapp': 'WhatsApp',
+  'social.2gis': 'Ссылка на 2ГИС',
+};
+
+const settingHints: Record<string, string> = {
+  'site.address': 'Физический адрес магазина',
+  'site.description.ru': 'Текст, который показывается на русском языке',
+  'site.description.ky': 'Текст, который показывается на кыргызском языке',
+  'site.email': 'Адрес электронной почты для связи с покупателями',
+  'site.latitude': 'Координата магазина на карте',
+  'site.longitude': 'Координата магазина на карте',
+  'site.working_hours': 'График работы магазина',
+  'site.map.zoom': 'Масштаб карты в блоке контактов',
+};
+
+const wordLabels: Record<string, string> = {
+  address: 'Адрес', description: 'Описание', email: 'Электронная почта', latitude: 'Широта',
+  longitude: 'Долгота', phone: 'Телефон', working_hours: 'Часы работы', working: 'Часы работы',
+  hours: 'Часы работы', map: 'Карта', zoom: 'Масштаб', instagram: 'Instagram',
+  whatsapp: 'WhatsApp', '2gis': '2ГИС', facebook: 'Facebook', youtube: 'YouTube',
+  telegram: 'Telegram', tiktok: 'TikTok', ru: 'русский', ky: 'кыргызский',
+};
+
+function readableSettingName(key: string) {
+  if (settingNames[key]) return settingNames[key];
+  const withoutPrefix = key.replace(/^(site|social)\./, '');
+  return withoutPrefix.split(/[._-]+/).filter(Boolean).map((part) => wordLabels[part] ?? part.charAt(0).toLocaleUpperCase('ru-KG') + part.slice(1)).join(' · ');
+}
+
+function readableSettingHint(setting: StoreSetting) {
+  if (settingHints[setting.key]) return settingHints[setting.key];
+  if (setting.description) return setting.description;
+  return setting.key.startsWith('social.') ? 'Ссылка на страницу магазина в социальной сети' : 'Значение используется на страницах сайта';
+}
+
+function settingKind(key: string) {
+  if (key.includes('description')) return 'textarea';
+  if (key.includes('email')) return 'email';
+  if (key.includes('phone')) return 'tel';
+  if (key.includes('latitude') || key.includes('longitude') || key.endsWith('.zoom')) return 'number';
+  return 'text';
+}
+
+function SettingsGroup({
+  title, description, icon: Icon, settings, editingKey, editValue, pending, onEdit, onChange, onSave, onCancel,
+}: {
+  title: string;
+  description: string;
+  icon: typeof Globe2;
+  settings: StoreSetting[];
+  editingKey: string | null;
+  editValue: string;
+  pending: boolean;
+  onEdit: (setting: StoreSetting) => void;
+  onChange: (value: string) => void;
+  onSave: (key: string) => void;
+  onCancel: () => void;
+}) {
+  return (
+    <section className={styles.section}>
+      <div className={styles.sectionHeading}>
+        <span className={styles.sectionIcon}><Icon size={19} /></span>
+        <div><h2 className={styles.sectionTitle}>{title}</h2><p className={styles.sectionDescription}>{description}</p></div>
+        <span className={styles.sectionCount}>{settings.length}</span>
+      </div>
+      {!settings.length ? <div className={styles.groupEmpty}>В этой группе пока нет настроек.</div> : (
+        <div className={styles.settingsList}>
+          {settings.map((setting) => {
+            const isEditing = editingKey === setting.key;
+            const kind = settingKind(setting.key);
+            return (
+              <article key={setting.key} className={`${styles.settingItem} ${isEditing ? styles.settingItemEditing : ''}`}>
+                <div className={styles.settingInfo}>
+                  <h3 className={styles.settingName}>{readableSettingName(setting.key)}</h3>
+                  <p className={styles.settingDescription}>{readableSettingHint(setting)}</p>
+                </div>
+                {isEditing ? (
+                  <div className={styles.editForm}>
+                    {kind === 'textarea' ? (
+                      <textarea rows={4} value={editValue} onChange={(event) => onChange(event.target.value)} className={styles.input} autoFocus aria-label={readableSettingName(setting.key)} />
+                    ) : (
+                      <input type={kind} step={kind === 'number' ? 'any' : undefined} value={editValue} onChange={(event) => onChange(event.target.value)} className={styles.input} autoFocus aria-label={readableSettingName(setting.key)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); onSave(setting.key); } }} />
+                    )}
+                    <div className={styles.editActions}>
+                      <button type="button" onClick={() => onSave(setting.key)} className={styles.saveBtn} disabled={pending}>{pending ? 'Сохраняю…' : 'Сохранить'}</button>
+                      <button type="button" onClick={onCancel} className={styles.cancelBtn} disabled={pending}><X size={15} /> Отмена</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className={styles.valueDisplay}>
+                    <span className={`${styles.value} ${!setting.value ? styles.emptyValue : ''}`}>{setting.value || 'Не задано'}</span>
+                    <button type="button" onClick={() => onEdit(setting)} className={styles.editBtn}><Edit3 size={16} /> Изменить</button>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
 
 export function SettingsPage() {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
-
-  const { data: settings, isLoading } = useQuery({
-    queryKey: ['settings', 'all'],
-    queryFn: settingsApi.getAll,
-  });
+  const [search, setSearch] = useState('');
+  const { data: settings, isLoading, error, refetch } = useQuery({ queryKey: ['settings', 'all'], queryFn: settingsApi.getAll });
 
   const updateMutation = useMutation({
-    mutationFn: ({ key, value }: { key: string; value: string }) =>
-      settingsApi.update(key, value),
+    mutationFn: ({ key, value }: { key: string; value: string }) => settingsApi.update(key, value),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['settings'] });
+      void queryClient.invalidateQueries({ queryKey: ['settings'] });
       showToast({ type: 'success', message: 'Настройка обновлена' });
       setEditingKey(null);
       setEditValue('');
     },
-    onError: () => {
-      showToast({ type: 'error', message: 'Ошибка при обновлении настройки' });
-    },
+    onError: () => showToast({ type: 'error', message: 'Не удалось обновить настройку' }),
   });
 
-  const handleEdit = (setting: StoreSetting) => {
-    setEditingKey(setting.key);
-    setEditValue(setting.value);
-  };
+  const filteredSettings = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase('ru-KG');
+    const list = settings ?? [];
+    if (!query) return list;
+    return list.filter((setting) => `${readableSettingName(setting.key)} ${readableSettingHint(setting)} ${setting.value}`.toLocaleLowerCase('ru-KG').includes(query));
+  }, [settings, search]);
 
-  const handleSave = (key: string) => {
-    updateMutation.mutate({ key, value: editValue });
-  };
+  const contactSettings = filteredSettings.filter((setting) => setting.key.startsWith('site.'));
+  const socialSettings = filteredSettings.filter((setting) => setting.key.startsWith('social.'));
+  const handleEdit = (setting: StoreSetting) => { setEditingKey(setting.key); setEditValue(setting.value); };
+  const handleSave = (key: string) => updateMutation.mutate({ key, value: editValue });
+  const handleCancel = () => { setEditingKey(null); setEditValue(''); };
 
-  const handleCancel = () => {
-    setEditingKey(null);
-    setEditValue('');
-  };
-
-  if (isLoading) {
-    return (
-      <div className={styles.page}>
-        <h1 className={styles.title}>Настройки сайта</h1>
-        <p>Загрузка...</p>
-      </div>
-    );
-  }
-
-  const groupedSettings = {
-    contact: settings?.filter(s => s.key.startsWith('site.')) || [],
-    social: settings?.filter(s => s.key.startsWith('social.')) || [],
-  };
+  if (isLoading) return <main className={styles.page}><h1 className={styles.title}>Настройки сайта</h1><div className={styles.loading}>Загружаю настройки…</div></main>;
+  if (error) return <main className={styles.page}><h1 className={styles.title}>Настройки сайта</h1><div className={styles.errorState}><strong>Не удалось загрузить настройки</strong><span>Проверьте подключение и попробуйте ещё раз.</span><button type="button" onClick={() => void refetch()}>Повторить</button></div></main>;
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Настройки сайта</h1>
-      
-      <div className={styles.sections}>
-        {/* Contact Information Section */}
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Контактная информация</h2>
-          <div className={styles.settingsList}>
-            {groupedSettings.contact.map((setting) => (
-              <div key={setting.key} className={styles.settingItem}>
-                <div className={styles.settingInfo}>
-                  <div className={styles.settingKey}>{setting.key}</div>
-                  {setting.description && (
-                    <div className={styles.settingDescription}>{setting.description}</div>
-                  )}
-                </div>
-                
-                {editingKey === setting.key ? (
-                  <div className={styles.editForm}>
-                    <input
-                      type="text"
-                      value={editValue}
-                      onChange={(e) => setEditValue(e.target.value)}
-                      className={styles.input}
-                      autoFocus
-                    />
-                    <div className={styles.editActions}>
-                      <button
-                        onClick={() => handleSave(setting.key)}
-                        className={styles.saveBtn}
-                        disabled={updateMutation.isPending}
-                      >
-                        Сохранить
-                      </button>
-                      <button
-                        onClick={handleCancel}
-                        className={styles.cancelBtn}
-                        disabled={updateMutation.isPending}
-                      >
-                        Отмена
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className={styles.valueDisplay}>
-                    <span className={styles.value}>{setting.value}</span>
-                    <button
-                      onClick={() => handleEdit(setting)}
-                      className={styles.editBtn}
-                    >
-                      Изменить
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Social Media Section */}
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Социальные сети</h2>
-          <div className={styles.settingsList}>
-            {groupedSettings.social.map((setting) => (
-              <div key={setting.key} className={styles.settingItem}>
-                <div className={styles.settingInfo}>
-                  <div className={styles.settingKey}>{setting.key}</div>
-                  {setting.description && (
-                    <div className={styles.settingDescription}>{setting.description}</div>
-                  )}
-                </div>
-                
-                {editingKey === setting.key ? (
-                  <div className={styles.editForm}>
-                    <input
-                      type="text"
-                      value={editValue}
-                      onChange={(e) => setEditValue(e.target.value)}
-                      className={styles.input}
-                      autoFocus
-                    />
-                    <div className={styles.editActions}>
-                      <button
-                        onClick={() => handleSave(setting.key)}
-                        className={styles.saveBtn}
-                        disabled={updateMutation.isPending}
-                      >
-                        Сохранить
-                      </button>
-                      <button
-                        onClick={handleCancel}
-                        className={styles.cancelBtn}
-                        disabled={updateMutation.isPending}
-                      >
-                        Отмена
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className={styles.valueDisplay}>
-                    <span className={styles.value}>{setting.value}</span>
-                    <button
-                      onClick={() => handleEdit(setting)}
-                      className={styles.editBtn}
-                    >
-                      Изменить
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
+    <main className={styles.page}>
+      <div className={styles.header}>
+        <div><span className={styles.eyebrow}>УПРАВЛЕНИЕ САЙТОМ</span><h1 className={styles.title}>Настройки сайта</h1><p className={styles.subtitle}>Контакты, описание магазина и ссылки на социальные сети.</p></div>
+        <label className={styles.searchBox}><Search size={18} /><span className={styles.visuallyHidden}>Поиск настроек</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Найти настройку" />{search && <button type="button" onClick={() => setSearch('')} aria-label="Очистить поиск"><X size={16} /></button>}</label>
       </div>
-    </div>
+
+      {settings?.length === 0 && <div className={styles.emptyState}>Настройки пока не добавлены.</div>}
+      {search && filteredSettings.length === 0 && <div className={styles.emptyState}>По запросу «{search}» ничего не найдено.</div>}
+
+      <div className={styles.sections}>
+        {contactSettings.length > 0 && <SettingsGroup title="Контакты и информация" description="Адрес, часы работы, координаты карты и тексты сайта" icon={Globe2} settings={contactSettings} editingKey={editingKey} editValue={editValue} pending={updateMutation.isPending} onEdit={handleEdit} onChange={setEditValue} onSave={handleSave} onCancel={handleCancel} />}
+        {socialSettings.length > 0 && <SettingsGroup title="Социальные сети" description="Ссылки, которые используются в блоках связи и подвале сайта" icon={Share2} settings={socialSettings} editingKey={editingKey} editValue={editValue} pending={updateMutation.isPending} onEdit={handleEdit} onChange={setEditValue} onSave={handleSave} onCancel={handleCancel} />}
+      </div>
+    </main>
   );
 }
