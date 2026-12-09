@@ -8,7 +8,7 @@ interface BundleCardProps {
   bundle: Bundle;
   onAddToCart?: (bundleId: string) => void;
   showQuickAdd?: boolean;
-  variant?: 'default' | 'featured';
+  variant?: 'default' | 'featured' | 'mosaic' | 'mosaicFeatured';
 }
 
 export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, variant = 'default' }: BundleCardProps) {
@@ -24,13 +24,21 @@ export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, variant =
 
   const itemsCount = bundle.items.reduce((sum, item) => sum + item.quantity, 0);
   const discount = Math.round(bundle.discountPercentage);
+  const isFeatured = variant === 'featured' || variant === 'mosaicFeatured';
+  const variantClass = variant === 'featured'
+    ? styles.featuredCard
+    : variant === 'mosaic'
+      ? styles.mosaicCard
+      : variant === 'mosaicFeatured'
+        ? `${styles.featuredCard} ${styles.mosaicFeaturedCard}`
+        : '';
   const previewImages = bundle.items
     .map((item) => item.product?.thumbnailUrl)
     .filter((image): image is string => !!image)
     .slice(0, 4);
 
   return (
-    <Link to={`/bundles/${bundle.slug}`} className={`${styles.card} ${variant === 'featured' ? styles.featuredCard : ''}`}>
+    <Link to={`/bundles/${bundle.slug}`} className={`${styles.card} ${variantClass}`}>
       <div className={styles.imageContainer}>
         {previewImages.length ? (
           <div className={styles.bundlePreview} aria-label={translation?.name || 'Bundle'}>
@@ -86,7 +94,7 @@ export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, variant =
             </button>
           )}
 
-          {variant === 'featured' && (
+          {isFeatured && (
             <span className={styles.viewBundle}>
               <span>{locale === 'ru' ? 'Смотреть набор' : 'Топтомду көрүү'}</span>
               <ArrowRight size={17} aria-hidden="true" />

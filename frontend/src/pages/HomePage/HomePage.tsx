@@ -266,8 +266,13 @@ export function HomePage() {
               </Link>
             </div>
             <div className={styles.bundlesGrid}>
-              {bundles.data.slice(0, 3).map((bundle) => (
-                <BundleCard key={bundle.id} bundle={bundle} showQuickAdd={false} variant="featured" />
+              {bundles.data.slice(0, 3).map((bundle, index) => (
+                <BundleCard
+                  key={bundle.id}
+                  bundle={bundle}
+                  showQuickAdd={false}
+                  variant={index === 0 ? 'mosaicFeatured' : 'mosaic'}
+                />
               ))}
             </div>
           </Container>

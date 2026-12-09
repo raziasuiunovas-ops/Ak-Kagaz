@@ -92,7 +92,7 @@ export function BundlesPage() {
         ) : (
           <div className={styles.grid}>
             {bundles.map((bundle) => (
-              <BundleCard key={bundle.id} bundle={bundle} />
+              <BundleCard key={bundle.id} bundle={bundle} variant="mosaic" />
             ))}
           </div>
         )}
