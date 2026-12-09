@@ -74,6 +74,8 @@
 .reviewCard {
   background: linear-gradient(135deg, #ffffff 0%, #ADD8E6 10%, #ffffff 100%);
   padding: 2rem;
+  box-sizing: border-box;
+  min-width: 0;
   border-radius: 1.5rem;
   box-shadow: 
     0 4px 6px rgba(38, 87, 124, 0.08),
@@ -199,7 +201,11 @@
   display: flex;
   gap: 0.25rem;
   font-size: 1.375rem;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
+
+.stars > span { flex: 0 0 auto; }
 
 .starFilled {
   color: #fbbf24;
@@ -440,11 +446,13 @@
 
   .carouselWrapper {
     gap: 0.75rem;
+    min-width: 0;
   }
 
   /* Mobile: show only center card */
   .carousel {
     grid-template-columns: 1fr;
+    min-width: 0;
   }
 
   .reviewCard.sideCard {
@@ -456,10 +464,20 @@
   }
 
   .reviewHeader {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 1rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.625rem;
     margin-bottom: 1rem;
+  }
+
+  .authorInfo { width: 100%; min-width: 0; }
+
+  .stars {
+    align-self: flex-end;
+    width: max-content;
+    max-width: 100%;
+    gap: 0.2rem;
+    line-height: 1;
   }
 
   /* Переключатели ВИДИМЫ на мобильных */
