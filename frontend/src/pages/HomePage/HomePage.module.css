@@ -9,13 +9,13 @@
 .bundlesSection {
   position: relative;
   isolation: isolate;
-  padding: clamp(3.25rem, 6vw, 5rem) 0;
+  padding: clamp(3.25rem, 6vw, 5rem) 0 clamp(5rem, 8vw, 7rem);
   border-top: 1px solid rgba(38, 87, 124, 0.12);
   border-bottom: 1px solid rgba(38, 87, 124, 0.12);
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(229, 86, 4, 0.11), transparent 38%),
-    radial-gradient(ellipse at 0% 100%, rgba(38, 87, 124, 0.08), transparent 42%),
-    linear-gradient(135deg, #f7fafc 0%, #fffaf4 100%);
+    radial-gradient(ellipse at 92% 0%, rgba(229, 86, 4, 0.12), transparent 36%),
+    radial-gradient(ellipse at 0% 100%, rgba(38, 87, 124, 0.06), transparent 42%),
+    linear-gradient(135deg, #f7f8f8 0%, #fff4e9 100%);
 }
 
 .bundlesHeader {
@@ -111,7 +111,7 @@
 }
 
 @media (max-width: 620px) {
-  .bundlesSection { padding: 2.5rem 0; }
+  .bundlesSection { padding: 2.5rem 0 4rem; }
   .bundlesHeader { align-items: flex-start; flex-direction: column; gap: 1rem; }
   .bundlesGrid { grid-template-columns: 1fr; }
   .bundlesLink { align-self: flex-start; }

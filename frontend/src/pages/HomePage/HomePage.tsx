@@ -271,6 +271,7 @@ export function HomePage() {
                   key={bundle.id}
                   bundle={bundle}
                   showQuickAdd={false}
+                  showIncludedProducts
                   variant="mosaic"
                 />
               ))}

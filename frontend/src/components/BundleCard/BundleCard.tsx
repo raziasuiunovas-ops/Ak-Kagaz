@@ -8,10 +8,11 @@ interface BundleCardProps {
   bundle: Bundle;
   onAddToCart?: (bundleId: string) => void;
   showQuickAdd?: boolean;
+  showIncludedProducts?: boolean;
   variant?: 'default' | 'featured' | 'mosaic' | 'mosaicFeatured';
 }
 
-export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, variant = 'default' }: BundleCardProps) {
+export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, showIncludedProducts = false, variant = 'default' }: BundleCardProps) {
   const { locale, t } = useLocale();
 
   const translation = bundle.translations.find((tr) => tr.locale === locale) || bundle.translations[0];
@@ -38,7 +39,7 @@ export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, variant =
     .slice(0, 4);
 
   return (
-    <Link to={`/bundles/${bundle.slug}`} className={`${styles.card} ${variantClass}`}>
+    <Link to={`/bundles/${bundle.slug}`} className={`${styles.card} ${variantClass} ${showIncludedProducts ? styles.withIncludedProducts : ''}`}>
       <div className={styles.imageContainer}>
         {previewImages.length ? (
           <div className={styles.bundlePreview} aria-label={translation?.name || 'Bundle'}>
@@ -73,6 +74,33 @@ export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, variant =
             {itemsCount} {locale === 'ru' ? 'товаров' : 'товар'}
           </div>
         </div>
+
+        {showIncludedProducts && bundle.items.length > 0 && (
+          <div className={styles.includedProducts} role="list" aria-label={locale === 'ru' ? 'Товары в наборе' : 'Топтомдогу товарлар'}>
+            {bundle.items
+              .slice()
+              .sort((first, second) => first.sortOrder - second.sortOrder)
+              .map((item) => {
+                const product = item.product;
+                if (!product) return null;
+
+                const productTranslation = product.translations.find((itemTranslation) => itemTranslation.locale === locale)
+                  || product.translations[0];
+                const productName = productTranslation?.name || product.slug;
+                const productImage = product.thumbnailUrl
+                  || [...(product.images ?? [])].sort((first, second) => first.sortOrder - second.sortOrder)[0]?.url;
+
+                return (
+                  <span className={styles.includedProduct} key={item.id} role="listitem" title={`${productName} × ${item.quantity}`}>
+                    <span className={styles.includedProductImage}>
+                      {productImage ? <img src={productImage} alt="" loading="lazy" /> : <Package aria-hidden="true" />}
+                    </span>
+                    <span className={styles.includedProductName}>{productName}</span>
+                  </span>
+                );
+              })}
+          </div>
+        )}
 
         <div className={styles.footer}>
           <div className={styles.priceContainer}>
