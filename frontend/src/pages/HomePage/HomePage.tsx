@@ -266,12 +266,12 @@ export function HomePage() {
               </Link>
             </div>
             <div className={styles.bundlesGrid}>
-              {bundles.data.slice(0, 3).map((bundle, index) => (
+              {bundles.data.slice(0, 3).map((bundle) => (
                 <BundleCard
                   key={bundle.id}
                   bundle={bundle}
                   showQuickAdd={false}
-                  variant={index === 0 ? 'mosaicFeatured' : 'mosaic'}
+                  variant="mosaic"
                 />
               ))}
             </div>

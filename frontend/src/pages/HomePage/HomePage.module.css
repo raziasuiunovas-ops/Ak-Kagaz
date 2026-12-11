@@ -92,9 +92,6 @@
   align-items: stretch;
 }
 
-.bundlesGrid > :first-child { grid-column: 1 / -1; }
-.bundlesGrid > :nth-child(2):last-child { grid-column: 1 / -1; }
-
 [data-theme='dark'] .bundlesSection {
   border-color: rgba(173, 216, 230, 0.14);
   background:
@@ -117,8 +114,6 @@
   .bundlesSection { padding: 2.5rem 0; }
   .bundlesHeader { align-items: flex-start; flex-direction: column; gap: 1rem; }
   .bundlesGrid { grid-template-columns: 1fr; }
-  .bundlesGrid > :first-child,
-  .bundlesGrid > :nth-child(2):last-child { grid-column: auto; }
   .bundlesLink { align-self: flex-start; }
 }
 
