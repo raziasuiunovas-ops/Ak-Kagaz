@@ -9,10 +9,11 @@ interface BundleCardProps {
   onAddToCart?: (bundleId: string) => void;
   showQuickAdd?: boolean;
   showIncludedProducts?: boolean;
+  showImageProductTiles?: boolean;
   variant?: 'default' | 'featured' | 'mosaic' | 'mosaicFeatured';
 }
 
-export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, showIncludedProducts = false, variant = 'default' }: BundleCardProps) {
+export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, showIncludedProducts = false, showImageProductTiles = true, variant = 'default' }: BundleCardProps) {
   const { locale, t } = useLocale();
 
   const translation = bundle.translations.find((tr) => tr.locale === locale) || bundle.translations[0];
@@ -44,7 +45,7 @@ export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, showInclu
         {previewImages.length ? (
           <div className={styles.bundlePreview} aria-label={translation?.name || 'Bundle'}>
             <img src={bundle.imageUrl || previewImages[0]} alt={translation?.name || 'Bundle'} className={styles.image} />
-            {previewImages.slice(1).map((image, index) => (
+            {showImageProductTiles && previewImages.slice(1).map((image, index) => (
               <span className={`${styles.previewTile} ${styles[`previewTile${index + 2}`]}`} key={`${image}-${index}`}>
                 <img src={image} alt="" loading="lazy" />
               </span>

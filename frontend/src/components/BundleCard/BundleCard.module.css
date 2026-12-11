@@ -507,6 +507,7 @@
   min-width: 0;
   color: var(--color-text-secondary);
   text-align: center;
+  transition: transform 0.18s ease;
 }
 
 .includedProductImage {
@@ -519,6 +520,7 @@
   border-radius: 0.7rem;
   background: #f7f9fa;
   color: #7890a1;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
 .includedProductImage img {
@@ -539,7 +541,16 @@
   line-height: 1.15;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  transition: color 0.18s ease;
 }
+
+.includedProduct:hover { transform: translateY(-2px); }
+.includedProduct:hover .includedProductImage {
+  border-color: rgba(38, 87, 124, 0.42);
+  background: #fff;
+  box-shadow: 0 5px 12px rgba(38, 87, 124, 0.12);
+}
+.includedProduct:hover .includedProductName { color: var(--color-primary); }
 
 .mosaicFeaturedCard {
   position: relative;
@@ -598,6 +609,7 @@
 [data-theme="dark"] .mosaicCard .imageContainer { background: linear-gradient(145deg, #203544, #263b40 58%, #342f38); }
 [data-theme="dark"] .mosaicFeaturedCard { border-color: rgba(173, 216, 230, 0.2); background: #14232c; }
 [data-theme="dark"] .includedProductImage { border-color: var(--color-border); background: var(--color-surface-muted); color: var(--color-text-secondary); }
+[data-theme="dark"] .includedProduct:hover .includedProductImage { border-color: rgba(173, 216, 230, 0.48); background: #203544; }
 
 @media (max-width: 600px) {
   .mosaicCard { grid-template-columns: minmax(120px, 0.7fr) minmax(0, 1.3fr); min-height: 190px; }
@@ -608,13 +620,27 @@
   .withIncludedProducts.mosaicCard .imageContainer { min-height: 250px; }
   .withIncludedProducts.mosaicCard .content { gap: 0.5rem; }
   .includedProducts { gap: 0.2rem; }
-  .includedProductImage { width: clamp(2rem, 9vw, 2.5rem); border-radius: 0.55rem; }
+  .includedProductImage { width: clamp(1.65rem, 7vw, 2.25rem); border-radius: 0.55rem; }
   .includedProductName { font-size: 0.6rem; }
   .mosaicFeaturedCard { min-height: 330px; }
   .mosaicFeaturedCard .footer { align-items: flex-start; flex-direction: column; }
 }
 
+@media (max-width: 420px) {
+  .withIncludedProducts.mosaicCard { grid-template-columns: minmax(0, 1fr); }
+  .withIncludedProducts.mosaicCard .imageContainer {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1.35 / 1;
+  }
+  .withIncludedProducts.mosaicCard .content { padding: 1rem; }
+  .withIncludedProducts .includedProductImage { width: clamp(2rem, 12vw, 2.75rem); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mosaicCard,
-  .mosaicFeaturedCard { transition: none; }
+  .mosaicFeaturedCard,
+  .includedProduct,
+  .includedProductImage,
+  .includedProductName { transition: none; }
 }

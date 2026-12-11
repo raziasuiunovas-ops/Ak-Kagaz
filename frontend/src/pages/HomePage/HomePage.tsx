@@ -272,6 +272,7 @@ export function HomePage() {
                   bundle={bundle}
                   showQuickAdd={false}
                   showIncludedProducts
+                  showImageProductTiles={false}
                   variant="mosaic"
                 />
               ))}
