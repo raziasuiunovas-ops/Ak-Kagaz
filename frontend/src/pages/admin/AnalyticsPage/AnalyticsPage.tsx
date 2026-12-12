@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, ArrowDownRight, ArrowUpRight, CalendarDays, Eye, Info, Package, RefreshCw, ShoppingCart, Truck, Wallet } from 'lucide-react';
+import { Select } from '@/components/Select';
 import { apiClient } from '@/services/api';
 import styles from './AnalyticsPage.module.css';
 
@@ -110,13 +111,21 @@ export function AnalyticsPage() {
           <p className={styles.subtitle}>Продажи, покупатели и просмотры по реальным данным магазина · {fullDateFormat.format(new Date(`${data.range.from}T12:00:00+06:00`))} — {fullDateFormat.format(new Date(`${data.range.to}T12:00:00+06:00`))}</p>
         </div>
         <div className={styles.toolbar}>
-          <label className={styles.rangeSelect}>
+          <div className={styles.rangeSelect}>
             <CalendarDays size={17} aria-hidden="true" />
-            <span className={styles.visuallyHidden}>Период аналитики</span>
-            <select value={days} onChange={(event) => setDays(Number(event.target.value))}>
-              <option value={7}>7 дней</option><option value={30}>30 дней</option><option value={90}>90 дней</option>
-            </select>
-          </label>
+            <Select
+              className={styles.rangeMenu}
+              triggerClassName={styles.rangeTrigger}
+              ariaLabel="Период аналитики"
+              value={String(days)}
+              onChange={(value) => setDays(Number(value))}
+              options={[
+                { value: '7', label: '7 дней' },
+                { value: '30', label: '30 дней' },
+                { value: '90', label: '90 дней' },
+              ]}
+            />
+          </div>
           <button className={styles.refreshButton} type="button" onClick={() => void refetch()} disabled={isFetching} aria-label="Обновить аналитику" title="Обновить аналитику">
             <RefreshCw size={17} className={isFetching ? styles.spinning : undefined} /> <span>Обновить</span>
           </button>

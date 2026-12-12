@@ -4,7 +4,10 @@
 .subtitle { margin: 0.42rem 0 0; color: var(--color-text-secondary, #64748b); font-size: 0.88rem; line-height: 1.5; }
 .toolbar { display: flex; flex: 0 0 auto; gap: 0.6rem; }
 .rangeSelect,.refreshButton,.secondaryButton { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.65rem; padding: 0.55rem 0.8rem; border: 1px solid var(--color-border, #d7dee7); border-radius: 0.7rem; background: var(--color-surface, #fff); color: var(--color-text-primary, #263547); font: inherit; font-size: 0.86rem; font-weight: 650; }
-.rangeSelect select { border: 0; outline: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.rangeMenu { width: auto; }
+.rangeTrigger { width: auto; min-height: 0; padding: 0; border: 0; border-radius: 0.35rem; background: transparent; box-shadow: none; color: inherit; font: inherit; font-size: inherit; font-weight: inherit; }
+.rangeTrigger:hover:not(:disabled) { border-color: transparent; background: transparent; }
+.rangeTrigger:focus-visible,.rangeTrigger.open { border-color: transparent; box-shadow: 0 0 0 2px rgb(38 87 124 / 18%); }
 .refreshButton,.secondaryButton { cursor: pointer; transition: border-color 160ms ease, background 160ms ease; }
 .refreshButton:hover,.secondaryButton:hover { border-color: #26577c; background: #f3f8fb; }
 .refreshButton:disabled { opacity: 0.7; cursor: wait; }

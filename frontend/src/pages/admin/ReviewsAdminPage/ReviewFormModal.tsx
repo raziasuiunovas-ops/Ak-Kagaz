@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Review } from '@/services/reviews.api';
+import { Select } from '@/components/Select';
 import styles from './ReviewFormModal.module.css';
 
 interface ReviewFormModalProps {
@@ -84,19 +85,14 @@ export function ReviewFormModal({ review, onClose, onSubmit }: ReviewFormModalPr
               <label htmlFor="source">
                 Источник <span className={styles.required}>*</span>
               </label>
-              <select
+              <Select
                 id="source"
                 value={formData.source}
-                onChange={(e) => setFormData({ ...formData, source: e.target.value })}
-                className={styles.select}
+                onChange={(value) => setFormData({ ...formData, source: value })}
+                triggerClassName={styles.select}
                 required
-              >
-                {SOURCE_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
+                options={SOURCE_OPTIONS.map((option) => ({ value: option, label: option }))}
+              />
             </div>
           </div>
 

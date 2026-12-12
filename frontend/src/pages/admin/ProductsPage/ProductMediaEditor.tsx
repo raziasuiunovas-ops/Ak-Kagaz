@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { Select } from '@/components/Select';
 import { uploadProductImage } from '@/services/product-media.api';
 import styles from './ProductMediaEditor.module.css';
 
@@ -284,15 +285,19 @@ export function ProductMediaEditor({
                     <span>Артикул варианта (SKU)</span>
                     <input required maxLength={50} pattern="[A-Z0-9_-]+" disabled={uploading} value={variant.sku} onChange={(event) => updateVariant(index, { sku: event.target.value.toUpperCase() })} placeholder="PRODUCT-VAR-01" />
                   </label>
-                  <label className={styles.field}>
+                  <div className={styles.field}>
                     <span>Фото варианта</span>
-                    <select disabled={uploading} value={variant.imageUrl ?? ''} onChange={(event) => updateVariant(index, { imageUrl: event.target.value || undefined })}>
-                      <option value="">Использовать главное фото</option>
-                      {availableVariantImages.map((url, imageIndex) => (
-                        <option key={url} value={url}>{getVariantImageLabel(url, imageIndex)}</option>
-                      ))}
-                    </select>
-                  </label>
+                    <Select
+                      disabled={uploading}
+                      ariaLabel={`Фото варианта ${index + 1}`}
+                      value={variant.imageUrl ?? ''}
+                      onChange={(value) => updateVariant(index, { imageUrl: value || undefined })}
+                      options={[
+                        { value: '', label: 'Использовать главное фото' },
+                        ...availableVariantImages.map((url, imageIndex) => ({ value: url, label: getVariantImageLabel(url, imageIndex) })),
+                      ]}
+                    />
+                  </div>
                 </div>
                 <label className={styles.activeToggle}>
                   <input type="checkbox" disabled={uploading} checked={variant.isActive} onChange={(event) => updateVariant(index, { isActive: event.target.checked })} />

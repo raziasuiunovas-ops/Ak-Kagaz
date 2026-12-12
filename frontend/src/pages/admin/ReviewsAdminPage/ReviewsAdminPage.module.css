@@ -75,17 +75,13 @@
 }
 
 .filterSelect {
-  padding: 0.5rem 1rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  cursor: pointer;
-  background: white;
+  width: min(18rem, 100%);
+  flex: 0 1 18rem;
 }
 
-.filterSelect:focus {
-  outline: none;
-  border-color: #3b82f6;
+.filterSelect > button {
+  min-height: 2.5rem;
+  font-size: 0.875rem;
 }
 
 .tableContainer {

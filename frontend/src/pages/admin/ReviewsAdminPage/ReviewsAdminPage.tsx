@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect } from 'react';
 import { StatCard } from '@/components/StatCard';
+import { Select } from '@/components/Select';
 import { reviewsApi, Review, ReviewStats } from '@/services/reviews.api';
 import { ReviewFormModal } from './ReviewFormModal';
 import styles from './ReviewsAdminPage.module.css';
@@ -219,19 +220,21 @@ export function ReviewsAdminPage() {
 
       {/* Filters */}
       <div className={styles.filters}>
-        <select
+        <Select
+          ariaLabel="Статус отзывов"
           value={filterStatus}
-          onChange={(e) => {
-            setFilterStatus(e.target.value);
+          onChange={(value) => {
+            setFilterStatus(value);
             setPage(1);
           }}
           className={styles.filterSelect}
-        >
-          <option value="">Все статусы</option>
-          <option value="PENDING">На модерации</option>
-          <option value="APPROVED">Опубликованные</option>
-          <option value="REJECTED">Отклоненные</option>
-        </select>
+          options={[
+            { value: '', label: 'Все статусы' },
+            { value: 'PENDING', label: 'На модерации' },
+            { value: 'APPROVED', label: 'Опубликованные' },
+            { value: 'REJECTED', label: 'Отклоненные' },
+          ]}
+        />
       </div>
 
       {/* Reviews Table */}

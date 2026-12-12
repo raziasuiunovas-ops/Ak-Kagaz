@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useId } from 'react';
 import { Icon } from '@/components/Icon';
 import styles from './Select.module.css';
 
@@ -17,6 +17,10 @@ interface SelectProps {
   required?: boolean;
   error?: string;
   className?: string;
+  triggerClassName?: string;
+  id?: string;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
 }
 
 export function Select({
@@ -28,9 +32,15 @@ export function Select({
   required = false,
   error,
   className = '',
+  triggerClassName = '',
+  id,
+  ariaLabel,
+  ariaLabelledBy,
 }: SelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const generatedId = useId();
+  const listboxId = `${id ?? generatedId}-listbox`;
 
   const selectedOption = options.find((opt) => opt.value === value);
   const displayText = selectedOption?.label || placeholder;
@@ -105,13 +115,14 @@ export function Select({
   return (
     <div
       ref={containerRef}
-      className={`${styles.container} ${className} ${disabled ? styles.disabled : ''} ${
+      className={`${styles.container} ${className} ${isOpen ? styles.active : ''} ${disabled ? styles.disabled : ''} ${
         error ? styles.hasError : ''
       }`}
     >
       <button
         type="button"
-        className={`${styles.trigger} ${isOpen ? styles.open : ''} ${
+        id={id}
+        className={`${styles.trigger} ${triggerClassName} ${isOpen ? styles.open : ''} ${
           !selectedOption ? styles.placeholder : ''
         }`}
         onClick={() => !disabled && setIsOpen(!isOpen)}
@@ -119,6 +130,9 @@ export function Select({
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
+        aria-controls={listboxId}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
         aria-required={required}
       >
         <span className={styles.text}>{displayText}</span>
@@ -130,7 +144,7 @@ export function Select({
       </button>
 
       {isOpen && (
-        <div className={styles.dropdown} role="listbox">
+        <div id={listboxId} className={styles.dropdown} role="listbox" aria-label={ariaLabel}>
           {options.map((option) => (
             <button
               key={option.value}

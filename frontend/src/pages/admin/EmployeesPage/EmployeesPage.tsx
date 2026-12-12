@@ -1,6 +1,7 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BadgeCheck, BriefcaseBusiness, CheckCircle2, KeyRound, Plus, Search, Shield, UserRound, Users, Warehouse, X } from 'lucide-react';
+import { Select } from '@/components/Select';
 import { StatCard } from '@/components/StatCard';
 import { apiClient } from '@/services/api';
 import { useCurrentUser } from '@/hooks';
@@ -208,7 +209,7 @@ export function EmployeesPage() {
             <label className={styles.field}><span>Имя</span><input maxLength={50} value={draft.firstName} onChange={(event) => updateDraft('firstName', event.target.value)} /></label>
             <label className={styles.field}><span>Фамилия</span><input maxLength={50} value={draft.lastName} onChange={(event) => updateDraft('lastName', event.target.value)} /></label>
             <label className={styles.field}><span>Телефон</span><input type="tel" value={draft.phone} onChange={(event) => updateDraft('phone', event.target.value)} placeholder="+996 …" /></label>
-            <label className={styles.field}><span>Роль *</span><select required value={draft.roleId} onChange={(event) => updateDraft('roleId', event.target.value)}><option value="">Выберите роль</option>{availableRoles.map((role) => <option key={role.id} value={role.id}>{role.displayNameRu || roleNames[role.name]}</option>)}</select></label>
+            <div className={styles.field}><span>Роль *</span><Select required ariaLabel="Роль сотрудника" value={draft.roleId} onChange={(value) => updateDraft('roleId', value)} options={[{ value: '', label: 'Выберите роль' }, ...availableRoles.map((role) => ({ value: role.id, label: role.displayNameRu || roleNames[role.name] }))]} /></div>
           </div>
           {roles.isError && <p className={styles.errorInline}>Не удалось загрузить роли: {roles.error.message}</p>}
           {!roles.isLoading && !roles.isError && !availableRoles.length && <p className={styles.errorInline}>В базе пока нет ролей сотрудников. Сначала проверьте начальную настройку ролей.</p>}

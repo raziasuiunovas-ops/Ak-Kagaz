@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, BadgePercent, Check, Eye, Package, Plus, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Bundle, BundleType, Product } from '@/types';
+import { Select } from '@/components/Select';
 import { apiClient } from '@/services/api';
 import { StatCard } from '@/components/StatCard';
 import styles from './BundlesAdminPage.module.css';
@@ -235,12 +236,15 @@ export function BundlesAdminPage() {
               <span>Адрес набора *</span>
               <input required value={draft.slug} onChange={(event) => { setSlugTouched(true); updateDraft('slug', makeSlug(event.target.value)); }} placeholder="school-starter" />
             </label>
-            <label className={styles.field}>
+            <div className={styles.field}>
               <span>Тип набора</span>
-              <select value={draft.type} onChange={(event) => updateDraft('type', event.target.value as BundleType)}>
-                {Object.entries(bundleTypeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </label>
+              <Select
+                value={draft.type}
+                ariaLabel="Тип набора"
+                onChange={(value) => updateDraft('type', value as BundleType)}
+                options={Object.entries(bundleTypeLabels).map(([value, label]) => ({ value, label }))}
+              />
+            </div>
             <label className={styles.field}>
               <span>Скидка на набор, %</span>
               <input type="number" min={0} max={100} step={1} value={draft.discountPercent} onChange={(event) => updateDraft('discountPercent', Math.min(100, Math.max(0, Number(event.target.value) || 0)))} />

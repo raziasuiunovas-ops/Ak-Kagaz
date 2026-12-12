@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { RefreshCw, Search } from 'lucide-react';
+import { Select } from '@/components/Select';
 import { StatCard } from '@/components/StatCard';
 import { apiClient } from '@/services/api';
 import styles from './CustomersPage.module.css';
@@ -143,23 +144,25 @@ export function CustomersPage() {
               />
               <button className={styles.searchButton} type="submit" aria-label="Найти покупателей"><Search size={18} /></button>
             </form>
-            <label className={styles.filterLabel}>
+            <div className={styles.filterLabel}>
               <span>Статус</span>
-              <select
+              <Select
                 className={styles.filterSelect}
                 value={status}
-                onChange={(event) => {
-                  setStatus(event.target.value);
+                ariaLabel="Статус покупателей"
+                onChange={(value) => {
+                  setStatus(value);
                   setPage(1);
                 }}
-              >
-                <option value="">Все статусы</option>
-                <option value="ACTIVE">Активен</option>
-                <option value="INACTIVE">Неактивен</option>
-                <option value="BLOCKED">Заблокирован</option>
-                <option value="PENDING_VERIFICATION">Ожидает подтверждения</option>
-              </select>
-            </label>
+                options={[
+                  { value: '', label: 'Все статусы' },
+                  { value: 'ACTIVE', label: 'Активен' },
+                  { value: 'INACTIVE', label: 'Неактивен' },
+                  { value: 'BLOCKED', label: 'Заблокирован' },
+                  { value: 'PENDING_VERIFICATION', label: 'Ожидает подтверждения' },
+                ]}
+              />
+            </div>
           </div>
         </div>
 

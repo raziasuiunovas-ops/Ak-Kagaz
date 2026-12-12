@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
+import { Select } from '@/components/Select';
 import { StatCard } from '@/components/StatCard';
 import { apiClient } from '@/services/api';
 import styles from './OrdersPage.module.css';
@@ -158,20 +159,22 @@ export function OrdersPage() {
             <h2 className={styles.sectionTitle} id="orders-list-title">Список заказов</h2>
             {orders.data && <span className={styles.resultCount}>Найдено: {orders.data.meta.total}</span>}
           </div>
-          <label className={styles.filterLabel}>
+          <div className={styles.filterLabel}>
             <span>Статус</span>
-            <select
+            <Select
               className={styles.filterSelect}
               value={filterStatus}
-              onChange={(event) => {
-                setFilterStatus(event.target.value);
+              ariaLabel="Статус заказов"
+              onChange={(value) => {
+                setFilterStatus(value);
                 setPage(1);
               }}
-            >
-              <option value="">Все заказы</option>
-              {statusOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </label>
+              options={[
+                { value: '', label: 'Все заказы' },
+                ...statusOptions.map(([value, label]) => ({ value, label })),
+              ]}
+            />
+          </div>
         </div>
 
         {orders.isLoading ? (

@@ -102,14 +102,13 @@
 }
 
 .filterSelect {
+  width: min(18rem, 55vw);
+  flex: 0 1 18rem;
+}
+
+.filterSelect > button {
   min-height: 2.5rem;
-  max-width: min(18rem, 55vw);
-  padding: 0.45rem 2rem 0.45rem 0.7rem;
-  border: 1px solid var(--color-border, #d1d5db);
-  border-radius: 0.55rem;
-  background: var(--color-surface, #fff);
-  color: var(--color-text-primary, #111827);
-  font: inherit;
+  padding: 0.45rem 0.65rem 0.45rem 0.7rem;
   font-size: 0.875rem;
 }
 
@@ -285,7 +284,7 @@
   .statsGrid { grid-template-columns: 1fr 1fr; gap: 0.65rem; }
   .sectionHeader { align-items: stretch; flex-direction: column; }
   .filterLabel { justify-content: space-between; }
-  .filterSelect { flex: 1; max-width: none; }
+  .filterSelect { width: auto; flex: 1; }
   .pagination { align-items: stretch; flex-direction: column; }
   .paginationButtons button { flex: 1; }
 }
