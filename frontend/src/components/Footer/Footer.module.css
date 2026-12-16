@@ -169,20 +169,25 @@
 /* Social Links */
 .socialLinks {
   display: flex;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 0.625rem;
   margin-top: 0.5rem;
 }
 
 .socialLink {
-  display: flex;
+  box-sizing: border-box;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.625rem;
-  height: 2.625rem;
-  border: 1px solid transparent;
-  border-radius: 0.7rem;
+  flex: 0 0 2.875rem;
+  width: 2.875rem;
+  height: 2.875rem;
+  padding: 0;
+  border: 1px solid rgb(15 35 50 / 8%);
+  border-radius: 0.75rem;
   color: #fff;
-  box-shadow: 0 2px 6px rgb(22 39 52 / 12%);
+  line-height: 0;
+  box-shadow: 0 2px 5px rgb(22 39 52 / 10%);
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
   text-decoration: none;
 }
@@ -192,7 +197,7 @@
 }
 
 .whatsappLink {
-  background: #25d366;
+  background: linear-gradient(145deg, #35d878, #16b85c);
 }
 
 .gisLink {
@@ -200,9 +205,9 @@
 }
 
 .socialLink:hover {
-  filter: brightness(0.94) saturate(1.08);
-  transform: translateY(-2px);
-  box-shadow: 0 5px 12px rgb(22 39 52 / 20%);
+  filter: brightness(0.97) saturate(1.05);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 9px rgb(22 39 52 / 16%);
 }
 
 .socialLink:focus-visible {
@@ -213,13 +218,13 @@
 .socialIcon {
   display: block;
   flex: 0 0 auto;
-  width: 1.3rem;
-  height: 1.3rem;
+  width: 1.375rem;
+  height: 1.375rem;
 }
 
-.instagramIcon { width: 1.3rem; height: 1.3rem; }
-.whatsappIcon { width: 1.45rem; height: 1.45rem; }
-.gisIcon { width: 1.5rem; height: 1.5rem; }
+.instagramIcon,
+.whatsappIcon,
+.gisIcon { width: 1.375rem; height: 1.375rem; }
 
 /* Bottom Section */
 .bottomSection {
@@ -403,35 +408,6 @@
   opacity: 0.8;
 }
 
-/* WhatsApp Link */
-.whatsappLink {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #25D366 !important;
-  font-weight: 500;
-  padding: 0.5rem 0.75rem;
-  margin-top: 0.5rem;
-  background: linear-gradient(135deg, rgba(37, 211, 102, 0.1) 0%, rgba(37, 211, 102, 0.05) 100%);
-  border-radius: 8px;
-  border: 1px solid rgba(37, 211, 102, 0.3);
-  transition: all 0.2s ease;
-}
-
-.whatsappLink:hover {
-  color: #128C7E !important;
-  background: linear-gradient(135deg, rgba(37, 211, 102, 0.15) 0%, rgba(37, 211, 102, 0.08) 100%);
-  border-color: rgba(37, 211, 102, 0.5);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.2);
-}
-
-.whatsappIcon {
-  width: 1.125rem;
-  height: 1.125rem;
-  flex-shrink: 0;
-}
-
 @media (max-width: 768px) {
   .topSection {
     padding-top: 1.25rem;
@@ -488,7 +464,4 @@
     font-size: 0.875rem;
   }
   
-  .whatsappLink {
-    font-size: 0.875rem;
-  }
 }

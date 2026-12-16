@@ -90,11 +90,10 @@ export function Footer() {
                     <svg
                       className={`${styles.socialIcon} ${styles.gisIcon}`}
                       viewBox="0 0 24 24"
-                      fill="currentColor"
                       xmlns="http://www.w3.org/2000/svg"
                     >
-                      <path d="M12 2.1c-3.55 0-6.42 2.87-6.42 6.42 0 4.52 6.42 13.38 6.42 13.38s6.42-8.86 6.42-13.38C18.42 4.97 15.55 2.1 12 2.1Z" fill="#0879e8" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
-                      <circle cx="12" cy="8.5" r="2.1" fill="#fff" />
+                      <path d="M12 1.5c-4.14 0-7.5 3.36-7.5 7.5 0 5.45 7.5 13.5 7.5 13.5S19.5 14.45 19.5 9c0-4.14-3.36-7.5-7.5-7.5Z" fill="#0879e8" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
+                      <circle cx="12" cy="9" r="2.5" fill="#ffd43b" />
                     </svg>
                   </a>
                 )}

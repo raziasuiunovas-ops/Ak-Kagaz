@@ -8,6 +8,11 @@
   margin-top: calc(-1.25rem + 20px);
 }
 
+.imageSource {
+  display: block;
+  width: 100%;
+}
+
 /* Back layer: keep the ribbon small and behind the stationery. */
 .ribbonLayer {
   position: absolute;
