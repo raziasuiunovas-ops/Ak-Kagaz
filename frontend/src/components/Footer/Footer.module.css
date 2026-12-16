@@ -196,7 +196,7 @@
 }
 
 .gisLink {
-  background: #16a85a;
+  background: linear-gradient(145deg, #91cb35 0 35%, #f4c526 36% 63%, #25a84a 64% 100%);
 }
 
 .socialLink:hover {
@@ -211,9 +211,15 @@
 }
 
 .socialIcon {
+  display: block;
+  flex: 0 0 auto;
   width: 1.3rem;
   height: 1.3rem;
 }
+
+.instagramIcon { width: 1.3rem; height: 1.3rem; }
+.whatsappIcon { width: 1.45rem; height: 1.45rem; }
+.gisIcon { width: 1.5rem; height: 1.5rem; }
 
 /* Bottom Section */
 .bottomSection {
