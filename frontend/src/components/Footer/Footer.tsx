@@ -44,7 +44,7 @@ export function Footer() {
                     href={settings.social.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={styles.socialLink}
+                    className={`${styles.socialLink} ${styles.instagramLink}`}
                     aria-label="Instagram AK KAGAZ"
                   >
                     <svg
@@ -64,7 +64,7 @@ export function Footer() {
                     href={settings.social.whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={styles.socialLink}
+                    className={`${styles.socialLink} ${styles.whatsappLink}`}
                     aria-label="WhatsApp AK KAGAZ"
                   >
                     <svg
@@ -84,7 +84,7 @@ export function Footer() {
                     href={settings.social['2gis']}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={styles.socialLink}
+                    className={`${styles.socialLink} ${styles.gisLink}`}
                     aria-label="2ГИС AK KAGAZ"
                   >
                     <svg
