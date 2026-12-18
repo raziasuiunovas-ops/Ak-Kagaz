@@ -15,3 +15,12 @@ export class StockAdjustmentDto {
   @IsEnum(stockAdjustmentTypes) type: keyof typeof stockAdjustmentTypes;
   @IsString() @IsOptional() reason?: string;
 }
+
+export {
+  CreateSupplierDto,
+  UpdateSupplierDto,
+  UpdateSupplierStatusDto,
+  CreateSupplierOfferDto,
+  UpdateSupplierOfferDto,
+  CreateSupplierReceiptDto,
+} from './supplier.dto';

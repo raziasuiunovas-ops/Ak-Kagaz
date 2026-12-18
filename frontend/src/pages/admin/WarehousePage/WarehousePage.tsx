@@ -5,6 +5,7 @@ import { StatCard } from '@/components/StatCard';
 import { apiClient } from '@/services/api';
 import { useCurrentUser } from '@/hooks';
 import styles from './WarehousePage.module.css';
+import { SupplierManagement } from './SupplierManagement';
 
 interface StockLocation {
   warehouseId: string;
@@ -12,6 +13,17 @@ interface StockLocation {
   quantity: number;
   reserved: number;
   available: number;
+}
+
+interface SupplierOfferSummary {
+  id: string;
+  supplierId: string;
+  supplierName: string;
+  warehouseLocation: string | null;
+  availableQuantity: number | null;
+  purchasePrice: number;
+  currency: string;
+  lastVerifiedAt: string;
 }
 
 interface WarehouseOption {
@@ -31,6 +43,7 @@ interface InventoryItem {
   minQuantity: number;
   warehouseNames: string[];
   stockLocations: StockLocation[];
+  supplierOffers: SupplierOfferSummary[];
   availabilityStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
 }
 
@@ -68,10 +81,13 @@ export function WarehousePage() {
   const [operation, setOperation] = useState<'RECEIPT' | 'SALE'>('RECEIPT');
   const [quantity, setQuantity] = useState('1');
   const [reason, setReason] = useState('');
+  const [activeView, setActiveView] = useState<'inventory' | 'suppliers'>('inventory');
 
   const roleNames = (currentUser as { userRoles?: Array<{ role: { name: string } }> } | undefined)
     ?.userRoles?.map((entry) => entry.role.name) ?? [];
   const canAdjustStock = roleNames.some((role) => ['SUPER_ADMIN', 'ADMIN', 'WAREHOUSE'].includes(role));
+  const canManageSuppliers = roleNames.some((role) => ['SUPER_ADMIN', 'ADMIN', 'MANAGER'].includes(role));
+  const canReceiveFromSuppliers = roleNames.some((role) => ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE'].includes(role));
 
   const inventory = useQuery({
     queryKey: ['admin', 'warehouse-inventory', page, search],
@@ -124,10 +140,10 @@ export function WarehousePage() {
         <div>
           <h1 className={styles.title}>Склад</h1>
           <p className={styles.subtitle}>
-            Остатки по активным товарам. Данные обновляются автоматически каждые 15 секунд.
+            Остатки товаров, поставщики и поступления на склад.
           </p>
         </div>
-        <button
+        {activeView === 'inventory' && <button
           className={styles.refreshButton}
           type="button"
           onClick={() => void inventory.refetch()}
@@ -135,9 +151,15 @@ export function WarehousePage() {
         >
           <RefreshCw size={17} className={inventory.isFetching ? styles.spinning : undefined} />
           Обновить
-        </button>
+        </button>}
       </div>
 
+      <div className={styles.supplierTabs} role="tablist" aria-label="Разделы склада">
+        <button type="button" role="tab" aria-selected={activeView === 'inventory'} className={activeView === 'inventory' ? styles.supplierTabActive : styles.supplierTab} onClick={() => setActiveView('inventory')}>Остатки товаров</button>
+        <button type="button" role="tab" aria-selected={activeView === 'suppliers'} className={activeView === 'suppliers' ? styles.supplierTabActive : styles.supplierTab} onClick={() => setActiveView('suppliers')}>Поставщики и поступления</button>
+      </div>
+
+      {activeView === 'inventory' && <>
       <div className={styles.statsGrid}>
         <StatCard title="Товаров на складе" value={summary?.totalProducts ?? (inventory.isError ? '—' : '…')} icon="warehouse" color="blue" />
         <StatCard title="В наличии" value={summary?.inStock ?? (inventory.isError ? '—' : '…')} icon="check_circle" color="green" subtitle={summary ? `${numberFormat.format(summary.availableQuantity)} шт. доступно` : undefined} />
@@ -199,6 +221,7 @@ export function WarehousePage() {
                     <th>Доступно</th>
                     <th>Зарезервировано</th>
                     <th>Минимум</th>
+                    <th>Поставщики</th>
                     <th>Состояние</th>
                     {canAdjustStock && <th>Действие</th>}
                   </tr>
@@ -226,6 +249,16 @@ export function WarehousePage() {
                       </td>
                       <td>{numberFormat.format(item.reserved)} шт.</td>
                       <td>{numberFormat.format(item.minQuantity)} шт.</td>
+                      <td>
+                        {item.supplierOffers.length ? (
+                          <details className={styles.inventorySupplierDetails}>
+                            <summary>{item.supplierOffers.length} {item.supplierOffers.length === 1 ? 'поставщик' : 'поставщика'}</summary>
+                            <div className={styles.inventorySupplierList}>
+                              {item.supplierOffers.map((offer) => <div key={offer.id}><strong>{offer.supplierName}</strong><span>{new Intl.NumberFormat('ru-KG', { maximumFractionDigits: 2 }).format(offer.purchasePrice)} {offer.currency} · {offer.availableQuantity == null ? 'остаток не указан' : `${offer.availableQuantity} шт. у поставщика`}</span>{offer.warehouseLocation && <small>{offer.warehouseLocation}</small>}</div>)}
+                            </div>
+                          </details>
+                        ) : <span className={styles.quantityHint}>Нет предложений</span>}
+                      </td>
                       <td><span className={`${styles.status} ${styles[item.availabilityStatus]}`}>{statusLabels[item.availabilityStatus]}</span></td>
                       {canAdjustStock && (
                         <td>
@@ -250,6 +283,13 @@ export function WarehousePage() {
           </>
         )}
       </section>
+      </>}
+
+      {activeView === 'suppliers' && <SupplierManagement
+        warehouses={inventory.data?.warehouses ?? []}
+        canManage={canManageSuppliers}
+        canReceive={canReceiveFromSuppliers}
+      />}
 
       {editingItem && (
         <div className={styles.dialogBackdrop} onMouseDown={(event) => { if (event.target === event.currentTarget && !adjustStock.isPending) setEditingItem(null); }}>

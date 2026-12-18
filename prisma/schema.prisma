@@ -294,6 +294,7 @@ model Product {
   reviews                 Review[]
   stockReceiptItems       StockReceiptItem[]
   stocks                  Stock[]
+  supplierOffers          SupplierOffer[]
 
   @@index([categoryId])
   @@index([brandId])
@@ -467,6 +468,53 @@ model Warehouse {
   @@map("warehouses")
 }
 
+model Supplier {
+  id          String          @id @default(cuid())
+  name        String
+  contactName String?
+  phone       String?
+  email       String?
+  city        String?
+  address     String?
+  notes       String?
+  status      SupplierStatus  @default(DRAFT)
+  approvedAt  DateTime?
+  approvedBy  String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  offers      SupplierOffer[]
+  receipts    StockReceipt[]
+
+  @@index([name])
+  @@index([status])
+  @@map("suppliers")
+}
+
+model SupplierOffer {
+  id                String             @id @default(cuid())
+  supplierId        String
+  productId         String
+  supplierSku       String?
+  warehouseLocation String?
+  availableQuantity Int?
+  purchasePrice     Decimal            @db.Decimal(10, 2)
+  currency          String             @default("KGS")
+  minOrderQuantity  Int                @default(1)
+  leadTimeDays      Int?
+  lastVerifiedAt    DateTime           @default(now())
+  isActive          Boolean            @default(true)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  supplier          Supplier           @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  product           Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  receiptItems      StockReceiptItem[]
+
+  @@unique([supplierId, productId])
+  @@index([productId])
+  @@index([supplierId, isActive])
+  @@map("supplier_offers")
+}
+
 model Stock {
   id           String             @id @default(cuid())
   warehouseId  String
@@ -513,6 +561,7 @@ model StockMovement {
 model StockReceipt {
   id            String             @id @default(cuid())
   warehouseId   String
+  supplierId    String?
   receiptNumber String             @unique
   supplierName  String?
   status        ReceiptStatus      @default(PENDING)
@@ -525,28 +574,34 @@ model StockReceipt {
   updatedAt     DateTime           @updatedAt
   items         StockReceiptItem[]
   warehouse     Warehouse          @relation(fields: [warehouseId], references: [id])
+  supplier      Supplier?          @relation(fields: [supplierId], references: [id], onDelete: SetNull)
 
   @@index([warehouseId])
+  @@index([supplierId])
   @@index([receiptNumber])
   @@index([status])
   @@map("stock_receipts")
 }
 
 model StockReceiptItem {
-  id               String       @id @default(cuid())
+  id               String         @id @default(cuid())
   receiptId        String
   productId        String
   expectedQuantity Int
-  receivedQuantity Int          @default(0)
-  purchasePrice    Decimal?     @db.Decimal(10, 2)
+  receivedQuantity Int            @default(0)
+  purchasePrice    Decimal?       @db.Decimal(10, 2)
+  currency         String         @default("KGS")
+  supplierOfferId  String?
   notes            String?
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
-  product          Product      @relation(fields: [productId], references: [id])
-  receipt          StockReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  product          Product        @relation(fields: [productId], references: [id])
+  receipt          StockReceipt   @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  supplierOffer    SupplierOffer? @relation(fields: [supplierOfferId], references: [id], onDelete: SetNull)
 
   @@index([receiptId])
   @@index([productId])
+  @@index([supplierOfferId])
   @@map("stock_receipt_items")
 }
 
@@ -872,14 +927,14 @@ model Review {
 }
 
 model ReviewImage {
-  id        String   @id @default(cuid())
+  id        String          @id @default(cuid())
   reviewId  String
   url       String
   altText   String?
   mediaType ReviewMediaType @default(IMAGE)
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
-  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  sortOrder Int             @default(0)
+  createdAt DateTime        @default(now())
+  review    Review          @relation(fields: [reviewId], references: [id], onDelete: Cascade)
 
   @@index([reviewId])
   @@map("review_images")
@@ -1322,6 +1377,12 @@ enum ReceiptStatus {
   PENDING
   APPROVED
   REJECTED
+}
+
+enum SupplierStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
 }
 
 enum ReservationStatus {
