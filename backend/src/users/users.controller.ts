@@ -61,6 +61,7 @@ export class UsersController {
     @Query('pageSize') pageSize?: string,
     @Query('search') search?: string,
     @Query('status') status?: UserStatus,
+    @Query('tier') tier?: string,
   ) {
     const parsedPage = Number.parseInt(page ?? '1', 10);
     const parsedPageSize = Number.parseInt(pageSize ?? '20', 10);
@@ -72,6 +73,7 @@ export class UsersController {
       take,
       search,
       status,
+      tier,
     });
   }
 
@@ -80,6 +82,24 @@ export class UsersController {
   @Roles('SUPER_ADMIN', 'ADMIN', 'MANAGER')
   getCustomerSummary() {
     return this.usersService.getCustomerSummary();
+  }
+
+  @Get('admin/customer-revenue')
+  @UseGuards(RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN', 'MANAGER')
+  getCustomerRevenue(
+    @Query('period') period?: string,
+    @Query('fromDate') fromDate?: string,
+    @Query('toDate') toDate?: string,
+  ) {
+    return this.usersService.getCustomerRevenue({ period, fromDate, toDate });
+  }
+
+  @Get('admin/customers/:id')
+  @UseGuards(RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN', 'MANAGER')
+  findCustomerDetails(@Param('id') id: string) {
+    return this.usersService.findCustomerDetails(id);
   }
 
   @Get('admin/employees')
@@ -108,6 +128,11 @@ export class UsersController {
   @Get('me')
   getProfile(@Request() req: any) {
     return this.usersService.findOne(req.user.userId);
+  }
+
+  @Get('me/loyalty')
+  getMyLoyalty(@Request() req: any) {
+    return this.usersService.getCustomerLoyalty(req.user.userId);
   }
 
   @Patch('me/profile')

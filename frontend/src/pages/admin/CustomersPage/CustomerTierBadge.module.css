@@ -1,0 +1,19 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 1.8rem;
+  padding: 0.28rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.regular { border-color: #dbe2ea; background: #f2f4f7; color: #536173; }
+.silver { border-color: #cbd5e1; background: linear-gradient(135deg, #f8fafc, #e2e8f0); color: #475569; }
+.gold { border-color: #f2cf72; background: linear-gradient(135deg, #fff8d9, #fce8a4); color: #815800; }
+.vip { border-color: #d9b4ff; background: linear-gradient(135deg, #f6ecff, #ead6ff); color: #6f35a4; }

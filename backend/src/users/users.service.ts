@@ -12,8 +12,46 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { CreateAddressDto } from './dto/create-address.dto';
 import { UpdateAddressDto } from './dto/update-address.dto';
-import { UserStatus } from '@prisma/client';
+import { Prisma, UserStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+
+const customerSalesWhere: Prisma.OrderWhereInput = {
+  currency: 'KGS',
+  status: { notIn: ['CANCELLED', 'REFUNDED'] },
+  payments: { none: { status: 'REFUNDED' } },
+  OR: [
+    { status: 'DELIVERED' },
+    { payments: { some: { status: 'COMPLETED' } } },
+  ],
+};
+
+type CustomerTier = 'REGULAR' | 'SILVER' | 'GOLD' | 'VIP';
+
+function getCustomerTier(totalSpent: number): CustomerTier {
+  if (totalSpent > 10_000) return 'VIP';
+  if (totalSpent >= 6_000) return 'GOLD';
+  if (totalSpent >= 5_000) return 'SILVER';
+  return 'REGULAR';
+}
+
+function bishkekDateKey(date: Date) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bishkek', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((entry) => entry.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+function parseBishkekDate(value: string, label: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new BadRequestException(`${label} must use YYYY-MM-DD format`);
+  }
+  const utcDate = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(utcDate.getTime()) || utcDate.toISOString().slice(0, 10) !== value) {
+    throw new BadRequestException(`${label} is not a valid date`);
+  }
+  return new Date(`${value}T00:00:00.000+06:00`);
+}
 
 @Injectable()
 export class UsersService {
@@ -301,9 +339,12 @@ export class UsersService {
     take?: number;
     search?: string;
     status?: UserStatus;
+    tier?: string;
   }) {
-    const { skip = 0, take = 20, search, status } = params;
+    const { skip = 0, take = 20, search, status, tier } = params;
     const normalizedSearch = search?.trim();
+    const numberMatch = normalizedSearch?.match(/^(?:AK-)?(\d+)$/i);
+    const searchedNumber = numberMatch ? Number(numberMatch[1]) : undefined;
     const where: any = {
       userRoles: { some: { role: { name: 'CUSTOMER' } } },
       ...(status ? { status } : {}),
@@ -314,10 +355,28 @@ export class UsersService {
               { phone: { contains: normalizedSearch } },
               { profile: { firstName: { contains: normalizedSearch, mode: 'insensitive' } } },
               { profile: { lastName: { contains: normalizedSearch, mode: 'insensitive' } } },
+              ...(searchedNumber != null && searchedNumber <= 2_147_483_647 ? [{ customerNumber: searchedNumber }] : []),
             ],
           }
         : {}),
     };
+
+    if (tier) {
+      if (!['REGULAR', 'SILVER', 'GOLD', 'VIP'].includes(tier)) {
+        throw new BadRequestException('Unsupported customer tier');
+      }
+      const spending = await this.prisma.order.groupBy({
+        by: ['userId'],
+        where: { ...customerSalesWhere, user: { userRoles: { some: { role: { name: 'CUSTOMER' } } } } },
+        _sum: { total: true },
+      });
+      const matchingIds = spending
+        .filter((row) => tier === 'REGULAR'
+          ? getCustomerTier(Number(row._sum.total ?? 0)) !== 'REGULAR'
+          : getCustomerTier(Number(row._sum.total ?? 0)) === tier)
+        .map((row) => row.userId);
+      where.id = tier === 'REGULAR' ? { notIn: matchingIds } : { in: matchingIds };
+    }
 
     const [customers, total] = await Promise.all([
       this.prisma.user.findMany({
@@ -327,6 +386,7 @@ export class UsersService {
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,
+          customerNumber: true,
           email: true,
           phone: true,
           status: true,
@@ -339,8 +399,33 @@ export class UsersService {
       this.prisma.user.count({ where }),
     ]);
 
+    const customerIds = customers.map((customer) => customer.id);
+    const spendingRows = customerIds.length
+      ? await this.prisma.order.groupBy({
+          by: ['userId'],
+          where: {
+            ...customerSalesWhere,
+            userId: { in: customerIds },
+          },
+          _sum: { total: true },
+          _count: { _all: true },
+        })
+      : [];
+    const spendingByCustomer = new Map(spendingRows.map((row) => [row.userId, {
+      totalSpent: Number(row._sum.total ?? 0),
+      purchasedOrderCount: row._count._all,
+    }]));
+
     return {
-      data: customers.map(({ _count, ...customer }) => ({ ...customer, orderCount: _count.orders })),
+      data: customers.map(({ _count, ...customer }) => {
+        const spending = spendingByCustomer.get(customer.id) ?? { totalSpent: 0, purchasedOrderCount: 0 };
+        return {
+          ...customer,
+          orderCount: _count.orders,
+          ...spending,
+          crmStatus: getCustomerTier(spending.totalSpent),
+        };
+      }),
       pagination: {
         total,
         page: Math.floor(skip / take) + 1,
@@ -352,9 +437,7 @@ export class UsersService {
 
   async getCustomerSummary() {
     const customerRole = { userRoles: { some: { role: { name: 'CUSTOMER' } } } };
-    const monthStart = new Date();
-    monthStart.setUTCDate(1);
-    monthStart.setUTCHours(0, 0, 0, 0);
+    const monthStart = parseBishkekDate(bishkekDateKey(new Date()).slice(0, 7) + '-01', 'monthStart');
 
     const [total, active, newThisMonth] = await Promise.all([
       this.prisma.user.count({ where: customerRole }),
@@ -363,6 +446,152 @@ export class UsersService {
     ]);
 
     return { total, active, newThisMonth };
+  }
+
+  async getCustomerLoyalty(userId: string) {
+    const spending = await this.prisma.order.aggregate({
+      where: { ...customerSalesWhere, userId },
+      _sum: { total: true },
+      _count: { _all: true },
+    });
+    const totalSpent = Number(spending._sum.total ?? 0);
+    return {
+      crmStatus: getCustomerTier(totalSpent),
+      totalSpent,
+      purchasedOrderCount: spending._count._all,
+    };
+  }
+
+  async getCustomerRevenue(params: { period?: string; fromDate?: string; toDate?: string }) {
+    const requestedPeriod = params.period ?? 'month';
+    let fromDate = params.fromDate;
+    let toDate = params.toDate;
+    const period = requestedPeriod;
+    const today = bishkekDateKey(new Date());
+
+    if (requestedPeriod === 'month') {
+      fromDate = `${today.slice(0, 7)}-01`;
+      toDate = today;
+    } else if (requestedPeriod === 'year') {
+      fromDate = `${today.slice(0, 4)}-01-01`;
+      toDate = today;
+    } else if (requestedPeriod === 'all') {
+      fromDate = undefined;
+      toDate = undefined;
+    } else if (requestedPeriod !== 'custom') {
+      throw new BadRequestException('Unsupported customer revenue period');
+    }
+
+    if (period === 'custom' && (!fromDate || !toDate)) {
+      throw new BadRequestException('Both dates are required for a custom period');
+    }
+
+    const start = fromDate ? parseBishkekDate(fromDate, 'fromDate') : undefined;
+    const endStart = toDate ? parseBishkekDate(toDate, 'toDate') : undefined;
+    if (start && endStart && start > endStart) {
+      throw new BadRequestException('fromDate must be before or equal to toDate');
+    }
+
+    let endExclusive: Date | undefined;
+    if (endStart) {
+      endExclusive = new Date(endStart);
+      endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
+    }
+
+    const orderWhere: Prisma.OrderWhereInput = {
+      ...customerSalesWhere,
+      ...(start || endExclusive
+        ? { createdAt: { ...(start ? { gte: start } : {}), ...(endExclusive ? { lt: endExclusive } : {}) } }
+        : {}),
+    };
+    const [orders, customers] = await Promise.all([
+      this.prisma.order.aggregate({ where: orderWhere, _sum: { total: true }, _count: { _all: true } }),
+      this.prisma.user.count({
+        where: {
+          userRoles: { some: { role: { name: 'CUSTOMER' } } },
+          orders: { some: orderWhere },
+        },
+      }),
+    ]);
+
+    return {
+      period,
+      fromDate: fromDate ?? null,
+      toDate: toDate ?? null,
+      currency: 'KGS',
+      revenue: Number(orders._sum.total ?? 0),
+      orderCount: orders._count._all,
+      customerCount: customers,
+    };
+  }
+
+  async findCustomerDetails(id: string) {
+    const customer = await this.prisma.user.findFirst({
+      where: { id, userRoles: { some: { role: { name: 'CUSTOMER' } } } },
+      select: {
+        id: true,
+        customerNumber: true,
+        email: true,
+        phone: true,
+        status: true,
+        createdAt: true,
+        lastLoginAt: true,
+        profile: { select: { firstName: true, lastName: true, middleName: true } },
+      },
+    });
+    if (!customer) throw new NotFoundException('Customer not found');
+
+    const [orders, reviews, spending] = await Promise.all([
+      this.prisma.order.findMany({
+        where: { userId: id },
+        orderBy: { createdAt: 'desc' },
+        include: {
+          items: {
+            include: {
+              product: { select: { translations: { select: { locale: true, name: true } } } },
+            },
+          },
+          deliveryAddress: { select: { addressLine1: true, city: true, region: true } },
+          pickupLocation: { select: { name: true, address: true, city: true } },
+          delivery: { select: { status: true, deliveredAt: true } },
+          statusHistory: {
+            where: { status: 'DELIVERED' },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            select: { createdAt: true },
+          },
+          payments: { select: { method: true, status: true, completedAt: true } },
+        },
+      }),
+      this.prisma.review.findMany({
+        where: { userId: id },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          rating: true,
+          title: true,
+          comment: true,
+          status: true,
+          createdAt: true,
+          product: { select: { translations: { select: { locale: true, name: true } } } },
+        },
+      }),
+      this.prisma.order.aggregate({
+        where: { ...customerSalesWhere, userId: id },
+        _sum: { total: true },
+        _count: { _all: true },
+      }),
+    ]);
+    const totalSpent = Number(spending._sum.total ?? 0);
+
+    return {
+      customer,
+      crmStatus: getCustomerTier(totalSpent),
+      totalSpent,
+      purchasedOrderCount: spending._count._all,
+      orders,
+      reviews,
+    };
   }
 
   async findOne(id: string) {

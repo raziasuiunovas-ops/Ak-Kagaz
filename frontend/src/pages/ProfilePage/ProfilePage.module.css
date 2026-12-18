@@ -166,6 +166,25 @@
   color: var(--text-secondary);
 }
 
+.loyaltyCard {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  width: min(100%, 22rem);
+  margin-top: 0.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border-light);
+  border-radius: 0.9rem;
+  background: var(--bg-secondary, var(--bg-primary));
+}
+
+.loyaltyLabel, .loyaltyTotal { color: var(--text-secondary); font-size: 0.8rem; }
+.loyaltyBadge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.38rem 0.8rem; border: 1px solid transparent; border-radius: 999px; font-size: 0.85rem; font-weight: 750; }
+.tierRegular { border-color: #dbe2ea; background: #f2f4f7; color: #536173; }
+.tierSilver { border-color: #cbd5e1; background: #e2e8f0; color: #475569; }
+.tierGold { border-color: #f2cf72; background: #fce8a4; color: #815800; }
+.tierVip { border-color: #d9b4ff; background: #ead6ff; color: #6f35a4; }
+
 /* ===========================
    PROGRESS INDICATOR
    =========================== */

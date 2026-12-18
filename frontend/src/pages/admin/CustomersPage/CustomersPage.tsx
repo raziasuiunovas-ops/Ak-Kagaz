@@ -1,9 +1,11 @@
 import { FormEvent, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { RefreshCw, Search } from 'lucide-react';
+import { Eye, RefreshCw, Search } from 'lucide-react';
 import { Select } from '@/components/Select';
 import { StatCard } from '@/components/StatCard';
 import { apiClient } from '@/services/api';
+import { CustomerDetailModal } from './CustomerDetailModal';
+import { CustomerTierBadge, CustomerTier } from './CustomerTierBadge';
 import styles from './CustomersPage.module.css';
 
 interface CustomerSummary {
@@ -22,6 +24,9 @@ interface CustomerRecord {
   lastLoginAt: string | null;
   profile: { firstName: string | null; lastName: string | null; middleName: string | null } | null;
   orderCount: number;
+  purchasedOrderCount: number;
+  totalSpent: number;
+  crmStatus: CustomerTier;
 }
 
 interface CustomersResponse {
@@ -29,11 +34,33 @@ interface CustomersResponse {
   pagination: { total: number; page: number; pageSize: number; totalPages: number };
 }
 
+type RevenuePeriod = 'month' | 'year' | 'all' | 'custom';
+
+interface CustomerRevenue {
+  revenue: number;
+  orderCount: number;
+  customerCount: number;
+  currency: string;
+}
+
 const pageSize = 20;
 const dateFormat = new Intl.DateTimeFormat('ru-KG', {
   dateStyle: 'medium',
   timeZone: 'Asia/Bishkek',
 });
+const moneyFormat = new Intl.NumberFormat('ru-KG', { maximumFractionDigits: 2 });
+
+function todayInBishkek() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bishkek', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((entry) => entry.type === type)?.value ?? '';
+  return [part('year'), part('month'), part('day')].join('-');
+}
+
+function formatMoney(value: number) {
+  return moneyFormat.format(value) + ' сом';
+}
 
 const statusLabels: Record<string, string> = {
   ACTIVE: 'Активен',
@@ -65,6 +92,12 @@ export function CustomersPage() {
   const [searchDraft, setSearchDraft] = useState('');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
+  const [tier, setTier] = useState('');
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
+  const [revenuePeriod, setRevenuePeriod] = useState<RevenuePeriod>('month');
+  const [fromDate, setFromDate] = useState(() => todayInBishkek().slice(0, 7) + '-01');
+  const [toDate, setToDate] = useState(todayInBishkek);
+  const validRevenuePeriod = revenuePeriod !== 'custom' || Boolean(fromDate && toDate && fromDate <= toDate);
 
   const summary = useQuery({
     queryKey: ['admin', 'customer-summary'],
@@ -74,21 +107,35 @@ export function CustomersPage() {
   });
 
   const customers = useQuery({
-    queryKey: ['admin', 'customers', page, search, status],
+    queryKey: ['admin', 'customers', page, search, status, tier],
     queryFn: () => apiClient.get<CustomersResponse>('/users/admin/customers', {
       params: {
         page,
         pageSize,
         ...(search ? { search } : {}),
         ...(status ? { status } : {}),
+        ...(tier ? { tier } : {}),
       },
     }),
     refetchInterval: 15_000,
     refetchOnWindowFocus: true,
   });
 
+  const revenue = useQuery({
+    queryKey: ['admin', 'customer-revenue', revenuePeriod, fromDate, toDate],
+    queryFn: () => apiClient.get<CustomerRevenue>('/users/admin/customer-revenue', {
+      params: {
+        period: revenuePeriod,
+        ...(revenuePeriod === 'custom' ? { fromDate, toDate } : {}),
+      },
+    }),
+    enabled: validRevenuePeriod,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
+  });
+
   const refresh = () => {
-    void Promise.all([summary.refetch(), customers.refetch()]);
+    void Promise.all([summary.refetch(), customers.refetch(), ...(validRevenuePeriod ? [revenue.refetch()] : [])]);
   };
 
   const applySearch = (event: FormEvent<HTMLFormElement>) => {
@@ -98,7 +145,7 @@ export function CustomersPage() {
   };
 
   const totalPages = Math.max(customers.data?.pagination.totalPages ?? 1, 1);
-  const isRefreshing = summary.isFetching || customers.isFetching;
+  const isRefreshing = summary.isFetching || customers.isFetching || revenue.isFetching;
 
   return (
     <div className={styles.page}>
@@ -118,6 +165,48 @@ export function CustomersPage() {
         <StatCard title="Активных" value={summary.data?.active ?? (summary.isError ? '—' : '…')} icon="check_circle" color="green" />
         <StatCard title="Новых за месяц" value={summary.data?.newThisMonth ?? (summary.isError ? '—' : '…')} icon="person_add" color="orange" />
       </div>
+
+      <section className={styles.revenuePanel} aria-labelledby="customer-revenue-title">
+        <div className={styles.revenueHeader}>
+          <div>
+            <h2 id="customer-revenue-title">Выручка по заказам</h2>
+            <p>Оплаченные или полученные заказы по дате оформления; отмены и возвраты исключены.</p>
+          </div>
+          <div className={styles.revenueFilters} role="group" aria-label="Период выручки">
+            {([
+              ['month', 'Этот месяц'],
+              ['year', 'Этот год'],
+              ['all', 'Всё время'],
+              ['custom', 'По датам'],
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                className={revenuePeriod === value ? styles.selectedPeriod : undefined}
+                aria-pressed={revenuePeriod === value}
+                onClick={() => setRevenuePeriod(value)}
+              >{label}</button>
+            ))}
+          </div>
+        </div>
+        {revenuePeriod === 'custom' && (
+          <div className={styles.dateFilters}>
+            <label>С <input type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} /></label>
+            <label>По <input type="date" value={toDate} min={fromDate} onChange={(event) => setToDate(event.target.value)} /></label>
+          </div>
+        )}
+        {!validRevenuePeriod ? (
+          <p className={styles.revenueNotice}>Укажите корректный период.</p>
+        ) : revenue.isError ? (
+          <p className={styles.revenueNotice} role="alert">Не удалось загрузить выручку. <button type="button" onClick={() => void revenue.refetch()}>Повторить</button></p>
+        ) : (
+          <div className={styles.revenueStats}>
+            <div><span>Выручка</span><strong>{revenue.data ? formatMoney(revenue.data.revenue) : '…'}</strong></div>
+            <div><span>Заказов</span><strong>{revenue.data?.orderCount ?? '…'}</strong></div>
+            <div><span>Покупателей</span><strong>{revenue.data?.customerCount ?? '…'}</strong></div>
+          </div>
+        )}
+      </section>
 
       {summary.error && (
         <div className={styles.error} role="alert">
@@ -141,12 +230,31 @@ export function CustomersPage() {
                 type="search"
                 value={searchDraft}
                 onChange={(event) => setSearchDraft(event.target.value)}
-                placeholder="Имя, телефон или email"
+                placeholder="Имя, ID, телефон или email"
               />
               <button className={styles.searchButton} type="submit" aria-label="Найти покупателей"><Search size={18} /></button>
             </form>
             <div className={styles.filterLabel}>
-              <span>Статус</span>
+              <span>Уровень</span>
+              <Select
+                className={styles.tierSelect}
+                value={tier}
+                ariaLabel="Уровень покупателя"
+                onChange={(value) => {
+                  setTier(value);
+                  setPage(1);
+                }}
+                options={[
+                  { value: '', label: 'Все уровни' },
+                  { value: 'REGULAR', label: 'Без уровня' },
+                  { value: 'SILVER', label: 'SILVER' },
+                  { value: 'GOLD', label: 'GOLD' },
+                  { value: 'VIP', label: 'VIP' },
+                ]}
+              />
+            </div>
+            <div className={styles.filterLabel}>
+              <span>Статус аккаунта</span>
               <Select
                 className={styles.filterSelect}
                 value={status}
@@ -176,7 +284,7 @@ export function CustomersPage() {
           </div>
         ) : !customers.data?.data.length ? (
           <div className={styles.state}>
-            {search || status ? 'Покупатели по выбранным условиям не найдены.' : 'Зарегистрированных покупателей пока нет. Новые появятся здесь автоматически.'}
+            {search || status || tier ? 'Покупатели по выбранным условиям не найдены.' : 'Зарегистрированных покупателей пока нет. Новые появятся здесь автоматически.'}
           </div>
         ) : (
           <>
@@ -186,10 +294,13 @@ export function CustomersPage() {
                   <tr>
                     <th>Покупатель</th>
                     <th>Телефон</th>
-                    <th>Статус</th>
+                    <th>Уровень</th>
+                    <th>Покупки</th>
+                    <th>Аккаунт</th>
                     <th>Заказов</th>
                     <th>Регистрация</th>
                     <th>Последний вход</th>
+                    <th>История</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -201,10 +312,17 @@ export function CustomersPage() {
                         <div className={styles.customerEmail}>{customer.email}</div>
                       </td>
                       <td>{customer.phone || '—'}</td>
+                      <td><CustomerTierBadge tier={customer.crmStatus} /></td>
+                      <td className={styles.spent}>{formatMoney(customer.totalSpent)}</td>
                       <td><span className={`${styles.status} ${statusClasses[customer.status] ?? ''}`}>{statusLabels[customer.status] ?? customer.status}</span></td>
-                      <td>{customer.orderCount}</td>
+                      <td>{customer.purchasedOrderCount} / {customer.orderCount}</td>
                       <td className={styles.date}>{formatDate(customer.createdAt)}</td>
                       <td className={styles.date}>{formatDate(customer.lastLoginAt)}</td>
+                      <td>
+                        <button className={styles.detailsButton} type="button" onClick={() => setSelectedCustomerId(customer.id)}>
+                          <Eye size={16} aria-hidden="true" /> Подробнее
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -221,6 +339,7 @@ export function CustomersPage() {
           </>
         )}
       </section>
+      <CustomerDetailModal customerId={selectedCustomerId} onClose={() => setSelectedCustomerId(null)} />
     </div>
   );
 }

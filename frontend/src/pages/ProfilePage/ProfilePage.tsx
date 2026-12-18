@@ -1,13 +1,29 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { User, Package, Heart, Settings, LogOut, Camera } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { User, Package, Heart, Settings, LogOut, Camera, Award, Crown, Medal, UserRound } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
 import { LogoutConfirmModal } from '@/components/LogoutConfirmModal';
 import { ProfileSettingsModal } from '@/components/ProfileSettingsModal/ProfileSettingsModal';
 import { useCurrentUser, useLogout } from '@/hooks';
 import { useLocale } from '@/contexts/LocaleContext';
+import { apiClient } from '@/services/api';
 import styles from './ProfilePage.module.css';
+
+type CustomerTier = 'REGULAR' | 'SILVER' | 'GOLD' | 'VIP';
+
+interface CustomerLoyalty {
+  crmStatus: CustomerTier;
+  totalSpent: number;
+}
+
+const tierAppearance: Record<CustomerTier, { icon: typeof UserRound; label: string; className: string }> = {
+  REGULAR: { icon: UserRound, label: 'REGULAR', className: styles.tierRegular ?? '' },
+  SILVER: { icon: Medal, label: 'SILVER', className: styles.tierSilver ?? '' },
+  GOLD: { icon: Award, label: 'GOLD', className: styles.tierGold ?? '' },
+  VIP: { icon: Crown, label: 'VIP', className: styles.tierVip ?? '' },
+};
 
 export function ProfilePage() {
   const { t, locale } = useLocale();
@@ -15,6 +31,16 @@ export function ProfilePage() {
   const logout = useLogout();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showAvatarModal, setShowAvatarModal] = useState(false);
+  const isCustomer = Boolean(user?.userRoles?.some((entry: { role: { name: string } }) => entry.role.name === 'CUSTOMER'));
+  const loyalty = useQuery({
+    queryKey: ['customer', 'loyalty', user?.id],
+    queryFn: () => apiClient.get<CustomerLoyalty>('/users/me/loyalty'),
+    enabled: isCustomer,
+    staleTime: 0,
+    refetchOnMount: 'always',
+  });
+  const tier = loyalty.data ? tierAppearance[loyalty.data.crmStatus] : undefined;
+  const TierIcon = tier?.icon;
 
   const handleLogout = () => {
     setShowLogoutModal(false);
@@ -108,6 +134,18 @@ export function ProfilePage() {
                   <p className={styles.userEmail}>
                     {locale === 'ru' ? 'ID клиента' : 'Кардар ID'}: AK-{String(user.customerNumber).padStart(6, '0')}
                   </p>
+                )}
+                {tier && TierIcon && loyalty.data && (
+                  <div className={styles.loyaltyCard}>
+                    <span className={styles.loyaltyLabel}>{locale === 'ru' ? 'Статус покупателя' : 'Кардардын статусу'}</span>
+                    <span className={styles.loyaltyBadge + ' ' + tier.className}>
+                      <TierIcon size={17} aria-hidden="true" />
+                      {loyalty.data.crmStatus === 'REGULAR' ? (locale === 'ru' ? 'Без уровня' : 'Деңгээл жок') : tier.label}
+                    </span>
+                    <span className={styles.loyaltyTotal}>
+                      {locale === 'ru' ? 'Сумма покупок' : 'Сатып алуулардын суммасы'}: {new Intl.NumberFormat(locale === 'ru' ? 'ru-KG' : 'ky-KG').format(loyalty.data.totalSpent)} сом
+                    </span>
+                  </div>
                 )}
               </div>
 
