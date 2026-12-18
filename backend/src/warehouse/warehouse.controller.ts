@@ -36,7 +36,7 @@ export class WarehouseController {
   }
 
   @Post('adjust')
-  @Roles('SUPER_ADMIN', 'WAREHOUSE')
+  @Roles('SUPER_ADMIN', 'ADMIN', 'WAREHOUSE')
   async adjustStock(@Body() dto: StockAdjustmentDto, @Request() req: any) {
     return this.service.adjustStock(dto, req.user.userId);
   }

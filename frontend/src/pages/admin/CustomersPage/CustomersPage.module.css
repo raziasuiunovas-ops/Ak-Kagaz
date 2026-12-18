@@ -235,6 +235,7 @@
 
 .table tbody tr:hover { background: var(--color-surface-hover, #f8fafc); }
 .customerName { font-weight: 600; }
+.customerId { margin-top: 0.25rem; color: var(--color-text-primary, #1f2937); font-size: 0.78rem; font-weight: 600; }
 .customerEmail { margin-top: 0.25rem; color: var(--color-text-secondary, #64748b); font-size: 0.78rem; }
 .date { white-space: nowrap; }
 

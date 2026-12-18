@@ -237,6 +237,7 @@ export class UsersService {
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,
+          customerNumber: true,
           email: true,
           phone: true,
           status: true,

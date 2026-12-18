@@ -1,9 +1,23 @@
 import { FormEvent, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Package, RefreshCw, Search } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Package, Plus, RefreshCw, Search, X } from 'lucide-react';
 import { StatCard } from '@/components/StatCard';
 import { apiClient } from '@/services/api';
+import { useCurrentUser } from '@/hooks';
 import styles from './WarehousePage.module.css';
+
+interface StockLocation {
+  warehouseId: string;
+  warehouseName: string;
+  quantity: number;
+  reserved: number;
+  available: number;
+}
+
+interface WarehouseOption {
+  id: string;
+  name: string;
+}
 
 interface InventoryItem {
   id: string;
@@ -16,11 +30,13 @@ interface InventoryItem {
   available: number;
   minQuantity: number;
   warehouseNames: string[];
+  stockLocations: StockLocation[];
   availabilityStatus: 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK';
 }
 
 interface InventoryResponse {
   data: InventoryItem[];
+  warehouses: WarehouseOption[];
   pagination: { total: number; page: number; pageSize: number; totalPages: number };
   summary: {
     totalProducts: number;
@@ -42,9 +58,20 @@ const statusLabels: Record<InventoryItem['availabilityStatus'], string> = {
 };
 
 export function WarehousePage() {
+  const queryClient = useQueryClient();
+  const { data: currentUser } = useCurrentUser();
   const [page, setPage] = useState(1);
   const [searchDraft, setSearchDraft] = useState('');
   const [search, setSearch] = useState('');
+  const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
+  const [warehouseId, setWarehouseId] = useState('');
+  const [operation, setOperation] = useState<'RECEIPT' | 'SALE'>('RECEIPT');
+  const [quantity, setQuantity] = useState('1');
+  const [reason, setReason] = useState('');
+
+  const roleNames = (currentUser as { userRoles?: Array<{ role: { name: string } }> } | undefined)
+    ?.userRoles?.map((entry) => entry.role.name) ?? [];
+  const canAdjustStock = roleNames.some((role) => ['SUPER_ADMIN', 'ADMIN', 'WAREHOUSE'].includes(role));
 
   const inventory = useQuery({
     queryKey: ['admin', 'warehouse-inventory', page, search],
@@ -55,6 +82,22 @@ export function WarehousePage() {
     refetchOnWindowFocus: true,
   });
 
+  const adjustStock = useMutation({
+    mutationFn: () => apiClient.post('/warehouse/adjust', {
+      productId: editingItem!.id,
+      warehouseId,
+      quantity: Number(quantity),
+      type: operation,
+      reason: reason.trim(),
+    }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'warehouse-inventory'] });
+      setEditingItem(null);
+      setReason('');
+      setQuantity('1');
+    },
+  });
+
   const applySearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPage(1);
@@ -63,6 +106,17 @@ export function WarehousePage() {
 
   const totalPages = Math.max(inventory.data?.pagination.totalPages ?? 1, 1);
   const summary = inventory.data?.summary;
+  const selectedLocation = editingItem?.stockLocations.find((location) => location.warehouseId === warehouseId);
+  const availableAtLocation = selectedLocation?.available ?? 0;
+
+  const openStockEditor = (item: InventoryItem) => {
+    setEditingItem(item);
+    setWarehouseId(item.stockLocations[0]?.warehouseId ?? inventory.data?.warehouses[0]?.id ?? '');
+    setOperation('RECEIPT');
+    setQuantity('1');
+    setReason('');
+    adjustStock.reset();
+  };
 
   return (
     <div className={styles.page}>
@@ -146,6 +200,7 @@ export function WarehousePage() {
                     <th>Зарезервировано</th>
                     <th>Минимум</th>
                     <th>Состояние</th>
+                    {canAdjustStock && <th>Действие</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -172,6 +227,13 @@ export function WarehousePage() {
                       <td>{numberFormat.format(item.reserved)} шт.</td>
                       <td>{numberFormat.format(item.minQuantity)} шт.</td>
                       <td><span className={`${styles.status} ${styles[item.availabilityStatus]}`}>{statusLabels[item.availabilityStatus]}</span></td>
+                      {canAdjustStock && (
+                        <td>
+                          <button className={styles.adjustButton} type="button" onClick={() => openStockEditor(item)}>
+                            <Plus size={16} aria-hidden="true" /> Изменить
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -188,6 +250,74 @@ export function WarehousePage() {
           </>
         )}
       </section>
+
+      {editingItem && (
+        <div className={styles.dialogBackdrop} onMouseDown={(event) => { if (event.target === event.currentTarget && !adjustStock.isPending) setEditingItem(null); }}>
+          <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="stock-dialog-title">
+            <div className={styles.dialogHeader}>
+              <div>
+                <h2 id="stock-dialog-title">Изменить остаток</h2>
+                <p>{editingItem.name} · {editingItem.sku}</p>
+              </div>
+              <button className={styles.closeButton} type="button" aria-label="Закрыть" onClick={() => setEditingItem(null)} disabled={adjustStock.isPending}><X size={20} /></button>
+            </div>
+
+            {inventory.data?.warehouses.length ? (
+              <form onSubmit={(event) => { event.preventDefault(); adjustStock.mutate(); }}>
+                <label className={styles.field}>
+                  <span>Склад</span>
+                  <select value={warehouseId} onChange={(event) => setWarehouseId(event.target.value)} required>
+                    {inventory.data.warehouses.map((warehouse) => <option value={warehouse.id} key={warehouse.id}>{warehouse.name}</option>)}
+                  </select>
+                </label>
+
+                <div className={styles.locationSummary}>
+                  Текущий остаток: <strong>{selectedLocation?.quantity ?? 0} шт.</strong>
+                  <span> · Зарезервировано: {selectedLocation?.reserved ?? 0} · Доступно: {availableAtLocation}</span>
+                </div>
+
+                <label className={styles.field}>
+                  <span>Действие</span>
+                  <select value={operation} onChange={(event) => setOperation(event.target.value as 'RECEIPT' | 'SALE')}>
+                    <option value="RECEIPT">Приход — товар поступил</option>
+                    <option value="SALE">Списание — уменьшить остаток</option>
+                  </select>
+                </label>
+
+                <label className={styles.field}>
+                  <span>Количество</span>
+                  <input type="number" min="1" step="1" required value={quantity} onChange={(event) => setQuantity(event.target.value)} />
+                </label>
+
+                <label className={styles.field}>
+                  <span>Причина</span>
+                  <input maxLength={200} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Например: поступление товара" />
+                </label>
+
+                {operation === 'SALE' && Number(quantity) > availableAtLocation && (
+                  <p className={styles.error} role="alert">Доступно на этом складе: {availableAtLocation} шт.</p>
+                )}
+                {adjustStock.error && <p className={styles.error} role="alert">{adjustStock.error.message}</p>}
+
+                <div className={styles.dialogActions}>
+                  <button className={styles.cancelButton} type="button" onClick={() => setEditingItem(null)} disabled={adjustStock.isPending}>Закрыть</button>
+                  <button className={styles.saveButton} type="submit" disabled={
+                    adjustStock.isPending || !warehouseId || !Number.isInteger(Number(quantity)) || Number(quantity) < 1 ||
+                    (operation === 'SALE' && Number(quantity) > availableAtLocation)
+                  }>
+                    {adjustStock.isPending ? 'Сохранение…' : 'Сохранить'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className={styles.emptyWarehouses}>
+                <p>Нет активных складов.</p>
+                <button className={styles.cancelButton} type="button" onClick={() => setEditingItem(null)}>Закрыть</button>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
     </div>
   );
 }

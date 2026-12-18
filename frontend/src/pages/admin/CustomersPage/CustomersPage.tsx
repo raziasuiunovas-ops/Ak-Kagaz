@@ -14,6 +14,7 @@ interface CustomerSummary {
 
 interface CustomerRecord {
   id: string;
+  customerNumber: number;
   email: string;
   phone: string | null;
   status: string;
@@ -196,6 +197,7 @@ export function CustomersPage() {
                     <tr key={customer.id}>
                       <td>
                         <div className={styles.customerName}>{getCustomerName(customer)}</div>
+                        <div className={styles.customerId}>ID: AK-{String(customer.customerNumber).padStart(6, '0')}</div>
                         <div className={styles.customerEmail}>{customer.email}</div>
                       </td>
                       <td>{customer.phone || '—'}</td>

@@ -135,12 +135,43 @@
 .LOW_STOCK { background: #fff7db; color: #8a5a00; }
 .OUT_OF_STOCK { background: #fee2e2; color: #991b1b; }
 
+.adjustButton { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 2.25rem; padding: 0.4rem 0.7rem; border: 1px solid var(--color-border, #d8dee8); border-radius: 0.55rem; background: var(--color-surface, #fff); color: #26577c; font: inherit; font-size: 0.82rem; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.adjustButton:hover { border-color: #26577c; background: #f2f7fb; }
+
+.dialogBackdrop { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(15, 23, 42, 0.58); }
+.dialog { width: min(32rem, 100%); max-height: min(90vh, 46rem); overflow-y: auto; padding: 1.35rem; border: 1px solid var(--color-border, #e1e6ed); border-radius: 1rem; background: var(--color-surface, #fff); color: var(--color-text-primary, #172033); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24); }
+.dialogHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.15rem; }
+.dialogHeader h2 { margin: 0; font-size: 1.2rem; }
+.dialogHeader p { margin: 0.35rem 0 0; color: var(--color-text-secondary, #64748b); font-size: 0.86rem; }
+.closeButton { display: grid; width: 2.25rem; height: 2.25rem; flex: 0 0 auto; place-items: center; border: 0; border-radius: 0.5rem; background: transparent; color: inherit; cursor: pointer; }
+.closeButton:hover { background: var(--color-surface-muted, #f1f5f9); }
+.field { display: grid; gap: 0.4rem; margin: 0 0 0.9rem; color: var(--color-text-primary, #172033); font-size: 0.88rem; font-weight: 600; }
+.field input, .field select { width: 100%; min-height: 2.7rem; box-sizing: border-box; padding: 0.55rem 0.7rem; border: 1px solid var(--color-border, #d1d8e2); border-radius: 0.55rem; background: var(--color-surface, #fff); color: inherit; font: inherit; font-weight: 400; }
+.locationSummary { margin: 0 0 1rem; padding: 0.75rem; border-radius: 0.6rem; background: var(--color-surface-muted, #f6f8fb); color: var(--color-text-secondary, #64748b); font-size: 0.84rem; line-height: 1.5; }
+.locationSummary strong { color: var(--color-text-primary, #172033); }
+.error { margin: 0 0 0.85rem; color: #b42318; font-size: 0.86rem; }
+.dialogActions { display: flex; justify-content: flex-end; gap: 0.65rem; margin-top: 1.2rem; }
+.cancelButton, .saveButton { min-height: 2.6rem; padding: 0.55rem 0.9rem; border: 1px solid var(--color-border, #d1d8e2); border-radius: 0.55rem; background: var(--color-surface, #fff); color: var(--color-text-primary, #172033); font: inherit; font-weight: 650; cursor: pointer; }
+.saveButton { border-color: #26577c; background: #26577c; color: white; }
+.cancelButton:disabled, .saveButton:disabled { cursor: default; opacity: 0.6; }
+.emptyWarehouses { display: grid; justify-items: start; gap: 0.75rem; }
+.emptyWarehouses p { margin: 0; color: var(--color-text-secondary, #64748b); }
+
 .pagination { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1rem; color: var(--color-text-secondary, #64748b); font-size: 0.875rem; }
 .paginationButtons { display: flex; gap: 0.5rem; }
 .paginationButtons button { min-height: 2.25rem; padding: 0.4rem 0.75rem; }
 
 [data-theme='dark'] .status { filter: brightness(0.88); }
 [data-theme='dark'] .error { border-color: #7f1d1d; background: #3b1717; color: #fecaca; }
+[data-theme='dark'] .adjustButton { background: #1b2a37; color: #b8ddf5; }
+[data-theme='dark'] .adjustButton:hover { background: #223645; }
+[data-theme='dark'] .locationSummary { background: #14212c; }
+[data-theme='dark'] .locationSummary strong { color: #f3f0e7; }
+[data-theme='dark'] .field { color: #e4edf4; }
+[data-theme='dark'] .field input,
+[data-theme='dark'] .field select { border-color: #496579; background: #14212c; color: #f3f0e7; }
+[data-theme='dark'] .closeButton:hover { background: #223645; }
+[data-theme='dark'] .cancelButton { border-color: #496579; background: #1b2a37; color: #f3f0e7; }
 
 @media (max-width: 1100px) {
   .statsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -154,4 +185,5 @@
   .statsGrid { grid-template-columns: 1fr; }
   .pagination { align-items: flex-start; flex-direction: column; }
   .content { padding: 1rem 0.75rem; }
+  .dialog { padding: 1rem; }
 }

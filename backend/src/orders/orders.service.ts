@@ -433,8 +433,24 @@ export class OrdersService {
         dto.notes?.trim(),
       ].filter(Boolean).join('\n') || undefined;
 
-      // Generate order number
-      const orderNumber = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+      // Allocate a concurrency-safe sequence for the current Bishkek calendar day.
+      const orderDateKey = bishkekDayKey(new Date());
+      const [orderYear, orderMonth, orderDay] = orderDateKey.split('-');
+      const orderDate = new Date(`${orderDateKey}T00:00:00.000Z`);
+      const sequenceRows = await tx.$queryRaw<Array<{ lastSequence: number }>>`
+        INSERT INTO "order_daily_sequences" ("orderDate", "lastSequence")
+        VALUES (${orderDate}::date, 1)
+        ON CONFLICT ("orderDate") DO UPDATE
+        SET "lastSequence" = "order_daily_sequences"."lastSequence" + 1
+        RETURNING "lastSequence"
+      `;
+      const dailySequence = Number(sequenceRows[0]?.lastSequence);
+      if (!Number.isInteger(dailySequence) || dailySequence < 1) {
+        throw new Error('Could not allocate a daily order number');
+      }
+      const sequenceText = String(dailySequence).padStart(5, '0');
+      const orderNumber = `${orderDay}.${orderMonth}-${sequenceText}`;
+      const orderReference = `${orderYear}${orderMonth}${orderDay}-${sequenceText}`;
 
       // Mark cart as converted FIRST (prevents race condition)
       await tx.cart.update({ 
@@ -446,6 +462,9 @@ export class OrdersService {
       const order = await tx.order.create({
         data: {
           orderNumber,
+          orderReference,
+          orderDate,
+          dailySequence,
           userId,
           status: 'PENDING',
           fulfillmentType: dto.fulfillmentType,

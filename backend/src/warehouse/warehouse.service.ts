@@ -23,7 +23,7 @@ export class WarehouseService {
         : {}),
     };
 
-    const [products, total, allActiveProducts] = await Promise.all([
+    const [products, total, allActiveProducts, warehouses] = await Promise.all([
       this.prisma.product.findMany({
         where,
         skip: (page - 1) * pageSize,
@@ -37,7 +37,7 @@ export class WarehouseService {
           translations: { where: { locale: { in: ['ru', 'ky'] } }, select: { locale: true, name: true } },
           stocks: {
             where: { warehouse: { isActive: true } },
-            select: { quantity: true, reserved: true, minQuantity: true, warehouse: { select: { name: true } } },
+            select: { warehouseId: true, quantity: true, reserved: true, minQuantity: true, warehouse: { select: { name: true } } },
           },
         },
       }),
@@ -48,9 +48,14 @@ export class WarehouseService {
           id: true,
           stocks: {
             where: { warehouse: { isActive: true } },
-            select: { quantity: true, reserved: true, minQuantity: true },
+            select: { warehouseId: true, quantity: true, reserved: true, minQuantity: true, warehouse: { select: { name: true } } },
           },
         },
+      }),
+      this.prisma.warehouse.findMany({
+        where: { isActive: true },
+        select: { id: true, name: true },
+        orderBy: { name: 'asc' },
       }),
     ]);
 
@@ -74,6 +79,13 @@ export class WarehouseService {
         available,
         minQuantity,
         warehouseNames: [...new Set(product.stocks.map((stock: any) => stock.warehouse?.name).filter(Boolean))],
+        stockLocations: product.stocks.map((stock: any) => ({
+          warehouseId: stock.warehouseId,
+          warehouseName: stock.warehouse?.name ?? '',
+          quantity: stock.quantity,
+          reserved: stock.reserved,
+          available: Math.max(0, stock.quantity - stock.reserved),
+        })),
         availabilityStatus: available <= 0 ? 'OUT_OF_STOCK' : available <= minQuantity ? 'LOW_STOCK' : 'IN_STOCK',
       };
     };
@@ -83,6 +95,7 @@ export class WarehouseService {
 
     return {
       data: inventory,
+      warehouses,
       pagination: {
         total,
         page,
@@ -116,12 +129,29 @@ export class WarehouseService {
     return this.prisma.$transaction(async (tx: any) => {
       let stock = await tx.stock.findUnique({ where: { productId_warehouseId: { productId: dto.productId, warehouseId: dto.warehouseId } } });
       if (!stock) {
-        stock = await tx.stock.create({ data: { productId: dto.productId, warehouseId: dto.warehouseId, quantity: 0, reserved: 0 } });
+        stock = await tx.stock.create({ data: { productId: dto.productId, warehouseId: dto.warehouseId, quantity: 0, reserved: 0, available: 0 } });
+      }
+
+      const availableToSell = stock.quantity - stock.reserved;
+      if (dto.type === 'SALE' && dto.quantity > availableToSell) {
+        throw new BadRequestException(`Cannot remove ${dto.quantity} units; only ${Math.max(availableToSell, 0)} are available`);
       }
 
       const newQuantity = dto.type === 'SALE' ? stock.quantity - dto.quantity : stock.quantity + dto.quantity;
-      await tx.stock.update({ where: { id: stock.id }, data: { quantity: newQuantity } });
-      await tx.stockMovement.create({ data: { productId: dto.productId, warehouseId: dto.warehouseId, type: dto.type, quantity: dto.quantity, reason: dto.reason, createdBy: userId } });
+      await tx.stock.update({
+        where: { id: stock.id },
+        data: { quantity: newQuantity, available: newQuantity - stock.reserved },
+      });
+      await tx.stockMovement.create({
+        data: {
+          stockId: stock.id,
+          warehouseId: dto.warehouseId,
+          type: dto.type,
+          quantity: dto.quantity,
+          notes: dto.reason,
+          createdBy: userId,
+        },
+      });
       
       return tx.stock.findUnique({ where: { id: stock.id }, include: { warehouse: true, product: { include: { translations: true } } } });
     });

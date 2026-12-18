@@ -10,7 +10,7 @@ import { useLocale } from '@/contexts/LocaleContext';
 import styles from './ProfilePage.module.css';
 
 export function ProfilePage() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { data: user, refetch } = useCurrentUser();
   const logout = useLogout();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -104,6 +104,11 @@ export function ProfilePage() {
               <div className={styles.userInfo}>
                 <h2 className={styles.userName}>{displayName}</h2>
                 <p className={styles.userEmail}>{user?.email}</p>
+                {user?.customerNumber != null && (
+                  <p className={styles.userEmail}>
+                    {locale === 'ru' ? 'ID клиента' : 'Кардар ID'}: AK-{String(user.customerNumber).padStart(6, '0')}
+                  </p>
+                )}
               </div>
 
               {/* Прогресс заполнения профиля */}

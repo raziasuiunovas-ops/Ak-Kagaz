@@ -1,0 +1,39 @@
+.backdrop { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(15, 23, 42, 0.58); }
+.dialog { width: min(44rem, 100%); max-height: min(90vh, 52rem); overflow-y: auto; padding: 1.35rem; border: 1px solid var(--color-border, #e1e6ed); border-radius: 1rem; background: var(--color-surface, #fff); color: var(--color-text-primary, #172033); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24); }
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.header h2 { margin: 0; font-size: 1.25rem; }
+.header p { margin: 0.35rem 0 0; color: var(--color-text-secondary, #64748b); font-size: 0.87rem; }
+.closeButton { display: grid; width: 2.25rem; height: 2.25rem; flex: 0 0 auto; place-items: center; border: 0; border-radius: 0.5rem; background: transparent; color: inherit; cursor: pointer; }
+.closeButton:hover { background: var(--color-surface-muted, #f1f5f9); }
+.closeButton:disabled { cursor: default; opacity: 0.6; }
+.message { color: var(--color-text-secondary, #64748b); }
+.error { margin: 0.75rem 0; color: #b42318; font-size: 0.87rem; }
+.emptyState { display: grid; justify-items: start; gap: 0.75rem; padding: 1rem; border-radius: 0.75rem; background: var(--color-surface-muted, #f6f8fb); }
+.emptyState p { margin: 0; color: var(--color-text-secondary, #64748b); line-height: 1.5; }
+.primaryButton, .saveButton { min-height: 2.55rem; padding: 0.55rem 0.9rem; border: 1px solid #26577c; border-radius: 0.55rem; background: #26577c; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+.primaryButton:disabled, .saveButton:disabled { cursor: default; opacity: 0.6; }
+.notice { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.85rem; padding: 0.8rem; border-radius: 0.65rem; background: #fff7db; color: #7a5300; font-size: 0.85rem; }
+.notice button { padding: 0.35rem 0.55rem; border: 1px solid #dec77c; border-radius: 0.45rem; background: #fffdf4; color: #674800; font: inherit; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.tierCard { display: grid; gap: 0.9rem; margin-top: 0.85rem; padding: 1rem; border: 1px solid var(--color-border, #e1e6ed); border-radius: 0.75rem; background: var(--color-surface, #fff); }
+.tierHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.tierHeading h3 { margin: 0; font-size: 0.98rem; }
+.tierHeading p { margin: 0.3rem 0 0; color: var(--color-text-secondary, #64748b); font-size: 0.82rem; }
+.activeBadge, .inactiveBadge { display: inline-flex; flex: 0 0 auto; padding: 0.25rem 0.5rem; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 0.74rem; font-weight: 650; }
+.inactiveBadge { background: #f3f4f6; color: #64748b; }
+.priceFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.priceFields label { display: grid; gap: 0.35rem; color: var(--color-text-primary, #172033); font-size: 0.84rem; font-weight: 600; }
+.priceFields input { width: 100%; min-height: 2.65rem; box-sizing: border-box; padding: 0.55rem 0.65rem; border: 1px solid var(--color-border, #d1d8e2); border-radius: 0.5rem; background: var(--color-surface, #fff); color: inherit; font: inherit; font-weight: 400; }
+.saveButton { justify-self: end; }
+[data-theme='dark'] .dialog, [data-theme='dark'] .tierCard { border-color: #3b5366; background: #1b2a37; color: #f3f0e7; }
+[data-theme='dark'] .closeButton:hover { background: #223645; }
+[data-theme='dark'] .emptyState { background: #14212c; }
+[data-theme='dark'] .priceFields label { color: #e4edf4; }
+[data-theme='dark'] .priceFields input { border-color: #496579; background: #14212c; color: #f3f0e7; }
+[data-theme='dark'] .inactiveBadge { background: #2a3d4f; color: #d5e0e9; }
+@media (max-width: 560px) {
+  .dialog { padding: 1rem; }
+  .priceFields { grid-template-columns: 1fr; }
+  .notice { align-items: flex-start; flex-direction: column; }
+  .tierHeading { flex-direction: column; }
+  .saveButton { width: 100%; }
+}

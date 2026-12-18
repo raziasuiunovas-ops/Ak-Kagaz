@@ -272,6 +272,7 @@ export interface UserAddress {
 
 export interface User {
   id: string;
+  customerNumber: number;
   email: string;
   emailVerified: boolean;
   phone?: string;
