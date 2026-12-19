@@ -40,6 +40,7 @@ const AuthPage = lazyRetry(() => import('@/pages/AuthPage').then((module) => ({ 
 const ForgotPasswordPage = lazyRetry(() => import('@/pages/ForgotPasswordPage').then((module) => ({ default: module.ForgotPasswordPage })));
 const GoogleCallbackPage = lazyRetry(() => import('@/pages/GoogleCallbackPage').then((module) => ({ default: module.GoogleCallbackPage })));
 const ProfilePage = lazyRetry(() => import('@/pages/ProfilePage/ProfilePage').then((module) => ({ default: module.ProfilePage })));
+const ProfilePreferencesPage = lazyRetry(() => import('@/pages/ProfilePreferencesPage/ProfilePreferencesPage').then((module) => ({ default: module.ProfilePreferencesPage })));
 const OrderHistoryPage = lazyRetry(() => import('@/pages/OrderHistoryPage/OrderHistoryPage').then((module) => ({ default: module.OrderHistoryPage })));
 const OrderDetailPage = lazyRetry(() => import('@/pages/OrderDetailPage/OrderDetailPage').then((module) => ({ default: module.OrderDetailPage })));
 const AboutPage = lazyRetry(() => import('@/pages/AboutPage/AboutPage').then((module) => ({ default: module.AboutPage })));
@@ -144,6 +145,10 @@ export const router = createBrowserRouter([
       {
         path: 'profile',
         element: <AuthRoute><ProfilePage /></AuthRoute>,
+      },
+      {
+        path: 'profile/settings',
+        element: <AuthRoute><ProfilePreferencesPage /></AuthRoute>,
       },
       {
         path: 'profile/orders',
