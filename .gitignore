@@ -81,6 +81,7 @@ complete-*.js
 !prisma/migrations/20261206100000_add_review_media_type/migration.sql
 !prisma/migrations/20261218120000_add_customer_and_daily_order_numbers/migration.sql
 !prisma/migrations/20261219120000_finance/migration.sql
+!prisma/migrations/20261220120000_archive_user_addresses/migration.sql
 
 # Uploads (keep directory structure but ignore files)
 backend/uploads/**/*

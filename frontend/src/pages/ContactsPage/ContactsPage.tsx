@@ -13,10 +13,12 @@ export function ContactsPage() {
   useInfoPageMetadata('meta.contacts.title', 'meta.contacts.description', '/contacts');
   const { data } = useQuery({ queryKey: ['settings', 'public'], queryFn: settingsApi.getPublic });
   const settings = parseBrandSettings(data);
+  const phones = settings?.phones.length ? settings.phones : brand.phones;
+  const whatsapp = settings?.social.whatsapp || brand.whatsapp;
   const pending = locale === 'ru' ? 'Уточняется' : 'Такталууда';
   const items = [
     { icon: MapPin, title: locale === 'ru' ? 'Торговые площадки' : 'Соода жайлары', content: brand.locations[locale] },
-    { icon: Phone, title: locale === 'ru' ? 'Телефон' : 'Телефон', content: settings?.phones.join(', ') || pending },
+    { icon: Phone, title: locale === 'ru' ? 'Телефон' : 'Телефон', content: phones.join(', ') },
     { icon: Mail, title: 'Email', content: settings?.email || pending },
     { icon: Clock, title: locale === 'ru' ? 'Часы работы' : 'Иш убактысы', content: settings?.workingHours || pending },
   ];
@@ -36,7 +38,7 @@ export function ContactsPage() {
                   <h3 className={styles.contactTitle}>{title}</h3>
                   <p className={styles.contactText}>
                     {title === 'Email' && settings?.email ? <a href={`mailto:${settings.email}`}>{settings.email}</a>
-                      : Icon === Phone && settings?.phones.length ? settings.phones.map((phone, index) => (
+                      : Icon === Phone && phones.length ? phones.map((phone, index) => (
                         <span key={phone}>{index > 0 && ', '}<a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a></span>
                       )) : content}
                   </p>
@@ -44,7 +46,7 @@ export function ContactsPage() {
               </div>
             ))}
           </div>
-          {settings?.social?.whatsapp && <a className={styles.mapButton} href={settings.social.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+          {whatsapp && <a className={styles.mapButton} href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
         </section>
       </Container>
     </div>

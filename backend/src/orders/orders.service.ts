@@ -373,7 +373,7 @@ export class OrdersService {
       let deliveryFee = 0;
       if (dto.fulfillmentType === 'DELIVERY') {
         const address = await tx.userAddress.findFirst({
-          where: { id: dto.deliveryAddressId, userId },
+          where: { id: dto.deliveryAddressId, userId, archivedAt: null },
         });
 
         if (!address || address.country !== 'KG') {

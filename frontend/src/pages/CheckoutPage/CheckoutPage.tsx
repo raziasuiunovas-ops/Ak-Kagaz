@@ -6,6 +6,7 @@ import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 import { apiClient } from '@/services/api';
 import { useCart } from '@/hooks/useCart';
+import { useCurrentUser } from '@/hooks';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useQuery } from '@tanstack/react-query';
 import styles from './CheckoutPage.module.css';
@@ -16,6 +17,8 @@ interface Address {
   addressLine1: string;
   city: string;
   region: string | null;
+  addressLine2: string | null;
+  isDefault: boolean;
 }
 
 interface PickupLocation {
@@ -29,21 +32,30 @@ export function CheckoutPage() {
   const { t, locale } = useLocale();
   const navigate = useNavigate();
   const cart = useCart();
+  const currentUser = useCurrentUser();
   const [deliveryType, setDeliveryType] = useState<'delivery' | 'pickup'>('delivery');
   const [createdOrderId, setCreatedOrderId] = useState(() => sessionStorage.getItem('ak-kagaz-pending-checkout-order') ?? '');
   const [pickupLocationId, setPickupLocationId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(false);
   const [phone, setPhone] = useState('+996 ');
+  const [addressChoice, setAddressChoice] = useState('');
+  const [addressError, setAddressError] = useState('');
 
   const addresses = useQuery({
-    queryKey: ['checkout', 'addresses'],
+    queryKey: ['checkout', 'addresses', currentUser.data?.id],
     queryFn: () => apiClient.get<Address[]>('/users/me/addresses'),
+    enabled: Boolean(currentUser.data?.id),
   });
   const locations = useQuery({
     queryKey: ['checkout', 'pickup-locations'],
     queryFn: () => apiClient.get<PickupLocation[]>('/orders/pickup-locations'),
   });
+  const savedAddresses = addresses.data ?? [];
+  const selectedAddressId = addressChoice === 'new' ? ''
+    : savedAddresses.some((address) => address.id === addressChoice) ? addressChoice
+    : savedAddresses.find((address) => address.isDefault)?.id ?? (savedAddresses.length === 1 ? savedAddresses[0]?.id ?? '' : '');
+  const showNewAddress = addressChoice === 'new' || savedAddresses.length === 0;
 
   // Функция для создания нового заказа (очистка старого)
   const handleCreateNewOrder = () => {
@@ -92,33 +104,38 @@ export function CheckoutPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!createdOrderId && deliveryType === 'delivery' && (addresses.isError || (!showNewAddress && !selectedAddressId))) {
+      setAddressError(locale === 'ru' ? 'Выберите адрес доставки или добавьте новый.' : 'Жеткирүү дарегин тандаңыз же жаңысын кошуңуз.');
+      return;
+    }
+    setAddressError('');
     setIsSubmitting(true);
     setSubmitError(false);
     try {
       let currentOrderId = createdOrderId;
       if (!currentOrderId) {
         const form = new FormData(event.currentTarget);
-        let selectedAddressId = '';
+        let deliveryAddressId = selectedAddressId;
         
         console.log('=== CREATING ORDER ===');
         console.log('Delivery type:', deliveryType);
         console.log('Pickup location ID:', pickupLocationId);
         
-        if (deliveryType === 'delivery') {
+        if (deliveryType === 'delivery' && showNewAddress) {
           console.log('Creating delivery address...');
           const addressData = {
             label: String(form.get('label') || ''),
             addressLine1: String(form.get('addressLine1') || ''),
+            addressLine2: String(form.get('addressLine2') || ''),
             city: String(form.get('city') || ''),
             region: String(form.get('region') || ''),
             country: 'KG',
-            isDefault: addresses.data?.length === 0,
+            isDefault: form.get('makeDefault') === 'on',
           };
           console.log('Address data:', addressData);
           
           const address = await apiClient.post<Address>('/users/me/addresses', addressData);
-          selectedAddressId = address.id;
-          console.log('Address created:', selectedAddressId);
+          deliveryAddressId = address.id;
         }
         
         // Собираем контактные данные и комментарий
@@ -132,7 +149,7 @@ export function CheckoutPage() {
         
         const orderData = {
           fulfillmentType: deliveryType === 'delivery' ? 'DELIVERY' : 'PICKUP',
-          ...(deliveryType === 'delivery' ? { deliveryAddressId: selectedAddressId } : { pickupLocationId }),
+          ...(deliveryType === 'delivery' ? { deliveryAddressId } : { pickupLocationId }),
           ...contactInfo,
         };
         console.log('Creating order with data:', orderData);
@@ -164,7 +181,7 @@ export function CheckoutPage() {
     }
   };
 
-  if (cart.isLoading || addresses.isLoading || locations.isLoading) return <LoadingState />;
+  if (cart.isLoading || currentUser.isLoading || addresses.isLoading || locations.isLoading) return <LoadingState />;
   if (cart.error) return <ErrorState message={t('checkout.loadError')} onRetry={() => void cart.refetch()} />;
   if (!cart.data?.items.length && !createdOrderId) {
     return <div className={styles.checkoutPage}><Container size="narrow"><BackButton fallback="/cart" /><ErrorState message={t('checkout.emptyCart')} onRetry={() => navigate('/cart')} /></Container></div>;
@@ -206,7 +223,19 @@ export function CheckoutPage() {
           {deliveryType === 'delivery' ? (
             <section className={styles.section}>
               <h2 className={styles.sectionTitle}>{t('checkout.address')}</h2>
-              <div className={styles.formGrid}>
+              {addresses.isError && <p role="alert">{locale === 'ru' ? 'Не удалось загрузить адреса.' : 'Даректер жүктөлгөн жок.'} <button type="button" onClick={() => void addresses.refetch()}>{locale === 'ru' ? 'Повторить' : 'Кайталоо'}</button></p>}
+              {!addresses.isError && savedAddresses.length > 0 && <div className={styles.addressChoices}>
+                {savedAddresses.map((address) => <label className={styles.radioLabel} key={address.id}>
+                  <input type="radio" name="deliveryAddress" checked={selectedAddressId === address.id} onChange={() => { setAddressChoice(address.id); setAddressError(''); }} />
+                  <span>{[address.city, address.region, address.addressLine1, address.addressLine2].filter(Boolean).join(', ')}
+                    {address.isDefault && <small className={styles.defaultAddress}> · {locale === 'ru' ? 'Основной' : 'Негизги'}</small>}</span>
+                </label>)}
+                <label className={styles.radioLabel}>
+                  <input type="radio" name="deliveryAddress" checked={addressChoice === 'new'} onChange={() => { setAddressChoice('new'); setAddressError(''); }} />
+                  <span>{locale === 'ru' ? 'Другой адрес' : 'Башка дарек'}</span>
+                </label>
+              </div>}
+              {!addresses.isError && showNewAddress && <div className={styles.formGrid}>
                 <label className={`${styles.formGroup} ${styles.fullWidth}`}>
                   <span className={styles.label}>{t('checkout.streetAddress')}</span>
                   <input 
@@ -226,7 +255,15 @@ export function CheckoutPage() {
                   <span className={styles.label}>{t('checkout.region')}</span>
                   <input className={styles.input} name="region" maxLength={100} />
                 </label>
-              </div>
+                <label className={`${styles.formGroup} ${styles.fullWidth}`}>
+                  <span className={styles.label}>{locale === 'ru' ? 'Квартира или офис' : 'Батир же кеңсе'}</span>
+                  <input className={styles.input} name="addressLine2" maxLength={200} autoComplete="address-line2" />
+                </label>
+                <label className={`${styles.formGroup} ${styles.fullWidth}`}>
+                  <span><input type="checkbox" name="makeDefault" /> {locale === 'ru' ? 'Сделать основным адресом' : 'Негизги дарек кылуу'}</span>
+                </label>
+              </div>}
+              {addressError && <p role="alert" className={styles.submitError}>{addressError}</p>}
             </section>
           ) : (
             <section className={styles.section}>
@@ -284,7 +321,7 @@ export function CheckoutPage() {
             </div>
           </section>}
 
-          <button type="submit" className={styles.submitBtn} disabled={isSubmitting || (deliveryType === 'pickup' && pickupLocations.length === 0)}>
+          <button type="submit" className={styles.submitBtn} disabled={isSubmitting || (!createdOrderId && deliveryType === 'delivery' && addresses.isError) || (deliveryType === 'pickup' && pickupLocations.length === 0)}>
             {isSubmitting ? t('checkout.redirecting') : createdOrderId ? t('payment.retry') : t('checkout.placeOrder')}
           </button>
         </form>

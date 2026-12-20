@@ -18,6 +18,8 @@ export function Footer() {
   });
 
   const settings = parseBrandSettings(settingsData);
+  const phones = settings?.phones.length ? settings.phones : brand.phones;
+  const whatsapp = settings?.social.whatsapp || brand.whatsapp;
 
   return (
     <footer className={styles.footer}>
@@ -57,9 +59,9 @@ export function Footer() {
                 )}
 
                 {/* WhatsApp */}
-                {settings?.social?.whatsapp && (
+                {whatsapp && (
                   <a
-                    href={settings.social.whatsapp}
+                    href={whatsapp}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`${styles.socialLink} ${styles.whatsappLink}`}
@@ -145,8 +147,8 @@ export function Footer() {
               <div className={styles.contactItem}>
                 <Icon name="phone" size={20} className={styles.contactIcon} />
                 <div className={styles.contactText}>
-                  {settings?.phones && settings.phones.length > 0 ? (
-                    settings.phones.map((phone, index) => (
+                  {phones.length > 0 ? (
+                    phones.map((phone, index) => (
                       <a key={index} href={`tel:${phone.replace(/\s/g, '')}`} className={styles.phoneLink}>
                         {phone}
                       </a>
@@ -160,6 +162,13 @@ export function Footer() {
                 <p className={styles.contactText}>
                   {brand.locations[locale]}
                 </p>
+              </div>
+
+              <div className={styles.contactItem}>
+                <Icon name="phone" size={20} className={styles.contactIcon} />
+                <a className={styles.phoneLink} href={whatsapp} target="_blank" rel="noopener noreferrer">
+                  {whatsapp === brand.whatsapp ? 'WhatsApp +996 706 343 365' : 'WhatsApp'}
+                </a>
               </div>
 
               {settings?.email && <div className={styles.contactItem}>

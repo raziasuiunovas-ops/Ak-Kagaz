@@ -13,7 +13,7 @@ export function RootLayout() {
   const location = useLocation();
   const { t } = useLocale();
   const path = location.pathname;
-  const pageHasBackButton = path === '/catalog' || path.startsWith('/catalog/') || path.startsWith('/product/') || path === '/cart' || path === '/favorites' || path === '/checkout' || path === '/profile' || path === '/profile/orders' || ['/about', '/contacts', '/delivery', '/installment', '/terms', '/privacy'].includes(path);
+  const pageHasBackButton = path === '/catalog' || path.startsWith('/catalog/') || path.startsWith('/product/') || path === '/cart' || path === '/favorites' || path === '/checkout' || path === '/profile' || path === '/profile/orders' || path === '/profile/settings' || ['/about', '/contacts', '/delivery', '/installment', '/terms', '/privacy'].includes(path);
   const fallback = path.startsWith('/product/') || path.startsWith('/catalog/') ? '/catalog' : path === '/checkout' ? '/cart' : path === '/profile/orders' ? '/profile' : '/';
   
   // Скрыть Header, Footer, AI-чат, Scroll to Top и кнопку назад на страницах авторизации

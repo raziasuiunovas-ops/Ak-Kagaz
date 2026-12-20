@@ -14,6 +14,7 @@ import { CreateAddressDto } from './dto/create-address.dto';
 import { UpdateAddressDto } from './dto/update-address.dto';
 import { Prisma, UserStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import { addressGroups, sameAddress } from './address-identity';
 
 const customerSalesWhere: Prisma.OrderWhereInput = {
   currency: 'KGS',
@@ -599,7 +600,7 @@ export class UsersService {
       where: { id },
       include: {
         profile: true,
-        addresses: true,
+        addresses: { where: { archivedAt: null } },
         userRoles: {
           include: {
             role: true,
@@ -778,76 +779,80 @@ export class UsersService {
     return { message: 'User unblocked successfully' };
   }
 
-  // Address management
+  private async addressTransaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await this.prisma.$transaction(work, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+      } catch (error) {
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2034' || attempt >= 2) throw error;
+      }
+    }
+  }
+
+  private activeAddresses(tx: Prisma.TransactionClient, userId: string) {
+    return tx.userAddress.findMany({ where: { userId, archivedAt: null },
+      orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }] });
+  }
+
+  private cleanAddress(dto: CreateAddressDto) {
+    const line = dto.addressLine1?.trim(), city = dto.city?.trim();
+    if (!line || !city) throw new BadRequestException('Укажите город и адрес.');
+    return { addressLine1: line, city, addressLine2: dto.addressLine2?.trim() || null,
+      region: dto.region?.trim() || null, postalCode: dto.postalCode?.trim() || null,
+      label: dto.label?.trim() || null, country: dto.country?.trim().toUpperCase() || 'KG',
+      latitude: dto.latitude, longitude: dto.longitude };
+  }
+
   async createAddress(userId: string, dto: CreateAddressDto) {
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
-
-    if (!user) {
-      throw new NotFoundException(`User with ID ${userId} not found`);
-    }
-
-    // If this is default address, unset other defaults
-    if (dto.isDefault) {
-      await this.prisma.userAddress.updateMany({
-        where: { userId, isDefault: true },
-        data: { isDefault: false },
-      });
-    }
-
-    const address = await this.prisma.userAddress.create({
-      data: {
-        userId,
-        ...dto,
-      },
+    const data = this.cleanAddress(dto);
+    return this.addressTransaction(async (tx) => {
+      if (!await tx.user.findUnique({ where: { id: userId }, select: { id: true } })) throw new NotFoundException('Пользователь не найден.');
+      const addresses = await this.activeAddresses(tx, userId);
+      const existing = addresses.find((address) => sameAddress(address, data));
+      if (dto.isDefault) await tx.userAddress.updateMany({ where: { userId, archivedAt: null }, data: { isDefault: false } });
+      if (existing) return dto.isDefault ? tx.userAddress.update({ where: { id: existing.id }, data: { isDefault: true } }) : existing;
+      return tx.userAddress.create({ data: { ...data, userId, isDefault: dto.isDefault ?? false } });
     });
-
-    return address;
   }
 
   async updateAddress(userId: string, addressId: string, dto: UpdateAddressDto) {
-    const address = await this.prisma.userAddress.findFirst({
-      where: { id: addressId, userId },
-    });
-
-    if (!address) {
-      throw new NotFoundException('Address not found');
-    }
-
-    // If setting as default, unset other defaults
-    if (dto.isDefault) {
-      await this.prisma.userAddress.updateMany({
-        where: { userId, isDefault: true, id: { not: addressId } },
-        data: { isDefault: false },
-      });
-    }
-
-    return this.prisma.userAddress.update({
-      where: { id: addressId },
-      data: dto,
+    return this.addressTransaction(async (tx) => {
+      const addresses = await this.activeAddresses(tx, userId);
+      const group = addressGroups(addresses).find((items) => items.some((a) => a.id === addressId));
+      if (!group) throw new NotFoundException('Адрес не найден.');
+      const current = group[0];
+      const data = this.cleanAddress({ ...current, ...dto, label: dto.label ?? current.label ?? '',
+        addressLine2: dto.addressLine2 ?? current.addressLine2 ?? '', region: dto.region ?? current.region ?? '',
+        postalCode: dto.postalCode ?? current.postalCode ?? '',
+        latitude: dto.latitude ?? current.latitude ?? undefined, longitude: dto.longitude ?? current.longitude ?? undefined });
+      const changed = (['addressLine1', 'addressLine2', 'city', 'region', 'postalCode', 'country'] as const)
+        .some((key) => (data[key] ?? '') !== (current[key] ?? ''));
+      const makeDefault = dto.isDefault ?? group.some((a) => a.isDefault);
+      if (makeDefault) await tx.userAddress.updateMany({ where: { userId, archivedAt: null }, data: { isDefault: false } });
+      let target = current;
+      if (changed) {
+        const other = addresses.find((a) => !group.some((g) => g.id === a.id) && sameAddress(a, data));
+        target = other ?? await tx.userAddress.create({ data: { ...data, latitude: dto.latitude, longitude: dto.longitude, userId, isDefault: makeDefault } });
+      }
+      const archiveIds = group.filter((a) => changed || a.id !== current.id).map((a) => a.id);
+      if (archiveIds.length) await tx.userAddress.updateMany({ where: { id: { in: archiveIds } }, data: { archivedAt: new Date(), isDefault: false } });
+      return tx.userAddress.update({ where: { id: target.id }, data: { label: data.label,
+        isDefault: makeDefault || (target.id !== current.id && target.isDefault) } });
     });
   }
 
   async removeAddress(userId: string, addressId: string) {
-    const address = await this.prisma.userAddress.findFirst({
-      where: { id: addressId, userId },
+    return this.addressTransaction(async (tx) => {
+      const group = addressGroups(await this.activeAddresses(tx, userId)).find((items) => items.some((a) => a.id === addressId));
+      if (!group) throw new NotFoundException('Адрес не найден.');
+      await tx.userAddress.updateMany({ where: { id: { in: group.map((a) => a.id) } }, data: { archivedAt: new Date(), isDefault: false } });
+      return { message: 'Адрес удалён из адресной книги.' };
     });
-
-    if (!address) {
-      throw new NotFoundException('Address not found');
-    }
-
-    await this.prisma.userAddress.delete({
-      where: { id: addressId },
-    });
-
-    return { message: 'Address deleted successfully' };
   }
 
   async getAddresses(userId: string) {
-    return this.prisma.userAddress.findMany({
-      where: { userId },
-      orderBy: [{ isDefault: 'desc' }, { createdAt: 'desc' }],
-    });
+    const addresses = await this.activeAddresses(this.prisma, userId);
+    return addressGroups(addresses).map((group) => group[0]);
   }
 
   private sanitizeUser(user: any) {

@@ -125,7 +125,7 @@ export function ProfilePreferencesPage() {
     ]);
   };
   const startEdit = (address?: Address) => {
-    setDraft(address ? addressDraft(address) : { ...emptyAddress, isDefault: !addresses.data?.length });
+    setDraft(address ? addressDraft(address) : { ...emptyAddress });
     setEditing(address?.id ?? 'new');
     setAddressError('');
     setAddressMessage('');
