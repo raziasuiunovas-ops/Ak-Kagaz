@@ -24,8 +24,9 @@ export function useCampaigns(params: UseCampaignsParams = {}) {
   });
 }
 
-export function useActiveCampaigns(locale: string = 'ru') {
+export function useActiveCampaigns(locale: string = 'ru', enabled = true) {
   return useQuery<Campaign[]>({
+    enabled,
     queryKey: ['campaigns', 'active', locale],
     queryFn: () =>
       apiClient.get<Campaign[]>('/campaigns/active', {

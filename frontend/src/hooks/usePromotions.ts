@@ -55,6 +55,7 @@ export function usePromotions(params?: {
 
 export function useActivePromotions(params?: {
   take?: number;
+  enabled?: boolean;
 }): UsePromotionsResult {
   const [promotions, setPromotions] = useState<ProductPromotion[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,8 +83,8 @@ export function useActivePromotions(params?: {
   };
 
   useEffect(() => {
-    fetchPromotions();
-  }, [params?.take]);
+    if (params?.enabled !== false) void fetchPromotions();
+  }, [params?.take, params?.enabled]);
 
   return { promotions, total: promotions.length, loading, error, refetch: fetchPromotions };
 }

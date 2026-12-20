@@ -4,6 +4,7 @@ import type { Bundle } from '@/types';
 import { getSessionId, isAuthenticated } from '@/utils/session';
 
 interface UseBundlesParams {
+  enabled?: boolean;
   locale?: string;
   type?: string;
   isActive?: boolean;
@@ -13,6 +14,7 @@ export function useBundles(params: UseBundlesParams = {}) {
   const { locale = 'ru', type, isActive } = params;
 
   return useQuery<Bundle[]>({
+    enabled: params.enabled ?? true,
     queryKey: ['bundles', { locale, type, isActive }],
     queryFn: async () => {
       const response = await apiClient.get<{ data: Bundle[]; meta: { total: number } }>('/bundles', {

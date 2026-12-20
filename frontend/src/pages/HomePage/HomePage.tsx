@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Gift, MapPin } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { CategoryCard } from '@/components/CategoryCard/CategoryCard';
@@ -30,6 +31,23 @@ import styles from './HomePage.module.css';
 import { brand } from '@/config/brand';
 
 export function HomePage() {
+  const deferredSections = useRef<HTMLDivElement>(null);
+  const [loadSections, setLoadSections] = useState(false);
+  useEffect(() => {
+    const target = deferredSections.current;
+    if (!target || !('IntersectionObserver' in window)) {
+      setLoadSections(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) {
+        setLoadSections(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '400px 0px' });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
   const { t, locale } = useLocale();
   const catalogBannerRef = usePointerTilt<HTMLDivElement>(2.2);
   
@@ -44,34 +62,39 @@ export function HomePage() {
 
   // Fetch recommendations based on auth status
   const personalRecommendations = usePersonalRecommendations({
+    enabled: loadSections && authenticated,
     limit: 8,
     locale,
   });
 
   const guestRecommendations = useGuestRecommendations({
+    enabled: loadSections && !authenticated,
     limit: 8,
     locale,
     sessionId,
   });
 
   const popularProducts = usePopularProducts({
+    enabled: loadSections,
     limit: 20,
     locale,
   });
-  const publishedProducts = useProducts({ locale, status: 'ACTIVE', limit: 30 });
+  const publishedProducts = useProducts({ locale, status: 'ACTIVE', limit: 30, enabled: loadSections });
 
   const trendingProducts = useTrendingProducts({
+    enabled: loadSections,
     limit: 10,
     locale,
   });
 
-  const activeCampaigns = useActiveCampaigns(locale);
+  const activeCampaigns = useActiveCampaigns(locale, loadSections);
   const categories = useCategories({ locale, isActive: true, limit: 4 });
-  const bundles = useBundles({ locale, isActive: true });
+  const bundles = useBundles({ locale, isActive: true, enabled: loadSections });
 
   // Fetch promotions for homepage
   const { promotions: activePromotions, loading: promotionsLoading } = useActivePromotions({
     take: 8,
+    enabled: loadSections,
   });
 
   // Choose which recommendations to show
@@ -137,6 +160,7 @@ export function HomePage() {
         </Container>
       </section>
 
+      <div ref={deferredSections} aria-hidden="true" style={{ height: 1, marginTop: '-1px' }} />
       {/* Promotional Products Section */}
       {activePromotions.length > 0 && (
         <section className={styles.section}>

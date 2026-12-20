@@ -140,56 +140,6 @@ h4, h5, h6 {
 }
 
 /* ============================================
-   MATERIAL SYMBOLS ICONS - PREVENT TEXT FLASH
-   Critical fix: Hide icon names during font load
-   ============================================ */
-
-/* Ensure Material Symbols display correctly */
-.material-symbols-outlined {
-  font-family: 'Material Symbols Outlined' !important;
-  font-weight: normal;
-  font-style: normal;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  text-transform: none;
-  letter-spacing: normal;
-  word-wrap: normal;
-  white-space: nowrap;
-  direction: ltr;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  font-feature-settings: 'liga';
-  overflow: hidden;
-  vertical-align: middle;
-}
-
-/* CRITICAL: Hide text content before font loads */
-.material-symbols-outlined {
-  color: transparent;
-  transition: color 0.1s ease-in;
-}
-
-/* Show icon only after font is loaded */
-@supports (font-variation-settings: normal) {
-  .material-symbols-outlined {
-    color: inherit;
-  }
-}
-
-/* Fallback: Use CSS animation to detect font load */
-@keyframes fadeInIcon {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.material-symbols-outlined {
-  animation: fadeInIcon 0.2s ease-in 0.1s both;
-}
-
-/* ============================================
    SVG ICONS - HIDE TEXT DURING LOAD
    Fixes: Text/title showing instead of icons
    ============================================ */

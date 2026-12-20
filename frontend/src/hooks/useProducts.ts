@@ -3,6 +3,7 @@ import { apiClient } from '@/services/api';
 import type { Product, PaginatedResponse } from '@/types';
 
 interface UseProductsParams {
+  enabled?: boolean;
   page?: number;
   limit?: number;
   locale?: string;
@@ -24,6 +25,7 @@ export function useProducts(params: UseProductsParams = {}) {
   } = params;
 
   return useQuery<PaginatedResponse<Product>>({
+    enabled: params.enabled ?? true,
     queryKey: ['products', { page, limit, locale, categoryId, brandId, status, search }],
     queryFn: () =>
       apiClient.get<PaginatedResponse<Product>>('/products', {

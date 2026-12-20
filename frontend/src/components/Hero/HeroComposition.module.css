@@ -213,3 +213,7 @@
     animation: none;
   }
 }
+
+@media (max-width: 767px) {
+  .ribbon, .books, .organizer, .sticker { animation: none; }
+}

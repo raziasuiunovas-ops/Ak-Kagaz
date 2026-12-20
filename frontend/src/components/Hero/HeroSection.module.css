@@ -814,3 +814,12 @@
     min-height: 350px;
   }
 }
+
+@media (max-width: 767px) {
+  .hero { margin-top: 0; padding: 1.5rem 0 2rem; min-height: auto; }
+  .leftColumn { top: 0; animation: none; }
+  .heading { font-size: clamp(1.85rem, 8vw, 2.5rem); overflow-wrap: anywhere; }
+  .headingAnimating { opacity: 1; transform: none; }
+  .badge, .badgeIcon { animation: none; }
+  .rightColumn { min-height: 0; }
+}

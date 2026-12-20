@@ -3,6 +3,7 @@ import { apiClient } from '@/services/api';
 import type { Product, TrackViewData } from '@/types';
 
 interface RecommendationParams {
+  enabled?: boolean;
   limit?: number;
   locale?: string;
   sessionId?: string;
@@ -12,6 +13,7 @@ export function usePersonalRecommendations(params: RecommendationParams = {}) {
   const { limit = 10, locale = 'ru' } = params;
 
   return useQuery<Product[]>({
+    enabled: params.enabled ?? true,
     queryKey: ['recommendations', 'personal', { limit, locale }],
     queryFn: () =>
       apiClient.get<Product[]>('/recommendations/for-you', {
@@ -33,7 +35,7 @@ export function useGuestRecommendations(params: RecommendationParams = {}) {
           ...(sessionId && { sessionId })
         },
       }),
-    enabled: !!sessionId,
+    enabled: !!sessionId && (params.enabled ?? true),
   });
 }
 
@@ -95,10 +97,11 @@ export function usePopularProducts(params: RecommendationParams = {}) {
   const { limit = 10, locale = 'ru' } = params;
 
   return useQuery<Product[]>({
+    enabled: params.enabled ?? true,
     queryKey: ['recommendations', 'popular', { limit, locale }],
     staleTime: 30 * 1000,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: true,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
     queryFn: () =>
       apiClient.get<Product[]>('/recommendations/popular', {
         params: { limit, locale },
@@ -110,6 +113,7 @@ export function useTrendingProducts(params: RecommendationParams = {}) {
   const { limit = 10, locale = 'ru' } = params;
 
   return useQuery<Product[]>({
+    enabled: params.enabled ?? true,
     queryKey: ['recommendations', 'trending', { limit, locale }],
     queryFn: () =>
       apiClient.get<Product[]>('/recommendations/trending', {
