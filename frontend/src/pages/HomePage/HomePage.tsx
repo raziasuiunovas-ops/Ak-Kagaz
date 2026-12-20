@@ -15,6 +15,7 @@ import { HeroSection } from '@/components/Hero';
 import { ReviewsCarousel } from '@/components/ReviewsCarousel';
 import { PromotionCard } from '@/components/PromotionCard';
 import { BundleCard } from '@/components/BundleCard';
+import { DeferredHomeSection } from '@/components/DeferredHomeSection/DeferredHomeSection';
 import { useLocale } from '@/contexts/LocaleContext';
 import { usePageMetadata } from '@/hooks/usePageMetadata';
 import { useActivePromotions } from '@/hooks/usePromotions';
@@ -159,6 +160,7 @@ export function HomePage() {
 
       {/* Promotional Products Section */}
       {activePromotions.length > 0 && (
+        <DeferredHomeSection estimatedHeight={680} title={locale === 'ru' ? 'Акционные товары' : 'Акциялуу товарлар'}>
         <section className={styles.section}>
           <Container size="wide">
             <div className={styles.sectionHeader}>
@@ -185,10 +187,12 @@ export function HomePage() {
             )}
           </Container>
         </section>
+        </DeferredHomeSection>
       )}
 
       {/* Active Campaigns */}
       {activeCampaigns.data && activeCampaigns.data.length > 0 && (
+        <DeferredHomeSection estimatedHeight={300} title={locale === 'ru' ? 'Акции и спецпредложения' : 'Акциялар жана атайын сунуштар'}>
         <section className={styles.section}>
           <Container>
             <div className={styles.sectionHeader}>
@@ -203,9 +207,11 @@ export function HomePage() {
             </div>
           </Container>
         </section>
+        </DeferredHomeSection>
       )}
 
       {/* Popular Products Section */}
+      <DeferredHomeSection estimatedHeight={680} title={t('home.popular.title')}>
       <section className={styles.section}>
         <Container size="wide">
           <RecommendationsBlock
@@ -222,9 +228,11 @@ export function HomePage() {
           />
         </Container>
       </section>
+      </DeferredHomeSection>
 
       {/* Personalized Recommendations */}
       {authenticated && (
+        <DeferredHomeSection estimatedHeight={680} title={t('recommendations.forYou')}>
         <section className={styles.section}>
           <Container size="wide">
             <RecommendationsBlock
@@ -237,18 +245,22 @@ export function HomePage() {
             />
           </Container>
         </section>
+        </DeferredHomeSection>
       )}
 
       {/* Repeat Purchases - for authenticated users */}
       {authenticated && (
+        <DeferredHomeSection estimatedHeight={500} title={locale === 'ru' ? 'Повторить покупки' : 'Кайра сатып алуу'}>
         <section className={styles.section}>
           <Container size="wide">
             <RepeatPurchases />
           </Container>
         </section>
+        </DeferredHomeSection>
       )}
 
       {/* Trending Products */}
+      <DeferredHomeSection estimatedHeight={680} title={t('recommendations.trending')}>
       <section className={styles.section}>
         <Container size="wide">
           <RecommendationsBlock
@@ -265,8 +277,10 @@ export function HomePage() {
           />
         </Container>
       </section>
+      </DeferredHomeSection>
 
       {bundles.data && bundles.data.length > 0 && (
+        <DeferredHomeSection estimatedHeight={420} title={locale === 'ky' ? 'Даяр топтомдор' : 'Готовые наборы'}>
         <section className={`${styles.section} ${styles.bundlesSection}`} aria-labelledby="home-bundles-title">
           <Container size="wide">
             <div className={styles.bundlesHeader}>
@@ -303,9 +317,11 @@ export function HomePage() {
             </div>
           </Container>
         </section>
+        </DeferredHomeSection>
       )}
 
       {/* About Section - New Design */}
+      <DeferredHomeSection estimatedHeight={420} title={locale === 'ky' ? 'Дүкөн жөнүндө' : 'О магазине'}>
       <section className={styles.aboutSection}>
         <Container size="wide">
           <div className={styles.aboutCard}>
@@ -345,9 +361,12 @@ export function HomePage() {
           </div>
         </Container>
       </section>
+      </DeferredHomeSection>
 
       {/* Customer Reviews Section */}
-      <ReviewsCarousel />
+      <DeferredHomeSection estimatedHeight={400} title={locale === 'ky' ? 'Сатып алуучулардын пикирлери' : 'Отзывы покупателей'}>
+        <ReviewsCarousel />
+      </DeferredHomeSection>
     </div>
   );
 }

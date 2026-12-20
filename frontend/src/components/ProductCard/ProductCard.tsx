@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Heart, ShoppingCart } from 'lucide-react';
 import type { Product } from '@/types';
@@ -20,7 +20,7 @@ interface ProductCardProps {
 
 type ProductCardPhoto = { src: string; alt?: string; variantName?: string };
 
-export function ProductCard({
+export const ProductCard = memo(function ProductCard({
   product,
   onAddToCart,
   onToggleFavorite,
@@ -171,4 +171,4 @@ export function ProductCard({
       </div>
     </article>
   );
-}
+});

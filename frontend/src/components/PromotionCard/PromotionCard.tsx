@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Heart, ShoppingCart } from 'lucide-react';
 import type { ProductPromotion } from '@/types/promotion';
@@ -17,7 +17,7 @@ interface PromotionCardProps {
 type ProductCardPhoto = { src: string; alt?: string };
 
 // FORCE REBUILD - promotions link to products via productSlug
-export function PromotionCard({
+export const PromotionCard = memo(function PromotionCard({
   promotion,
   variant = 'default',
   showQuickAdd = true,
@@ -195,4 +195,4 @@ export function PromotionCard({
       </Link>
     </article>
   );
-}
+});

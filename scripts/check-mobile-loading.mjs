@@ -44,6 +44,9 @@ if (process.env.MOCK_PUBLIC_API === '1') {
   });
 }
 const cdp = await context.newCDPSession(page);
+if (process.env.TRACE === '1') {
+  await cdp.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline', transferMode: 'ReturnAsStream' });
+}
 if (process.env.PROFILE === '1') {
   await cdp.send('Profiler.enable');
   await cdp.send('Profiler.start');
@@ -72,18 +75,33 @@ try {
   const menu = page.locator('#boot-menu-toggle:visible, button[aria-label]:has(svg.lucide-menu):visible').first();
   await menu.waitFor({ state: 'visible', timeout: 30000 });
   console.log('Menu available from navigation (ms)', Date.now() - navigationStart);
+  const menuBounds = await menu.boundingBox();
+  if (!menuBounds) throw new Error('Menu button has no visible bounds');
   const start = Date.now();
+  const menuOrigin = await menu.evaluate((button) => ({ id: button.id, label: button.getAttribute('aria-label') }));
   await menu.click({ timeout: 30000 });
-  await page.locator('.boot-nav:visible, aside:visible').first().waitFor({ state: 'visible', timeout: 10000 });
+  await page.waitForTimeout(500);
+  const menuState = await page.evaluate(() => ({
+    shellOpen: document.querySelector('#boot-shell')?.getAttribute('data-open') === 'true',
+    appOpen: !!document.querySelector('aside[role="dialog"]'),
+  }));
+  console.log('Menu control and opened state', menuOrigin, menuState);
   console.log('Menu visible after click started (ms)', Date.now() - start);
   await page.waitForTimeout(1000);
-  await page.locator('#boot-menu-close:visible, aside button:visible').first().click();
+  if (menuState.shellOpen || menuState.appOpen) {
+    await page.locator('#boot-menu-close:visible, aside button:visible').first().click();
+  }
   await page.waitForTimeout(8000);
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await page.waitForTimeout(300);
+  const sectionPasses = [];
+  for (let step = 0; step < 14; step++) {
+    await page.evaluate(() => window.scrollBy(0, Math.round(window.innerHeight * 0.75)));
+    await page.waitForTimeout(250);
+    sectionPasses.push(await page.locator('main section h2').allTextContents());
+    if (await page.evaluate(() => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4)) break;
+  }
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(300);
-  console.log(await page.evaluate(() => ({
+  const pageMetrics = await page.evaluate(() => ({
     ...window.mobileMetrics,
     navigation: Math.round(performance.getEntriesByType('navigation')[0]?.domInteractive ?? 0),
     resources: performance.getEntriesByType('resource').length,
@@ -93,11 +111,36 @@ try {
     webpRequests: performance.getEntriesByType('resource').filter((item) => /\.webp(?:\?|$)/i.test(item.name)).length,
     slowResources: performance.getEntriesByType('resource').sort((a, b) => b.duration - a.duration).slice(0, 5)
       .map((item) => ({ name: new URL(item.name).pathname.slice(0, 80), ms: Math.round(item.duration) })),
-  })));
+  }));
+  console.log({ ...pageMetrics, sectionPasses });
   if (process.env.PROFILE === '1') {
     const { profile } = await cdp.send('Profiler.stop');
     console.log('CPU samples', profile.nodes.filter((node) => node.hitCount > 20)
       .sort((a, b) => b.hitCount - a.hitCount).slice(0, 25)
       .map(({ hitCount, callFrame: f }) => ({ hits: hitCount, fn: f.functionName, file: f.url.split('/').pop()?.slice(0, 45), line: f.lineNumber, col: f.columnNumber })));
+  }
+  if (process.env.TRACE === '1') {
+    const complete = new Promise((resolve) => cdp.once('Tracing.tracingComplete', resolve));
+    await cdp.send('Tracing.end');
+    const { stream } = await complete;
+    let raw = '';
+    for (;;) {
+      const part = await cdp.send('IO.read', { handle: stream });
+      raw += part.data;
+      if (part.eof) break;
+    }
+    await cdp.send('IO.close', { handle: stream });
+    const events = JSON.parse(raw).traceEvents;
+    const main = events.filter((e) => e.ph === 'M' && e.name === 'thread_name' && e.args?.name === 'CrRendererMain');
+    const threads = new Set(main.map((e) => `${e.pid}:${e.tid}`));
+    const totals = new Map();
+    for (const e of events) {
+      if (e.ph !== 'X' || !threads.has(`${e.pid}:${e.tid}`)) continue;
+      const value = totals.get(e.name) ?? { count: 0, ms: 0, max: 0 };
+      value.count++; value.ms += (e.dur || 0) / 1000; value.max = Math.max(value.max, (e.dur || 0) / 1000);
+      totals.set(e.name, value);
+    }
+    console.log('Main thread trace', [...totals].sort((a,b) => b[1].max - a[1].max).slice(0, 22)
+      .map(([name, v]) => ({ name, count: v.count, ms: Math.round(v.ms), max: Math.round(v.max) })));
   }
 } finally { await browser.close(); server?.close(); }

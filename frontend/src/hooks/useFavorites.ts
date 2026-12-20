@@ -24,7 +24,7 @@ export function useFavorites() {
     queryFn: () => authenticated
       ? apiClient.get<string[]>('/users/me/favorites')
       : Promise.resolve(readGuestFavorites()),
-    initialData: authenticated ? undefined : readGuestFavorites(),
+    initialData: authenticated ? undefined : readGuestFavorites,
   });
 
   const saveFavorites = useMutation<string[], Error, string[], { previous?: string[] }>({

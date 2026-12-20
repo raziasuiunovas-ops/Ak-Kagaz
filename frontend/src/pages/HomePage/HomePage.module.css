@@ -1143,3 +1143,18 @@
   .catalogBannerLink,
   .catalogBannerLinkIcon { transition: none; }
 }
+
+@media (max-width: 767px) {
+  .homePage > [data-home-progressive] {
+    contain: layout style;
+  }
+
+  .catalogBanner {
+    animation-duration: 240ms;
+  }
+
+  @keyframes catalogReveal {
+    from { opacity: 0.85; }
+    to { opacity: 1; }
+  }
+}
