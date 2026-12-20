@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useCurrentUser, isAuthenticated, removeToken } from '@/hooks';
 
 interface AdminRouteProps {
@@ -6,6 +6,7 @@ interface AdminRouteProps {
 }
 
 export function AdminRoute({ children }: AdminRouteProps) {
+  const location = useLocation();
   const { data: user, isLoading, isError, error } = useCurrentUser();
 
   // Проверяем наличие токена
@@ -94,7 +95,7 @@ export function AdminRoute({ children }: AdminRouteProps) {
       ur.role.name === 'SUPER_ADMIN' ||
       ur.role.name === 'ADMIN' ||
       ur.role.name === 'MANAGER' ||
-      ur.role.name === 'WAREHOUSE'
+      ur.role.name === 'WAREHOUSE' || ur.role.name === 'ACCOUNTANT'
   );
 
   if (!hasAdminRole) {
@@ -102,5 +103,9 @@ export function AdminRoute({ children }: AdminRouteProps) {
     return <Navigate to="/" replace />;
   }
 
+  const roles = user.userRoles?.map((ur: any) => ur.role.name) ?? [];
+  if (roles.includes('ACCOUNTANT') && !roles.some((role: string) => ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE'].includes(role)) && location.pathname !== '/admin/finance') {
+    return <Navigate to="/admin/finance" replace />;
+  }
   return <>{children}</>;
 }

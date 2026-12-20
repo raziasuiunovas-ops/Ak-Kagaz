@@ -55,7 +55,7 @@ function parseBishkekDate(value: string, label: string) {
 
 @Injectable()
 export class UsersService {
-  private readonly employeeRoleNames = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE'];
+  private readonly employeeRoleNames = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE', 'ACCOUNTANT'];
 
   private readonly logger = new Logger(UsersService.name);
 

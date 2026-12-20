@@ -1,9 +1,9 @@
-import { MapPin, Package, Truck, Headphones, Map } from 'lucide-react';
+import { MapPin, Package, Truck, Headphones } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useInfoPageMetadata } from '@/hooks/usePageMetadata';
-import { useStoreInfoByKey } from '@/hooks/useStoreInfo';
+import { brand } from '@/config/brand';
 import styles from './AboutPage.module.css';
 
 export function AboutPage() {
@@ -12,17 +12,7 @@ export function AboutPage() {
   // Set page metadata
   useInfoPageMetadata('meta.about.title', 'meta.about.description', '/about');
 
-  // Fetch store info
-  const { data: storeInfo } = useStoreInfoByKey('main');
-
-  // Get address based on locale
-  const address = locale === 'ru' 
-    ? (storeInfo?.addressRu || storeInfo?.address || 'Улица Аскар Шакиров, 258, город Ош, Кыргызстан')
-    : (storeInfo?.addressKy || 'Аскар Шакиров көчөсү, 258, Ош шаары');
-
-  // Links for maps
-  const twoGisUrl = storeInfo?.twoGisUrl || 'https://2gis.kg/osh/search/Аскар%20Шакиров%2C%20258';
-  const googleMapsUrl = storeInfo?.googleMapsUrl || 'https://www.google.com/maps/search/?api=1&query=Улица%20Аскар%20Шакиров%2C%20258%2C%20Ош%2C%20Кыргызстан';
+  const address = brand.locations[locale];
 
   const features = [
     {
@@ -71,13 +61,7 @@ export function AboutPage() {
             </div>
 
             <p className={styles.description}>
-              {storeInfo
-                ? locale === 'ru'
-                  ? storeInfo.descriptionRu
-                  : storeInfo.descriptionKy
-                : locale === 'ru'
-                ? 'АК КАГАЗ — это современный интернет-магазин канцелярских товаров в городе Ош, Кыргызстан.'
-                : 'АК КАГАЗ — Ош шаарындагы заманбап интернет-дүкөн.'}
+              {brand.description[locale]}
             </p>
 
             {/* Features */}
@@ -102,27 +86,7 @@ export function AboutPage() {
 
           {/* Right: Store Image */}
           <div className={styles.rightContent}>
-            {storeInfo?.imageUrl ? (
-              <div className={styles.imageWrapper}>
-                <img
-                  src={
-                    storeInfo.imageUrl.startsWith('http')
-                      ? storeInfo.imageUrl
-                      : `${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${storeInfo.imageUrl}`
-                  }
-                  alt={locale === 'ru' ? storeInfo.titleRu : storeInfo.titleKy}
-                  className={styles.storeImage}
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.style.display = 'none';
-                  }}
-                />
-              </div>
-            ) : (
-              <div className={styles.imagePlaceholder}>
-                <MapPin size={48} />
-              </div>
-            )}
+            <div className={styles.imagePlaceholder}><Package size={48} /></div>
           </div>
         </div>
 
@@ -140,31 +104,6 @@ export function AboutPage() {
             </div>
           </div>
 
-          <div className={styles.mapsLinks}>
-            <p className={styles.mapsLabel}>
-              {locale === 'ru' ? 'Найдите нас' : 'Бизди табыңыз'}
-            </p>
-            <div className={styles.mapsButtons}>
-              <a
-                href={twoGisUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.mapButton}
-              >
-                <MapPin className={styles.mapButtonIcon} size={16} />
-                2ГИС
-              </a>
-              <a
-                href={googleMapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.mapButton}
-              >
-                <Map className={styles.mapButtonIcon} size={16} />
-                Google Maps
-              </a>
-            </div>
-          </div>
         </div>
       </Container>
     </div>

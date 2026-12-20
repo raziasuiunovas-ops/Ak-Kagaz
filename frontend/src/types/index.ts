@@ -1,7 +1,7 @@
 // Global type definitions
 
 // User roles
-export type UserRole = 'SUPER_ADMIN' | 'ADMIN' | 'MANAGER' | 'WAREHOUSE' | 'CUSTOMER';
+export type UserRole = 'SUPER_ADMIN' | 'ADMIN' | 'MANAGER' | 'WAREHOUSE' | 'ACCOUNTANT' | 'CUSTOMER';
 
 // Locales
 export type Locale = 'ru' | 'ky';

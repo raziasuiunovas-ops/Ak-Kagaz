@@ -24,10 +24,10 @@ import {
   useProducts,
   useBundles,
 } from '@/hooks';
-import { useStoreInfoByKey } from '@/hooks/useStoreInfo';
 import { isAuthenticated, getSessionId } from '@/utils/session';
 import { usePointerTilt } from '@/hooks/usePointerTilt';
 import styles from './HomePage.module.css';
+import { brand } from '@/config/brand';
 
 export function HomePage() {
   const { t, locale } = useLocale();
@@ -41,9 +41,6 @@ export function HomePage() {
   });
   const authenticated = isAuthenticated();
   const sessionId = getSessionId();
-
-  // Fetch store info
-  const { data: storeInfo } = useStoreInfoByKey('main');
 
   // Fetch recommendations based on auth status
   const personalRecommendations = usePersonalRecommendations({
@@ -114,7 +111,7 @@ export function HomePage() {
         <Container size="wide">
           <div ref={catalogBannerRef} className={styles.catalogBanner}>
             <div className={styles.catalogBannerContent}>
-              <span className={styles.catalogEyebrow}>AK KAGAZ · {t('nav.catalog')}</span>
+              <span className={styles.catalogEyebrow}>{brand.name} · {t('nav.catalog')}</span>
               <h2 className={styles.sectionTitle}>{t('home.categories.title')}</h2>
               <p className={styles.catalogDescription}>{t('home.categories.description')}</p>
             </div>
@@ -249,7 +246,7 @@ export function HomePage() {
               <div className={styles.bundlesHeadingContent}>
                 <span className={styles.bundlesEyebrow}>
                   <Gift size={15} aria-hidden="true" />
-                  {locale === 'ky' ? 'АК КАГАЗ · ДАЯР ТОПТОМДОР' : 'АК КАГАЗ · ГОТОВЫЕ НАБОРЫ'}
+                  {locale === 'ky' ? `${brand.name} · ДАЯР ТОПТОМДОР` : `${brand.name} · ГОТОВЫЕ НАБОРЫ`}
                 </span>
                 <h2 className={`${styles.sectionTitle} ${styles.bundlesTitle}`} id="home-bundles-title">
                   {locale === 'ky' ? 'Өз учуруна ылайык топтомдор' : 'Наборы к важным моментам'}
@@ -289,23 +286,17 @@ export function HomePage() {
               {/* City Badge */}
               <div className={styles.cityBadge}>
                 <MapPin className={styles.cityIcon} />
-                <span>{locale === 'ky' ? 'Ош шаары' : 'Город Ош'}</span>
+                <span>{brand.city[locale]}</span>
               </div>
 
               {/* Title */}
               <h2 className={styles.aboutTitle}>
-                {locale === 'ky' ? 'АК КАГАЗ жөнүндө' : 'АК КАГАЗ магазин'}
+                {locale === 'ky' ? `${brand.name} жөнүндө` : `Магазин ${brand.name}`}
               </h2>
 
               {/* Description */}
               <p className={styles.aboutDescription}>
-                {storeInfo
-                  ? locale === 'ru'
-                    ? storeInfo.descriptionRu
-                    : storeInfo.descriptionKy
-                  : locale === 'ky'
-                  ? 'АК КАГАЗ — Ош шаарындагы кеңсе товарларынын заманбап интернет-дүкөнү. Биз кеңсе, окуу жана чыгармачылык үчүн сапаттуу продукциялардын кең ассортиментин сунуштайбыз.'
-                  : 'АК КАГАЗ — это современный интернет-магазин канцелярских товаров в городе Ош. Мы предлагаем широкий ассортимент качественной продукции для офиса, учёбы и творчества.'}
+                {brand.description[locale]}
               </p>
 
               {/* Button */}
@@ -321,28 +312,7 @@ export function HomePage() {
 
               {/* Store Image */}
               <div className={styles.aboutImageContainer}>
-                {storeInfo?.imageUrl ? (
-                  <img
-                    src={
-                      storeInfo.imageUrl.startsWith('http')
-                        ? storeInfo.imageUrl
-                        : `${import.meta.env.VITE_API_URL || 'http://localhost:4000'}${storeInfo.imageUrl}`
-                    }
-                    alt={locale === 'ru' ? storeInfo.titleRu : storeInfo.titleKy}
-                    className={styles.aboutImage}
-                    loading="lazy"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.style.display = 'none';
-                      const placeholder = target.nextElementSibling as HTMLDivElement;
-                      if (placeholder) placeholder.style.display = 'block';
-                    }}
-                  />
-                ) : null}
-                <div 
-                  className={styles.aboutImagePlaceholder} 
-                  style={{ display: storeInfo?.imageUrl ? 'none' : 'block' }}
-                />
+                <div className={styles.aboutImagePlaceholder} />
               </div>
             </div>
           </div>

@@ -248,6 +248,13 @@ export class SuppliersService {
 
       for (const item of dto.items) {
         const offer = offersById.get(item.offerId)!;
+        const existing = await tx.stock.findUnique({ where: { warehouseId_productId: { warehouseId: dto.warehouseId, productId: offer.productId } } });
+        const currency = item.currency ?? offer.currency;
+        const price = Number(item.purchasePrice ?? offer.purchasePrice);
+        const averageUnitCost = currency !== 'KGS' ? null
+          : !existing || existing.quantity === 0 ? price
+          : existing.averageUnitCost === null ? null
+          : Math.round(((Number(existing.averageUnitCost) * existing.quantity + price * item.quantity) / (existing.quantity + item.quantity)) * 10000) / 10000;
         const stock = await tx.stock.upsert({
           where: { warehouseId_productId: { warehouseId: dto.warehouseId, productId: offer.productId } },
           create: {
@@ -256,10 +263,12 @@ export class SuppliersService {
             quantity: item.quantity,
             reserved: 0,
             available: item.quantity,
+            averageUnitCost,
           },
           update: {
             quantity: { increment: item.quantity },
             available: { increment: item.quantity },
+            averageUnitCost,
           },
         });
         await tx.stockMovement.create({
@@ -304,6 +313,7 @@ export class SuppliersService {
       });
       if (!receipt) throw new NotFoundException('Поступление не найдено.');
       if (receipt.status !== 'APPROVED') throw new BadRequestException('Отменить можно только подтверждённое поступление.');
+      if (await tx.financeEntry.findFirst({ where: { receiptId, voidedAt: null } })) throw new BadRequestException('Сначала отмените связанную оплату закупки в финансах.');
 
       const totals = new Map<string, number>();
       for (const item of receipt.items) totals.set(item.productId, (totals.get(item.productId) ?? 0) + item.receivedQuantity);
@@ -322,7 +332,7 @@ export class SuppliersService {
         const stock = stocks.get(productId);
         await tx.stock.update({
           where: { id: stock.id },
-          data: { quantity: { decrement: quantity }, available: { decrement: quantity } },
+          data: { quantity: { decrement: quantity }, available: { decrement: quantity }, averageUnitCost: null },
         });
         await tx.stockMovement.create({
           data: {

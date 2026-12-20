@@ -194,7 +194,7 @@ export function CheckoutPage() {
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>{t('checkout.deliveryType')}</h2>
             <div className={styles.deliveryTypeGroup}>
-              {(['delivery', 'pickup'] as const).map((type) => (
+              {(['delivery'] as const).map((type) => (
                 <label className={styles.radioLabel} key={type}>
                   <input type="radio" name="deliveryType" checked={deliveryType === type} onChange={() => setDeliveryType(type)} className={styles.radio} />
                   <span>{t(`checkout.deliveryType.${type}`)}</span>

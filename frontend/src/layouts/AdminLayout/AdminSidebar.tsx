@@ -4,6 +4,8 @@ import { Icon } from '@/components/Icon';
 import { X } from 'lucide-react';
 import { useCurrentUser } from '@/hooks';
 import styles from './AdminSidebar.module.css';
+import { BrandMark } from '@/components/BrandMark/BrandMark';
+import { brand } from '@/config/brand';
 
 interface AdminNavItem {
   path: string;
@@ -104,7 +106,8 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
     { path: '/admin/reviews', label: 'Отзывы', icon: 'star', roles: ['SUPER_ADMIN', 'ADMIN'] },
     { path: '/admin/employees', label: 'Сотрудники', icon: 'badge', roles: ['SUPER_ADMIN', 'ADMIN'] },
     { path: '/admin/analytics', label: 'Аналитика', icon: 'analytics', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER'] },
-    { path: '/admin/store-info', label: 'О магазине', icon: 'store' },
+    { path: '/admin/finance', label: 'Финансы', icon: 'account_balance_wallet', roles: ['SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT'] },
+    { path: '/admin/store-info', label: 'О магазине', icon: 'store', roles: ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE'] },
     { path: '/admin/settings', label: 'Настройки', icon: 'settings', roles: ['ADMIN'] },
   ];
   const visibleMenuItems = roleNames.length
@@ -118,12 +121,8 @@ export function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
     >
       <div className={styles.sidebarHeader}>
         <div className={styles.logo}>
-          <img 
-            src="/icons/ak-kagaz-icon-192-transparent.png" 
-            alt="AK KAGAZ" 
-            className={styles.logoImage}
-          />
-          {!isCollapsed && <span className={styles.logoText}>АК КАГАЗ</span>}
+          <BrandMark className={styles.logoImage} />
+          {!isCollapsed && <span className={styles.logoText}>{brand.name}</span>}
         </div>
         
         {/* Кнопка закрытия - показывается только на мобильных */}

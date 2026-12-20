@@ -73,6 +73,7 @@ const CampaignsAdminPage = lazyRetry(() => import('@/pages/admin/CampaignsAdminP
 const ReviewsAdminPage = lazyRetry(() => import('@/pages/admin/ReviewsAdminPage/ReviewsAdminPage').then((module) => ({ default: module.ReviewsAdminPage })));
 const EmployeesPage = lazyRetry(() => import('@/pages/admin/EmployeesPage/EmployeesPage').then((module) => ({ default: module.EmployeesPage })));
 const AnalyticsPage = lazyRetry(() => import('@/pages/admin/AnalyticsPage/AnalyticsPage').then((module) => ({ default: module.AnalyticsPage })));
+const FinancePage = lazyRetry(() => import('@/pages/admin/FinancePage/FinancePage').then((module) => ({ default: module.FinancePage })));
 const SettingsPage = lazyRetry(() => import('@/pages/admin/SettingsPage/SettingsPage').then((module) => ({ default: module.SettingsPage })));
 const StoreInfoAdminPage = lazyRetry(() => import('@/pages/admin/StoreInfoAdminPage/StoreInfoAdminPage').then((module) => ({ default: module.StoreInfoAdminPage })));
 
@@ -206,6 +207,7 @@ export const router = createBrowserRouter([
     path: '/payment/failed',
     element: <PaymentResultPage variant="failed" />,
   },
+  ...(import.meta.env.DEV ? [{ path: '/finance-preview', element: <FinancePage preview /> }] : []),
   // Auth routes (outside RootLayout - no header, footer, scroll-to-top, AI chat)
   {
     path: '/auth',
@@ -288,6 +290,10 @@ export const router = createBrowserRouter([
       {
         path: 'analytics',
         element: <AnalyticsPage />,
+      },
+      {
+        path: 'finance',
+        element: <FinancePage />,
       },
       {
         path: 'settings',

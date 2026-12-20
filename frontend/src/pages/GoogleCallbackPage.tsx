@@ -97,7 +97,7 @@ export function GoogleCallbackPage() {
         
         // Check if user is admin
         const isAdmin = user.userRoles?.some(({ role }: { role: { name: string } }) =>
-          ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE'].includes(role.name),
+          ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE', 'ACCOUNTANT'].includes(role.name),
         );
         
         console.log('[GoogleCallback] Is admin:', isAdmin);

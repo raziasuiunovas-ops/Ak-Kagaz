@@ -55,20 +55,20 @@ export function useLocale() {
 // Translations
 const translationsRu: Record<string, string> = {
   // Meta tags
-  'meta.home.title': 'AK KAGAZ - Канцтовары в Оше',
-  'meta.home.description': 'AK KAGAZ - Интернет-магазин канцтоваров в Оше, Кыргызстан. Качественная канцелярия для работы, учебы и творчества.',
+  'meta.home.title': 'KANS OPTOM — канцелярия оптом в Бишкеке',
+  'meta.home.description': 'Оптовый магазин канцелярских товаров в Бишкеке. Каталог и доставка по Кыргызстану.',
   'meta.catalog.title': 'Каталог канцтоваров',
-  'meta.catalog.description': 'Широкий выбор канцелярских товаров: ручки, тетради, блокноты, папки и многое другое. Доставка по Ошу.',
+  'meta.catalog.description': 'Каталог канцелярских товаров оптом с доставкой по Кыргызстану.',
   'meta.cart.title': 'Корзина покупок',
-  'meta.cart.description': 'Оформите заказ в AK KAGAZ. Удобная корзина, быстрая доставка.',
+  'meta.cart.description': 'Оформите оптовый заказ в KANS OPTOM с доставкой по Кыргызстану.',
   'meta.bundles.title': 'Готовые наборы канцтоваров',
   'meta.bundles.description': 'Готовые комплекты канцелярии для школы, офиса и творчества. Выгодные цены на наборы.',
-  'meta.about.title': 'О магазине AK KAGAZ',
-  'meta.about.description': 'AK KAGAZ - ваш надежный магазин канцтоваров в Оше. Узнайте больше о нас, нашей миссии и ценностях.',
-  'meta.contacts.title': 'Контакты AK KAGAZ',
+  'meta.about.title': 'О магазине KANS OPTOM',
+  'meta.about.description': 'KANS OPTOM — оптовый магазин канцелярских товаров в Бишкеке.',
+  'meta.contacts.title': 'Контакты KANS OPTOM',
   'meta.contacts.description': 'Свяжитесь с нами: адрес магазина, телефон, время работы. Мы всегда рады помочь!',
   'meta.delivery.title': 'Доставка и оплата',
-  'meta.delivery.description': 'Удобная доставка канцтоваров по Ошу. Условия доставки, способы оплаты.',
+  'meta.delivery.description': 'Доставка оптовых заказов по Кыргызстану. Информация об оформлении заказа.',
   'meta.installment.title': 'Рассрочка на канцтовары',
   'meta.installment.description': 'Покупайте канцтовары в рассрочку без переплат. Удобные условия оплаты.',
   
@@ -366,7 +366,7 @@ const translationsRu: Record<string, string> = {
   'delivery.details.minOrderDesc': 'Минимальная сумма заказа составляет 400 сом.',
   'delivery.details.timingTitle': 'Сроки обработки и доставки',
   'delivery.details.timingDesc': 'Обработка заказа занимает до 1 рабочего дня. Срок доставки уточняется при согласовании заказа.',
-  'delivery.shopLocation': 'Наш магазин находится в городе Ош',
+  'delivery.shopLocation': 'Торговые площадки в Бишкеке — Дордой и Шанхай',
   'installment.title': 'Рассрочка',
   
   // Errors
@@ -485,20 +485,20 @@ const translationsRu: Record<string, string> = {
 
 const translationsKy: Record<string, string> = {
   // Meta tags
-  'meta.home.title': 'AK KAGAZ - Ош шаарындагы кеңсе буюмдары',
-  'meta.home.description': 'AK KAGAZ - Ош шаарындагы кеңсе буюмдарынын онлайн дүкөнү, Кыргызстан. Иш, окуу жана чыгармачылык үчүн сапаттуу кеңсе буюмдары.',
+  'meta.home.title': 'KANS OPTOM — Бишкектеги кеңсе буюмдары дүңүнөн',
+  'meta.home.description': 'Бишкектеги кеңсе буюмдарын дүңүнөн саткан дүкөн. Кыргызстан боюнча жеткирүү.',
   'meta.catalog.title': 'Кеңсе буюмдарынын каталогу',
-  'meta.catalog.description': 'Кеңсе товарларынын кеңири тандоосу: калемдер, дептерлер, блокноттор, папкалар жана башкалар. Ош боюнча жеткирүү.',
+  'meta.catalog.description': 'Кеңсе буюмдарынын дүң каталогу. Кыргызстан боюнча жеткирүү.',
   'meta.cart.title': 'Сатып алуулар себети',
-  'meta.cart.description': 'AK KAGAZ дүкөнүнөн буюртма бериңиз. Ыңгайлуу себет, тез жеткирүү.',
+  'meta.cart.description': 'KANS OPTOM дүкөнүнөн дүң буюртма бериңиз.',
   'meta.bundles.title': 'Кеңсе буюмдарынын даяр топтомдору',
   'meta.bundles.description': 'Мектеп, офис жана чыгармачылык үчүн даяр кеңсе топтомдору. Топтомдорго пайдалуу баалар.',
-  'meta.about.title': 'AK KAGAZ дүкөнү жөнүндө',
-  'meta.about.description': 'AK KAGAZ - Ош шаарындагы сиздин ишенимдүү кеңсе буюмдары дүкөнүңүз. Биз жөнүндө, биздин миссия жана баалуулуктар жөнүндө көбүрөөк билиңиз.',
-  'meta.contacts.title': 'AK KAGAZ байланыштары',
+  'meta.about.title': 'KANS OPTOM дүкөнү жөнүндө',
+  'meta.about.description': 'KANS OPTOM — Бишкектеги кеңсе буюмдарын дүңүнөн саткан дүкөн.',
+  'meta.contacts.title': 'KANS OPTOM байланыштары',
   'meta.contacts.description': 'Биз менен байланышыңыз: дүкөндүн дареги, телефон, иш убактысы. Биз дайыма жардам берүүгө даярбыз!',
   'meta.delivery.title': 'Жеткирүү жана төлөм',
-  'meta.delivery.description': 'Ош боюнча кеңсе буюмдарын ыңгайлуу жеткирүү. Жеткирүү шарттары, төлөө жолдору.',
+  'meta.delivery.description': 'Дүң буюртмаларды Кыргызстан боюнча жеткирүү.',
   'meta.installment.title': 'Кеңсе буюмдарын бөлүп төлөө',
   'meta.installment.description': 'Кеңсе буюмдарын бөлүп төлөңүз, кошумча төлөмсүз. Ыңгайлуу төлөө шарттары.',
   
@@ -796,7 +796,7 @@ const translationsKy: Record<string, string> = {
   'delivery.details.minOrderDesc': 'Буюртманын минималдуу суммасы 400 сом.',
   'delivery.details.timingTitle': 'Иштеп чыгуу жана жеткирүү мөөнөттөрү',
   'delivery.details.timingDesc': 'Буюртманы иштеп чыгуу 1 иш күнгө чейин алат. Жеткирүү мөөнөтү буюртманы макулдашуу учурунда тактала турат.',
-  'delivery.shopLocation': 'Биздин дүкөн Ош шаарында жайгашкан',
+  'delivery.shopLocation': 'Соода жайлары Бишкекте — Дордой жана Шанхай',
   'installment.title': 'Бөлүп төлөө',
   
   // Errors

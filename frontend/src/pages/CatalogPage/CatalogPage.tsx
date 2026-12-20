@@ -147,7 +147,7 @@ export function CatalogPage() {
         <Breadcrumbs items={breadcrumbs} />
         <section ref={catalogIntroRef} className={styles.catalogIntro} aria-labelledby="catalog-title">
           <div className={styles.catalogIntroContent}>
-            <span className={styles.catalogEyebrow}>AK KAGAZ · {t('nav.catalog')}</span>
+            <span className={styles.catalogEyebrow}>KANS OPTOM · {t('nav.catalog')}</span>
             <h1 className={styles.title} id="catalog-title">{t('catalog.title')}</h1>
             <p className={styles.catalogDescription}>{t('catalog.description')}</p>
           </div>

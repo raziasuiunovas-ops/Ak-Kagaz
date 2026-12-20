@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocale } from '@/contexts/LocaleContext';
 import { setPageMetadata, getPublicUrl, type PageMetadata } from '@/utils/metadata';
+import { brand } from '@/config/brand';
 
 export interface UsePageMetadataOptions {
   /**
@@ -136,7 +137,7 @@ export function useCategoryMetadata(options: {
   const { t } = useLocale();
   const { name, description, slug } = options;
   
-  const title = `${name} | AK KAGAZ`;
+  const title = `${name} | ${brand.name}`;
   const desc = description || t('catalog.title');
   
   usePageMetadata({

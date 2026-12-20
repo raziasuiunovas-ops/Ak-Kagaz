@@ -1,4 +1,4 @@
-import { Truck, MapPin, CreditCard, Clock, Package, Banknote } from 'lucide-react';
+import { Truck, MapPin, Clock } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { BackButton } from '@/components/BackButton';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -44,30 +44,7 @@ export function DeliveryPage() {
                 </div>
                 <div className={styles.infoPanelContent}>
                   <div className={styles.infoPanelLabel}>
-                    {t('delivery.info.minOrder')}
-                  </div>
-                  <div className={styles.infoPanelValue}>
-                    {t('delivery.info.minOrderValue')}
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.infoPanelDivider}></div>
-
-              <div className={styles.infoPanelSection}>
-                <div className={styles.infoPanelIcon}>
-                  <Banknote size={20} />
-                </div>
-                <div className={styles.infoPanelContent}>
-                  <div className={styles.infoPanelLabel}>
-                    {t('delivery.info.paymentMethods')}
-                  </div>
-                  <div className={styles.infoPanelMethods}>
-                    <span className={styles.paymentMethod}>{t('delivery.info.cash')}</span>
-                    <span className={styles.methodDot}>•</span>
-                    <span className={styles.paymentMethod}>{t('delivery.info.cards')}</span>
-                    <span className={styles.methodDot}>•</span>
-                    <span className={styles.paymentMethod}>{t('delivery.info.transfers')}</span>
+                    {t('delivery.shopLocation')}
                   </div>
                 </div>
               </div>
@@ -87,42 +64,6 @@ export function DeliveryPage() {
               </div>
               <p className={styles.detailText}>
                 {t('delivery.details.deliveryDesc')}
-              </p>
-            </div>
-
-            <div className={styles.detailCard}>
-              <div className={styles.detailCardHeader}>
-                <Package className={styles.detailIcon} />
-                <h3 className={styles.detailTitle}>
-                  {t('delivery.details.pickupTitle')}
-                </h3>
-              </div>
-              <p className={styles.detailText}>
-                {t('delivery.details.pickupDesc')}
-              </p>
-            </div>
-
-            <div className={styles.detailCard}>
-              <div className={styles.detailCardHeader}>
-                <CreditCard className={styles.detailIcon} />
-                <h3 className={styles.detailTitle}>
-                  {t('delivery.details.paymentTitle')}
-                </h3>
-              </div>
-              <p className={styles.detailText}>
-                {t('delivery.details.paymentDesc')}
-              </p>
-            </div>
-
-            <div className={styles.detailCard}>
-              <div className={styles.detailCardHeader}>
-                <MapPin className={styles.detailIcon} />
-                <h3 className={styles.detailTitle}>
-                  {t('delivery.details.minOrderTitle')}
-                </h3>
-              </div>
-              <p className={styles.detailText}>
-                {t('delivery.details.minOrderDesc')}
               </p>
             </div>
 

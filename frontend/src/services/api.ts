@@ -55,13 +55,13 @@ class ApiClient {
 
     const url = this.buildURL(endpoint, params);
     const headers = this.getHeaders();
+    const requestHeaders = new Headers(headers);
+    if (fetchOptions.body instanceof FormData) requestHeaders.delete('Content-Type');
+    new Headers(fetchOptions.headers).forEach((value, key) => requestHeaders.set(key, value));
 
     const response = await fetch(url, {
       ...fetchOptions,
-      headers: {
-        ...headers,
-        ...fetchOptions.headers,
-      },
+      headers: requestHeaders,
     });
 
     if (!response.ok) {

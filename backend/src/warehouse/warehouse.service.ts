@@ -169,7 +169,7 @@ export class WarehouseService {
       const newQuantity = dto.type === 'SALE' ? stock.quantity - dto.quantity : stock.quantity + dto.quantity;
       await tx.stock.update({
         where: { id: stock.id },
-        data: { quantity: newQuantity, available: newQuantity - stock.reserved },
+        data: { quantity: newQuantity, available: newQuantity - stock.reserved, ...(dto.type === 'SALE' ? {} : { averageUnitCost: null }) },
       });
       await tx.stockMovement.create({
         data: {
@@ -227,7 +227,7 @@ export class WarehouseService {
     items: Array<{ productId: string; quantity: number }>,
     tx: any,
   ) {
-    const reservations: Array<{ stockId: string; quantity: number }> = [];
+    const reservations: Array<{ stockId: string; productId: string; quantity: number; unitCost: number | null }> = [];
 
     for (const item of items) {
       let remainingQuantity = item.quantity;
@@ -249,7 +249,7 @@ export class WarehouseService {
         // Update stock reserved amount
         await tx.stock.update({
           where: { id: stock.id },
-          data: { reserved: { increment: toReserve } },
+          data: { reserved: { increment: toReserve }, available: { decrement: toReserve } },
         });
 
         // Create reservation record
@@ -266,7 +266,7 @@ export class WarehouseService {
           },
         });
 
-        reservations.push({ stockId: stock.id, quantity: toReserve });
+        reservations.push({ stockId: stock.id, productId: item.productId, quantity: toReserve, unitCost: stock.averageUnitCost == null ? null : Number(stock.averageUnitCost) });
         remainingQuantity -= toReserve;
       }
 

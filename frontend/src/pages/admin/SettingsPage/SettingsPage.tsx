@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Edit3, Globe2, Search, Share2, X } from 'lucide-react';
 import { settingsApi, type StoreSetting } from '@/services/settings.api';
 import { useToast } from '@/contexts/ToastContext';
+import { brand } from '@/config/brand';
 import styles from './SettingsPage.module.css';
 
 const settingNames: Record<string, string> = {
@@ -60,6 +61,48 @@ function settingKind(key: string) {
   if (key.includes('phone')) return 'tel';
   if (key.includes('latitude') || key.includes('longitude') || key.endsWith('.zoom')) return 'number';
   return 'text';
+}
+
+function BrandContactsForm({ settings, onSaved }: { settings: StoreSetting[]; onSaved: () => void }) {
+  const current = new Map(settings.map((setting) => [setting.key, setting.value]));
+  const scopedKey = (key: string) => `site.kansoptom.${key.replace(/^site\./, '')}`;
+  const active = current.get('site.kansoptom.name') === brand.name;
+  const fields = [
+    ['site.phone.1', 'Основной телефон'],
+    ['site.phone.2', 'Дополнительный телефон'],
+    ['site.phone.3', 'Третий телефон'],
+    ['site.email', 'Email'],
+    ['site.working_hours', 'Часы работы'],
+    ['social.whatsapp', 'Ссылка WhatsApp'],
+    ['social.instagram', 'Ссылка Instagram'],
+    ['social.2gis', 'Ссылка 2ГИС'],
+  ] as const;
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(fields.map(([key]) => [key, active ? current.get(scopedKey(key)) ?? '' : ''])));
+  const { showToast } = useToast();
+  const mutation = useMutation({
+    mutationFn: () => settingsApi.bulkUpdate([
+      ...fields.map(([key]) => ({ key: scopedKey(key), value: values[key] ?? '', type: 'GENERAL', isPublic: true })),
+      { key: 'site.kansoptom.name', value: brand.name, type: 'GENERAL', isPublic: true },
+    ]),
+    onSuccess: () => { showToast({ type: 'success', message: 'Контакты сохранены' }); onSaved(); },
+    onError: () => showToast({ type: 'error', message: 'Не удалось сохранить контакты' }),
+  });
+  return (
+    <section className={styles.section}>
+      <h2 className={styles.sectionTitle}>Контакты {brand.name}</h2>
+      <p className={styles.sectionDescription}>Заполните подтверждённые контакты. Пустые поля будут скрыты на сайте.</p>
+      <form onSubmit={(event) => { event.preventDefault(); mutation.mutate(); }}>
+        <div className={styles.settingsList}>
+          {fields.map(([key, label]) => <label key={key} className={styles.settingItem}>
+            <span className={styles.settingName}>{label}</span>
+            <input className={styles.input} value={values[key] ?? ''} onChange={(event) => setValues((previous) => ({ ...previous, [key]: event.target.value }))} />
+          </label>)}
+        </div>
+        <button type="submit" className={styles.saveBtn} disabled={mutation.isPending}>Сохранить контакты</button>
+      </form>
+    </section>
+  );
 }
 
 function SettingsGroup({
@@ -148,7 +191,7 @@ export function SettingsPage() {
     return list.filter((setting) => `${readableSettingName(setting.key)} ${readableSettingHint(setting)} ${setting.value}`.toLocaleLowerCase('ru-KG').includes(query));
   }, [settings, search]);
 
-  const contactSettings = filteredSettings.filter((setting) => setting.key.startsWith('site.'));
+  const contactSettings = filteredSettings.filter((setting) => setting.key.startsWith('site.') && !setting.key.startsWith('site.kansoptom.'));
   const socialSettings = filteredSettings.filter((setting) => setting.key.startsWith('social.'));
   const handleEdit = (setting: StoreSetting) => { setEditingKey(setting.key); setEditValue(setting.value); };
   const handleSave = (key: string) => updateMutation.mutate({ key, value: editValue });
@@ -168,6 +211,7 @@ export function SettingsPage() {
       {search && filteredSettings.length === 0 && <div className={styles.emptyState}>По запросу «{search}» ничего не найдено.</div>}
 
       <div className={styles.sections}>
+        <BrandContactsForm settings={settings ?? []} onSaved={() => { void queryClient.invalidateQueries({ queryKey: ['settings'] }); }} />
         {contactSettings.length > 0 && <SettingsGroup title="Контакты и информация" description="Адрес, часы работы, координаты карты и тексты сайта" icon={Globe2} settings={contactSettings} editingKey={editingKey} editValue={editValue} pending={updateMutation.isPending} onEdit={handleEdit} onChange={setEditValue} onSave={handleSave} onCancel={handleCancel} />}
         {socialSettings.length > 0 && <SettingsGroup title="Социальные сети" description="Ссылки, которые используются в блоках связи и подвале сайта" icon={Share2} settings={socialSettings} editingKey={editingKey} editValue={editValue} pending={updateMutation.isPending} onEdit={handleEdit} onChange={setEditValue} onSave={handleSave} onCancel={handleCancel} />}
       </div>

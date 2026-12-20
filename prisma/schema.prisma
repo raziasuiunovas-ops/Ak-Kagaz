@@ -462,6 +462,7 @@ model Warehouse {
   movements            StockMovement[]
   receipts             StockReceipt[]
   stocks               Stock[]
+  financeAccounts      FinanceAccount[]
 
   @@index([code])
   @@index([isActive])
@@ -520,6 +521,7 @@ model Stock {
   warehouseId  String
   productId    String
   quantity     Int                @default(0)
+  averageUnitCost Decimal?        @db.Decimal(18, 4)
   reserved     Int                @default(0)
   available    Int                @default(0)
   minQuantity  Int                @default(0)
@@ -743,6 +745,7 @@ model OrderItem {
   productId String
   quantity  Int
   unitPrice Decimal  @db.Decimal(10, 2)
+  unitCost  Decimal? @db.Decimal(18, 4)
   subtotal  Decimal  @db.Decimal(10, 2)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -752,6 +755,97 @@ model OrderItem {
   @@index([orderId])
   @@index([productId])
   @@map("order_items")
+}
+
+model FinanceAccount {
+  id        String   @id @default(cuid())
+  name      String
+  kind      String
+  location  String?
+  warehouseId String?
+  warehouse Warehouse? @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  createdAt DateTime @default(now())
+  entries   FinanceEntry[] @relation("FinanceSource")
+  incoming  FinanceEntry[] @relation("FinanceDestination")
+  closings  FinanceClosing[]
+  @@map("finance_accounts")
+}
+
+model FinanceEntry {
+  id          String   @id @default(cuid())
+  accountId   String
+  targetId    String?
+  receiptId   String?
+  kind        String
+  amount      Decimal  @db.Decimal(18, 2)
+  cost        Decimal? @db.Decimal(18, 2)
+  units       Int?
+  category    String
+  note        String?
+  receiptUrl  String?
+  day         String
+  createdBy   String
+  voidedAt    DateTime?
+  voidedBy    String?
+  voidReason  String?
+  createdAt   DateTime @default(now())
+  account     FinanceAccount @relation("FinanceSource", fields: [accountId], references: [id])
+  target      FinanceAccount? @relation("FinanceDestination", fields: [targetId], references: [id])
+  attachment  FinanceAttachment?
+  saleItems   FinanceSaleItem[]
+  @@index([day])
+  @@index([receiptId])
+  @@index([accountId, day])
+  @@map("finance_entries")
+}
+
+model FinanceSaleItem {
+  id        String @id @default(cuid())
+  entryId   String
+  stockId   String
+  productId String
+  quantity  Int
+  unitPrice Decimal @db.Decimal(18, 2)
+  unitCost  Decimal? @db.Decimal(18, 4)
+  entry     FinanceEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  @@index([entryId])
+  @@map("finance_sale_items")
+}
+
+model FinanceAttachment {
+  id       String @id @default(cuid())
+  entryId  String @unique
+  name     String
+  mime     String
+  data     Bytes
+  entry    FinanceEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  @@map("finance_attachments")
+}
+
+model FinanceClosing {
+  id        String   @id @default(cuid())
+  accountId String
+  day       String
+  expected  Decimal  @db.Decimal(18, 2)
+  counted   Decimal  @db.Decimal(18, 2)
+  note      String?
+  createdBy String
+  createdAt DateTime @default(now())
+  account   FinanceAccount @relation(fields: [accountId], references: [id])
+  @@unique([accountId, day])
+  @@map("finance_closings")
+}
+
+model FinanceCostBasis {
+  id        String   @id @default(cuid())
+  stockId   String
+  unitCost  Decimal  @db.Decimal(18, 4)
+  quantity  Int
+  note      String
+  createdBy String
+  createdAt DateTime @default(now())
+  @@index([stockId, createdAt])
+  @@map("finance_cost_basis")
 }
 
 model OrderStatusHistory {

@@ -484,24 +484,24 @@ export class OrdersService {
         });
       }
 
-      // Create order items
-      await tx.orderItem.createMany({
-        data: cart.items.map((item: any) => ({
-          orderId: order.id,
-          productId: item.productId,
-          quantity: item.quantity,
-          unitPrice: item.price,
-          subtotal: item.subtotal,
-        })),
-      });
-
       // Reserve stock for order (CRITICAL: within same transaction)
+      let reservations: Awaited<ReturnType<WarehouseService['reserveStockForOrder']>>;
       try {
-        await this.warehouseService.reserveStockForOrder(order.id, stockItems, tx);
+        reservations = await this.warehouseService.reserveStockForOrder(order.id, stockItems, tx);
       } catch (error) {
         console.error('❌ Stock reservation failed:', error);
         throw error;
       }
+
+      await tx.orderItem.createMany({
+        data: cart.items.map((item: any) => {
+          const allocated = reservations.filter((row) => row.productId === item.productId);
+          const quantity = allocated.reduce((sum, row) => sum + row.quantity, 0);
+          const known = quantity === item.quantity && allocated.every((row) => row.unitCost !== null);
+          const unitCost = known ? Math.round(allocated.reduce((sum, row) => sum + row.quantity * (row.unitCost ?? 0), 0) / quantity * 10000) / 10000 : null;
+          return { orderId: order.id, productId: item.productId, quantity: item.quantity, unitPrice: item.price, subtotal: item.subtotal, unitCost };
+        }),
+      });
 
       // Create status history
       await tx.orderStatusHistory.create({
@@ -576,10 +576,34 @@ export class OrdersService {
   }
 
   async updateStatus(id: string, dto: UpdateOrderStatusDto, userId: string) {
-    const order = await this.prisma.order.findUnique({ where: { id } });
-    if (!order) throw new NotFoundException('Order not found');
-
     return this.prisma.$transaction(async (tx: any) => {
+      const order = await tx.order.findUnique({ where: { id } });
+      if (!order) throw new NotFoundException('Order not found');
+      if (order.status === dto.status) return tx.order.findUnique({ where: { id }, include: { items: { include: { product: { include: { translations: true } } } }, statusHistory: true } });
+      if (['CANCELLED', 'REFUNDED'].includes(order.status) || (order.status === 'DELIVERED' && dto.status !== 'REFUNDED')) {
+        throw new BadRequestException('Завершённый заказ нельзя перевести в этот статус.');
+      }
+      if (['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(dto.status)) {
+        const reservations = await tx.stockReservation.findMany({ where: { orderId: id, status: 'ACTIVE' }, include: { stock: true } });
+        for (const reservation of reservations) {
+          const stock = reservation.stock;
+          if (stock.reserved < reservation.quantity || (dto.status === 'DELIVERED' && stock.quantity < reservation.quantity)) {
+            throw new BadRequestException('Остаток заказа требует сверки.');
+          }
+          const delivered = dto.status === 'DELIVERED';
+          const quantity = stock.quantity - (delivered ? reservation.quantity : 0);
+          const reserved = stock.reserved - reservation.quantity;
+          const changed = await tx.stock.updateMany({
+            where: { id: stock.id, quantity: stock.quantity, reserved: stock.reserved },
+            data: { quantity, reserved, available: Math.max(0, quantity - reserved) },
+          });
+          if (!changed.count) throw new BadRequestException('Остаток изменился. Повторите действие.');
+          await tx.stockReservation.update({ where: { id: reservation.id }, data: delivered
+            ? { status: 'COMPLETED', completedAt: new Date() } : { status: 'CANCELLED', cancelledAt: new Date() } });
+          await tx.stockMovement.create({ data: { stockId: stock.id, warehouseId: stock.warehouseId,
+            type: delivered ? 'SALE' : 'RELEASE', quantity: reservation.quantity, reference: order.orderNumber, createdBy: userId } });
+        }
+      }
       const updated = await tx.order.update({
         where: { id },
         data: { status: dto.status, ...(dto.status === 'CANCELLED' && { cancelledAt: new Date(), cancelReason: dto.notes }) },

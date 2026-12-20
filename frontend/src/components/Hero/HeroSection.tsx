@@ -51,7 +51,7 @@ export const HeroSection = memo(function HeroSection() {
                 <Sparkles size={16} aria-hidden="true" />
               </span>
               <span className={styles.badgeText}>
-                {locale === 'ru' ? 'Канцелярия с заботой о вас' : 'Сиз үчүн кеңсе буюмдары'}
+                {locale === 'ru' ? 'Канцелярия оптом · Бишкек' : 'Кеңсе буюмдары дүңүнөн · Бишкек'}
               </span>
             </div>
 
@@ -59,7 +59,7 @@ export const HeroSection = memo(function HeroSection() {
             <h1 className={styles.heading}>
               {locale === 'ru' ? (
                 <>
-                  Все для <span className={`${styles.headingAnimated} ${isAnimating ? styles.headingAnimating : ''}`}>{phrases[currentPhraseIndex]}</span> в одном месте
+                  Канцелярия оптом для <span className={`${styles.headingAnimated} ${isAnimating ? styles.headingAnimating : ''}`}>{phrases[currentPhraseIndex]}</span>
                 </>
               ) : (
                 <>
@@ -71,8 +71,8 @@ export const HeroSection = memo(function HeroSection() {
             {/* Subtitle */}
             <p className={styles.subtitle}>
               {locale === 'ru'
-                ? 'Всё необходимое для учёбы, работы и творчества: качественная канцелярия и стильные товары — в одном месте.'
-                : 'Окууга, ишке жана чыгармачылыкка керектүү сапаттуу кеңсе буюмдары менен стилдүү товарлар — баары бир жерде.'}
+                ? 'Оптовые поставки канцелярских товаров из Бишкека. Выбирайте товары в каталоге с доставкой по Кыргызстану.'
+                : 'Бишкектен кеңсе буюмдарын дүңүнөн сатып алыңыз. Каталогдогу товарларды Кыргызстан боюнча жеткиребиз.'}
             </p>
 
             {/* CTA Buttons */}

@@ -164,7 +164,7 @@ export function AIAssistant() {
               <Sparkles className={styles.headerIcon} />
               <div>
                 <h3 className={styles.title}>
-                  {locale === 'ru' ? 'АК КАГАЗ Помощник' : 'АК КАГАЗ Жардамчысы'}
+                  {locale === 'ru' ? 'KANS OPTOM Помощник' : 'KANS OPTOM Жардамчысы'}
                 </h3>
                 <p className={styles.subtitle}>
                   {locale === 'ru' ? 'Онлайн' : 'Онлайн'}

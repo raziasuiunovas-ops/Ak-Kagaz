@@ -9,6 +9,8 @@ import { SearchBar } from './SearchBar';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useCart } from '@/hooks';
 import styles from './Header.module.css';
+import { BrandMark } from '@/components/BrandMark/BrandMark';
+import { brand } from '@/config/brand';
 
 export function Header() {
   const navigate = useNavigate();
@@ -101,12 +103,9 @@ export function Header() {
 
               <Link to="/" className={styles.logoLink}>
                 <div className={styles.logoImage}>
-                  <img 
-                    src="/icons/ak-kagaz-icon-192-transparent.png" 
-                    alt="AK KAGAZ" 
-                  />
+                  <BrandMark />
                 </div>
-                <span className={styles.logoText}>АК КАГАЗ</span>
+                <span className={styles.logoText}>{brand.name}</span>
               </Link>
             </div>
 

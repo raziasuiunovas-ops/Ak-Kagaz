@@ -18,7 +18,7 @@ export function StationeryComposition() {
       {/* Main Container/Holder */}
       <div className={styles.holder}>
         <div className={styles.holderBody}>
-          <div className={styles.holderBrand}>AK KAGAZ</div>
+          <div className={styles.holderBrand}>KANS OPTOM</div>
         </div>
         
         {/* Pens and Pencils */}

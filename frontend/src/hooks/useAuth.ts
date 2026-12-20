@@ -198,7 +198,7 @@ export function useLogin() {
       // Проверяем роль пользователя для автоматического перенаправления
       const userRoles = data.user.userRoles || [];
       const isAdmin = userRoles.some((ur) =>
-        ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE'].includes(ur.role?.name)
+        ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE', 'ACCOUNTANT'].includes(ur.role?.name)
       );
       
       // Проверяем, есть ли сохранённый путь для возврата

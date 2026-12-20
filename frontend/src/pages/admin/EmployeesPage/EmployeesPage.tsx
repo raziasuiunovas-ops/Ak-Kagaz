@@ -7,7 +7,7 @@ import { apiClient } from '@/services/api';
 import { useCurrentUser } from '@/hooks';
 import styles from './EmployeesPage.module.css';
 
-type StaffRoleName = 'SUPER_ADMIN' | 'ADMIN' | 'MANAGER' | 'WAREHOUSE' | 'CUSTOMER';
+type StaffRoleName = 'SUPER_ADMIN' | 'ADMIN' | 'MANAGER' | 'WAREHOUSE' | 'ACCOUNTANT' | 'CUSTOMER';
 
 interface RoleRecord {
   id: string;
@@ -54,7 +54,7 @@ interface CurrentUserRoleData {
 }
 
 const emptyDraft: EmployeeDraft = { email: '', password: '', firstName: '', lastName: '', phone: '', roleId: '' };
-const staffRoleNames: StaffRoleName[] = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE'];
+const staffRoleNames: StaffRoleName[] = ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE', 'ACCOUNTANT'];
 const dateFormat = new Intl.DateTimeFormat('ru-KG', { dateStyle: 'medium', timeZone: 'Asia/Bishkek' });
 
 const roleDetails: Record<StaffRoleName, { title: string; icon: 'shield' | 'briefcase' | 'warehouse' | 'user'; description: string; abilities: string[] }> = {
@@ -78,6 +78,11 @@ const roleDetails: Record<StaffRoleName, { title: string; icon: 'shield' | 'brie
     description: 'Просмотр остатков и проведение складских операций.',
     abilities: ['Остатки товаров', 'Просмотр складских данных', 'Корректировка остатков'],
   },
+  ACCOUNTANT: {
+    title: 'Бухгалтер', icon: 'briefcase',
+    description: 'Просмотр финансовых отчётов и чеков.',
+    abilities: ['Финансовый обзор', 'Журнал операций', 'Выгрузка отчётов', 'Просмотр чеков'],
+  },
   CUSTOMER: {
     title: 'Покупатель', icon: 'user',
     description: 'Обычный клиент магазина. Эта роль не открывает панель администратора.',
@@ -90,6 +95,7 @@ const roleNames: Record<StaffRoleName, string> = {
   ADMIN: 'Администратор',
   MANAGER: 'Менеджер',
   WAREHOUSE: 'Складской работник',
+  ACCOUNTANT: 'Бухгалтер',
   CUSTOMER: 'Покупатель',
 };
 

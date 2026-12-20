@@ -1,4 +1,5 @@
 import { apiClient } from './api';
+import { brand } from '@/config/brand';
 
 export interface StoreSetting {
   id: string;
@@ -28,6 +29,16 @@ export interface SiteSettings {
     ru: string;
     ky: string;
   };
+}
+
+export function parseBrandSettings(settings: StoreSetting[] | undefined): SiteSettings | null {
+  if (!settings?.some((setting) => setting.key === 'site.kansoptom.name' && setting.value === brand.name)) return null;
+  const prefix = 'site.kansoptom.';
+  const scoped = settings.filter((setting) => setting.key.startsWith(prefix)).map((setting) => {
+    const key = setting.key.slice(prefix.length);
+    return { ...setting, key: key.startsWith('social.') ? key : `site.${key}` };
+  });
+  return parseSettings(scoped);
 }
 
 export const settingsApi = {

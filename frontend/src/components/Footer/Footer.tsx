@@ -3,8 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Icon } from '@/components/Icon';
 import { Container } from '@/components/Container';
 import { useLocale } from '@/contexts/LocaleContext';
-import { settingsApi, parseSettings } from '@/services/settings.api';
+import { settingsApi, parseBrandSettings } from '@/services/settings.api';
 import styles from './Footer.module.css';
+import { BrandMark } from '@/components/BrandMark/BrandMark';
+import { brand } from '@/config/brand';
 
 export function Footer() {
   const { t, locale } = useLocale();
@@ -15,7 +17,7 @@ export function Footer() {
     queryFn: settingsApi.getPublic,
   });
 
-  const settings = settingsData ? parseSettings(settingsData) : null;
+  const settings = parseBrandSettings(settingsData);
 
   return (
     <footer className={styles.footer}>
@@ -25,15 +27,11 @@ export function Footer() {
             {/* Brand Section */}
             <div className={styles.brandSection}>
               <div className={styles.logoWrapper}>
-                <img 
-                  src="/icons/ak-kagaz-icon-192-transparent.png" 
-                  alt="AK KAGAZ" 
-                  className={styles.logoPlaceholder}
-                />
-                <h2 className={styles.brandName}>{t('footer.shopName')}</h2>
+                <BrandMark className={styles.logoPlaceholder} />
+                <h2 className={styles.brandName}>{brand.name}</h2>
               </div>
               <p className={styles.description}>
-                {settings?.description[locale] || t('footer.description')}
+                {brand.description[locale]}
               </p>
 
               {/* Social Links */}
@@ -45,7 +43,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`${styles.socialLink} ${styles.instagramLink}`}
-                    aria-label="Instagram AK KAGAZ"
+                    aria-label={`Instagram ${brand.name}`}
                   >
                     <svg
                       className={`${styles.socialIcon} ${styles.instagramIcon}`}
@@ -65,7 +63,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`${styles.socialLink} ${styles.whatsappLink}`}
-                    aria-label="WhatsApp AK KAGAZ"
+                    aria-label={`WhatsApp ${brand.name}`}
                   >
                     <svg
                       className={`${styles.socialIcon} ${styles.whatsappIcon}`}
@@ -85,7 +83,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`${styles.socialLink} ${styles.gisLink}`}
-                    aria-label="2ГИС AK KAGAZ"
+                    aria-label={`2ГИС ${brand.name}`}
                   >
                     <svg
                       className={`${styles.socialIcon} ${styles.gisIcon}`}
@@ -153,32 +151,23 @@ export function Footer() {
                         {phone}
                       </a>
                     ))
-                  ) : (
-                    <>
-                      <a href="tel:+996505555828" className={styles.phoneLink}>
-                        +996 505-55-58-28
-                      </a>
-                      <a href="tel:+996500109697" className={styles.phoneLink}>
-                        +996 500-10-96-97
-                      </a>
-                    </>
-                  )}
+                  ) : <span>{locale === 'ru' ? 'Телефон уточняется' : 'Телефон такталууда'}</span>}
                 </div>
               </div>
 
               <div className={styles.contactItem}>
                 <Icon name="location_on" size={20} className={styles.contactIcon} />
                 <p className={styles.contactText}>
-                  {settings?.address || 'Ош, Кыргызстан'}
+                  {brand.locations[locale]}
                 </p>
               </div>
 
-              <div className={styles.contactItem}>
+              {settings?.email && <div className={styles.contactItem}>
                 <Icon name="email" size={20} className={styles.contactIcon} />
                 <p className={styles.contactText}>
-                  {settings?.email || 'info@ak-kagaz.kg'}
+                  {settings.email}
                 </p>
-              </div>
+              </div>}
             </div>
           </div>
         </Container>
@@ -190,7 +179,7 @@ export function Footer() {
           <div className={styles.bottomContent}>
             <div className={styles.leftBottom}>
               <p className={styles.copyright}>
-                {t('footer.copyright').replace('2026', String(currentYear))}
+                © {currentYear} {brand.name}. {locale === 'ru' ? 'Все права защищены.' : 'Бардык укуктар корголгон.'}
               </p>
               <div className={styles.legalLinks}>
                 <Link to="/terms" className={styles.legalLink}>{t('legal.terms.title')}</Link>
@@ -204,7 +193,7 @@ export function Footer() {
               <p className={styles.developerTagline}>{t('footer.developer.tagline')}</p>
               
               <a 
-                href={settings?.social?.whatsapp || 'https://wa.me/996706343365'} 
+                href="https://wa.me/996706343365"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.whatsappButton}

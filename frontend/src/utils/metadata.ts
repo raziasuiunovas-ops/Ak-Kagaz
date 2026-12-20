@@ -1,4 +1,5 @@
 import type { Locale } from '@/contexts/LocaleContext';
+import { brand } from '@/config/brand';
 
 export interface PageMetadata {
   title: string;
@@ -13,7 +14,7 @@ export interface PageMetadata {
  * Получает публичный URL сайта из переменных окружения
  */
 export function getPublicUrl(): string {
-  return import.meta.env.VITE_PUBLIC_URL || 'https://ak-kagaz.vercel.app';
+  return import.meta.env.VITE_PUBLIC_URL || window.location.origin;
 }
 
 /**
@@ -29,9 +30,8 @@ export function getAbsoluteImageUrl(imagePath: string): string {
 /**
  * Получает путь к изображению Open Graph в зависимости от локали
  */
-export function getOgImage(locale: Locale): string {
-  const imagePath = `/opengraph/og-image-${locale}.png`;
-  return getAbsoluteImageUrl(imagePath);
+export function getOgImage(_locale: Locale): string {
+  return getAbsoluteImageUrl('/kans-optom.svg');
 }
 
 /**
@@ -114,13 +114,11 @@ export function setPageMetadata(metadata: PageMetadata): void {
   updateMetaTag('meta[property="og:url"]', 'content', pageUrl);
   updateMetaTag('meta[property="og:type"]', 'content', type);
   updateMetaTag('meta[property="og:locale"]', 'content', ogLocale);
-  updateMetaTag('meta[property="og:site_name"]', 'content', 'AK KAGAZ');
+  updateMetaTag('meta[property="og:site_name"]', 'content', brand.name);
   
   // Дополнительные OG теги для изображения
-  updateMetaTag('meta[property="og:image:width"]', 'content', '1672');
-  updateMetaTag('meta[property="og:image:height"]', 'content', '941');
   updateMetaTag('meta[property="og:image:alt"]', 'content', title);
-  updateMetaTag('meta[property="og:image:type"]', 'content', 'image/png');
+  updateMetaTag('meta[property="og:image:type"]', 'content', image ? 'image/png' : 'image/svg+xml');
   
   // Twitter Card
   updateMetaTag('meta[name="twitter:card"]', 'content', 'summary_large_image');

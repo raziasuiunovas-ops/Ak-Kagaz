@@ -113,7 +113,7 @@ export class AuthService {
         ur.role.name === 'SUPER_ADMIN' ||
         ur.role.name === 'ADMIN' ||
         ur.role.name === 'MANAGER' ||
-        ur.role.name === 'WAREHOUSE',
+        (ur.role.name === 'WAREHOUSE' || ur.role.name === 'ACCOUNTANT'),
     );
 
     // Если админ - требуем 2FA
@@ -347,7 +347,7 @@ export class AuthService {
     }
 
     const isAdmin = user.userRoles.some(({ role }) =>
-      ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE'].includes(role.name),
+      ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE', 'ACCOUNTANT'].includes(role.name),
     );
     if (isAdmin) {
       const result = await this.notificationsService.create2FACode(user.id);
@@ -429,7 +429,7 @@ export class AuthService {
         ur.role.name === 'SUPER_ADMIN' ||
         ur.role.name === 'ADMIN' ||
         ur.role.name === 'MANAGER' ||
-        ur.role.name === 'WAREHOUSE',
+        (ur.role.name === 'WAREHOUSE' || ur.role.name === 'ACCOUNTANT'),
     );
 
     if (!hasAdminRole) {
@@ -482,7 +482,7 @@ export class AuthService {
     }
 
     const hasAdminRole = user.userRoles.some((userRole) =>
-      ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE'].includes(userRole.role.name),
+      ['SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE', 'ACCOUNTANT'].includes(userRole.role.name),
     );
     if (!hasAdminRole) {
       throw new UnauthorizedException('Access denied. Admin role required.');
