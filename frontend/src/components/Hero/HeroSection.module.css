@@ -826,3 +826,38 @@
 
 .hero[data-offscreen] [data-ambient],
 .hero[data-offscreen] .badgeIcon { animation-play-state: paused !important; }
+
+/* On phones, paint the soft glows directly instead of blurring several large
+   animated layers. The glows still drift, with transform-only animation. */
+@media (max-width: 767px) {
+  .decorCircle1, .decorCircle2, .decorCircle3,
+  .backgroundDecor::before, .backgroundDecor::after, .kyrgyzLetters,
+  [data-theme="dark"] .decorCircle1, [data-theme="dark"] .decorCircle2,
+  [data-theme="dark"] .decorCircle3, [data-theme="dark"] .backgroundDecor::before,
+  [data-theme="dark"] .backgroundDecor::after, [data-theme="dark"] .kyrgyzLetters {
+    filter: none;
+  }
+  .decorCircle1, .decorCircle2, .decorCircle3 {
+    width: 110vw;
+    height: 110vw;
+  }
+  .backgroundDecor::before, .backgroundDecor::after, .kyrgyzLetters {
+    width: 90vw;
+    height: 100vw;
+    background: radial-gradient(ellipse at 30% 40%, rgb(38 87 124 / 13%), transparent 72%);
+    animation: mobileGlowDrift 30s ease-in-out infinite;
+  }
+  [data-theme="dark"] .backgroundDecor::before,
+  [data-theme="dark"] .backgroundDecor::after, [data-theme="dark"] .kyrgyzLetters {
+    background: radial-gradient(ellipse at 30% 40%, rgb(76 150 204 / 24%), transparent 72%);
+  }
+  .backgroundDecor[data-paused], .hero[data-offscreen] .backgroundDecor *,
+  .hero[data-offscreen] .backgroundDecor::before, .hero[data-offscreen] .backgroundDecor::after {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes mobileGlowDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg); }
+  50% { transform: translate3d(8px, -10px, 0) rotate(5deg); }
+}

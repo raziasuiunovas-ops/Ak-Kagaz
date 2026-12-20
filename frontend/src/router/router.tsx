@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { RootLayout } from '@/layouts/RootLayout';
+import { HomePage } from '@/pages/HomePage/HomePage';
 
 // Helper function to handle chunk loading errors
 const lazyRetry = (componentImport: () => Promise<any>) =>
@@ -26,7 +27,6 @@ const lazyRetry = (componentImport: () => Promise<any>) =>
 
 // Route components are split so the storefront only downloads the active page.
 // Updated: 2026-12-05 - Fixed chunk loading with stable hashes
-const HomePage = lazyRetry(() => import('@/pages/HomePage/HomePage').then((module) => ({ default: module.HomePage })));
 const CatalogPage = lazyRetry(() => import('@/pages/CatalogPage/CatalogPage').then((module) => ({ default: module.CatalogPage })));
 const CategoryPage = lazyRetry(() => import('@/pages/CategoryPage/CategoryPage').then((module) => ({ default: module.CategoryPage })));
 const ProductPage = lazyRetry(() => import('@/pages/ProductPage/ProductPage').then((module) => ({ default: module.ProductPage })));
