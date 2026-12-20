@@ -4,6 +4,7 @@ import { ArrowLeftRight, Banknote, BarChart3, CalendarDays, Download, Plus, Rece
 import { apiClient } from '@/services/api';
 import { useCurrentUser } from '@/hooks';
 import { createFinancePreview, previewPeriod, updateFinancePreview } from './financePreview';
+import { OrderSnapshot } from './OrderSnapshot';
 import styles from './FinancePage.module.css';
 
 type Account = { id: string; name: string; kind: string; location: string | null; warehouseId?: string | null; balance: number };
@@ -13,6 +14,7 @@ type StockOptions = { warehouses: Array<{ id: string; name: string }>; stocks: S
 type Row = { id: string; day: string; kind: string; amount: number; cost: number | null; units: number | null; category: string; note: string | null; accountId: string; accountName: string; targetName?: string; voided: boolean; receiptUrl?: string | null; hasAttachment?: boolean };
 type Closing = { id: string; day: string; expected: string | number; counted: string | number; accountName: string; note: string | null };
 export type Data = {
+  limited?: boolean;
   today: string; range: { from: string; to: string };
   summary: { revenue: number; expenses: number; purchases: number; otherIncome: number; knownCost: number; profit: number | null; units: number; unitsIncomplete: boolean; incomplete: boolean };
   accounts: Account[]; rows: Row[]; closings: Closing[];
@@ -74,7 +76,7 @@ function Empty({ children }: { children: ReactNode }) { return <div className={s
 export function FinancePage({ preview = false }: { preview?: boolean }) {
   const currentUser = useCurrentUser();
   const roles = currentUser.data?.userRoles?.map((r: { role: { name: string } }) => r.role.name) ?? [];
-  const readOnly = !preview && roles.includes('ACCOUNTANT') && !roles.some((r: string) => ['SUPER_ADMIN', 'ADMIN'].includes(r));
+  const roleReadOnly = !preview && roles.includes('ACCOUNTANT') && !roles.some((r: string) => ['SUPER_ADMIN', 'ADMIN'].includes(r));
   const today = todayKey();
   const [previewData, setPreviewData] = useState(() => preview ? createFinancePreview(today) : null);
   const [from, setFrom] = useState(earlier(today, 29));
@@ -96,6 +98,7 @@ export function FinancePage({ preview = false }: { preview?: boolean }) {
     enabled: !preview && !!from && !!to && from <= to,
   });
   const data = useMemo(() => preview && previewData ? previewPeriod(previewData, from, to) : query.data, [preview, previewData, from, to, query.data]);
+  const readOnly = roleReadOnly || !!data?.limited;
   const selectedAccount = data?.accounts.find((a) => a.id === form.accountId);
   const stockOptions = useQuery({
     queryKey: ['admin', 'finance', 'sale-stock', stockSearch, selectedAccount?.warehouseId],
@@ -190,33 +193,37 @@ export function FinancePage({ preview = false }: { preview?: boolean }) {
       <label>С <input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} /></label>
       <label>По <input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></label>
     </div>
-    <nav className={styles.tabs} aria-label="Разделы финансов">{tabs.filter(([key]) => !readOnly || ['overview', 'sales', 'expenses', 'purchases', 'reports'].includes(key)).map(([key, label]) =>
+    <nav className={styles.tabs} aria-label="Разделы финансов">{tabs.filter(([key]) => data?.limited ? ['overview', 'sales'].includes(key) : !readOnly || ['overview', 'sales', 'expenses', 'purchases', 'reports'].includes(key)).map(([key, label]) =>
       <button key={key} className={tab === key ? styles.activeTab : ''} onClick={() => { setTab(key); setMessage(''); }}>{label}</button>)}</nav>
     {message && <p className={styles.notice} role="status">{message}</p>}
     {query.isLoading && <Empty>Загружаем финансовые данные…</Empty>}
-    {query.error && <div className={styles.warning}>Не удалось загрузить данные. <button onClick={() => void query.refetch()}>Повторить</button></div>}
+    {query.error && <div className={styles.warning} role="alert">
+      {query.error.message.includes('Финансовые таблицы') ? query.error.message : 'Финансовый журнал недоступен. Существующие заказы можно посмотреть ниже.'}
+      {' '}<button onClick={() => void query.refetch()}>Повторить</button>
+    </div>}
     {data && <>
+      {data.limited && <p className={styles.warning}>Доступен просмотр существующих онлайн-оплат и заказов. Кассы, расходы и себестоимость пока недоступны до подключения финансового журнала к базе.</p>}
       {tab === 'overview' && <>
         <div className={styles.cards}>
           {[
-            [BarChart3, 'Выручка', money(data.summary.revenue), 'Продажи за период'],
-            [ReceiptText, 'Расходы', money(data.summary.expenses), 'Без закупок'],
-            [Banknote, 'Себестоимость', money(data.summary.knownCost), data.summary.incomplete ? 'Данные могут быть неполными' : 'Проданные товары'],
+            [BarChart3, data.limited ? 'Онлайн-оплаты' : 'Выручка', money(data.summary.revenue), data.limited ? 'Оплаты за вычетом возвратов' : 'Продажи за период'],
+            [ReceiptText, 'Расходы', data.limited ? 'Нет данных' : money(data.summary.expenses), 'Без закупок'],
+            [Banknote, 'Себестоимость', data.limited ? 'Нет данных' : money(data.summary.knownCost), data.summary.incomplete ? 'Данные могут быть неполными' : 'Проданные товары'],
             [Wallet, 'Прибыль до налогов', data.summary.profit === null ? 'Не рассчитана' : money(data.summary.profit), 'С учётом расходов'],
           ].map(([Icon, label, value, hint]) => {
             const CardIcon = Icon as typeof Wallet;
             return <article className={styles.card} key={String(label)}><span className={styles.cardIcon}><CardIcon size={20} /></span><span>{label as string}</span><strong>{value as string}</strong><small>{hint as string}</small></article>;
           })}
         </div>
-        {data.summary.incomplete && <p className={styles.warning}>Прибыль пока неполная. Проверьте себестоимость и возвраты в журнале. Для возвратов требуется сверка товара и затрат.</p>}
-        <section className={styles.panel}><h2>Продажи за период</h2><p>{data.summary.unitsIncomplete ? 'Количество по части продаж не указано. ' : ''}Учтено единиц {data.summary.units}. Прочие доходы {money(data.summary.otherIncome)}.</p>
+        {data.summary.incomplete && !data.limited && <p className={styles.warning}>Прибыль пока неполная. Проверьте себестоимость и возвраты в журнале. Для возвратов требуется сверка товара и затрат.</p>}
+        <section className={styles.panel}><h2>Продажи за период</h2><p>{data.summary.unitsIncomplete ? 'Количество по части продаж не указано. ' : ''}Учтено единиц {data.summary.units}. {!data.limited && `Прочие доходы ${money(data.summary.otherIncome)}.`}</p>
           {data.daily.some((d) => d.revenue > 0) && <div className={styles.chart} aria-label="Выручка по дням">
             {data.daily.map((d) => <div className={styles.chartColumn} key={d.day} title={d.day + ' · ' + money(d.revenue)}>
               <span style={{ height: Math.max(2, Math.max(0, d.revenue) / Math.max(1, ...data.daily.map((v) => v.revenue)) * 100) + '%' }} />
               <small>{d.day.slice(5)}</small>
             </div>)}
           </div>}
-          <div className={styles.actions}><button onClick={() => setTab('sales')}>Журнал продаж</button>{!readOnly && <button onClick={() => setTab('cash')}>Счета и кассы</button>}<button onClick={() => setTab('reports')}>Отчёты</button></div>
+          <div className={styles.actions}><button onClick={() => setTab('sales')}>Журнал продаж</button>{!readOnly && <button onClick={() => setTab('cash')}>Счета и кассы</button>}{!data.limited && <button onClick={() => setTab('reports')}>Отчёты</button>}</div>
         </section>
       </>}
       {tab === 'cash' && <section className={styles.panel}>
@@ -255,6 +262,7 @@ export function FinancePage({ preview = false }: { preview?: boolean }) {
             <td>{r.hasAttachment && <button onClick={() => void openReceipt(r.id)}>Чек</button>} {!readOnly && !r.voided && !r.id.includes(':') && <button onClick={() => open({ type: 'void', row: r })}>Отменить</button>}</td></tr>)}</tbody></table></div> : <Empty>За этот период операций нет.</Empty>}
       </section>}
     </>}
+    {!preview && (tab === 'overview' || tab === 'sales' || query.isError) && <OrderSnapshot key={from + ':' + to} from={from} to={to} />}
     {modal && <div className={styles.backdrop} onMouseDown={(e) => { if (e.target === e.currentTarget && !mutation.isPending) setModal(null); }}>
       <section className={styles.dialog} role="dialog" aria-modal="true" aria-label={modalTitle}>
         <div className={styles.sectionHead}><h2>{modalTitle}</h2><button onClick={() => setModal(null)} aria-label="Закрыть"><X size={18} /></button></div>

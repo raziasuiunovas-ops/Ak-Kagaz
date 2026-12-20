@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, Post, Query, Req, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -11,7 +12,19 @@ import { FinanceService } from './finance.service';
 @Roles('SUPER_ADMIN', 'ADMIN')
 export class FinanceController {
   constructor(private readonly finance: FinanceService) {}
-  @Get('overview') @Roles('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT') overview(@Query('from') from?: string, @Query('to') to?: string) { return this.finance.overview(from, to); }
+  @Get('overview') @Roles('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT') async overview(@Query('from') from?: string, @Query('to') to?: string) {
+    try {
+      return await this.finance.overview(from, to);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && ['P2021', 'P2022'].includes(error.code)) {
+        return this.finance.legacyOverview(from, to);
+      }
+      throw error;
+    }
+  }
+  @Get('orders') @Roles('SUPER_ADMIN', 'ADMIN', 'ACCOUNTANT') orders(@Query('from') from?: string, @Query('to') to?: string, @Query('page') page?: string) {
+    return this.finance.orderSnapshot(from, to, page);
+  }
   @Get('sale-stock') saleStock(@Query('search') search?: string, @Query('warehouseId') warehouseId?: string) { return this.finance.saleStock(search, warehouseId); }
   @Post('accounts') account(@Body() body: any) { return this.finance.createAccount(body); }
   @Post('entries')

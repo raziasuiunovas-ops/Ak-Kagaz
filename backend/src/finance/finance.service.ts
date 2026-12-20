@@ -40,6 +40,72 @@ function entryDelta(entry: { kind: string; amount: Prisma.Decimal; accountId: st
 export class FinanceService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // Read-only view for installations that have not applied the finance migration.
+  async legacyOverview(from?: string, to?: string) {
+    const today = dayKey(new Date());
+    const end = validDay(to || today);
+    const start = validDay(from || dayKey(new Date(new Date(`${end}T12:00:00+06:00`).getTime() - 29 * 86400000)));
+    if (start > end || (Date.parse(end) - Date.parse(start)) / 86400000 > 366) throw new BadRequestException('Выберите период до 367 дней.');
+    const until = new Date(`${end}T23:59:59.999+06:00`);
+    const payments = await this.prisma.payment.findMany({
+      where: { currency: 'KGS', completedAt: { not: null, lte: until } }, orderBy: { completedAt: 'asc' },
+      select: { id: true, orderId: true, amount: true, completedAt: true,
+        order: { select: { orderNumber: true, items: { select: { quantity: true } } } },
+        transactions: { where: { type: 'REFUND', status: 'COMPLETED', createdAt: { lte: until }, currency: 'KGS' },
+          select: { id: true, amount: true, createdAt: true } } },
+    });
+    const rows: Array<{ id: string; day: string; kind: string; amount: number; cost: null; units: number | null; category: string; note: string; accountId: string; accountName: string; voided: boolean }> = [];
+    const seen = new Set<string>();
+    for (const payment of payments) {
+      const duplicate = seen.has(payment.orderId);
+      seen.add(payment.orderId);
+      const day = dayKey(payment.completedAt!);
+      if (day >= start) rows.push({ id: `payment:${payment.id}`, day, kind: duplicate ? 'ONLINE_EXTRA' : 'ONLINE_SALE',
+        amount: Number(payment.amount), cost: null, units: payment.order.items.reduce((sum, item) => sum + item.quantity, 0),
+        category: 'Онлайн-заказ', note: payment.order.orderNumber, accountId: 'online', accountName: 'Онлайн-платежи', voided: false });
+      for (const refund of payment.transactions) {
+        const refundDay = dayKey(refund.createdAt);
+        if (refundDay >= start) rows.push({ id: `refund:${refund.id}`, day: refundDay, kind: 'REFUND', amount: Number(refund.amount),
+          cost: null, units: null, category: 'Возврат оплаты', note: payment.order.orderNumber, accountId: 'online', accountName: 'Онлайн-платежи', voided: false });
+      }
+    }
+    rows.sort((a, b) => b.day.localeCompare(a.day));
+    const daily = new Map<string, { day: string; revenue: number; expenses: number; units: number }>();
+    for (const row of rows) {
+      const day = daily.get(row.day) ?? { day: row.day, revenue: 0, expenses: 0, units: 0 };
+      if (row.kind === 'ONLINE_SALE') { day.revenue += cents(row.amount); day.units += row.units ?? 0; }
+      if (row.kind === 'REFUND') day.revenue -= cents(row.amount);
+      daily.set(row.day, day);
+    }
+    const days = [...daily.values()].sort((a, b) => a.day.localeCompare(b.day));
+    return { limited: true, today, range: { from: start, to: end },
+      summary: { revenue: money(days.reduce((sum, day) => sum + day.revenue, 0)), expenses: 0, purchases: 0, otherIncome: 0,
+        knownCost: 0, profit: null, units: days.reduce((sum, day) => sum + day.units, 0), unitsIncomplete: false, incomplete: true },
+      accounts: [], rows, closings: [], missingCosts: [], receipts: [],
+      daily: days.map((day) => ({ ...day, revenue: money(day.revenue) })) };
+  }
+
+  // This view only reads existing order and payment columns. It remains available
+  // before the finance migration is applied.
+  async orderSnapshot(from?: string, to?: string, page?: string) {
+    const end = to ? validDay(to) : undefined;
+    const start = from ? validDay(from) : undefined;
+    if ((start && !end) || (end && !start) || (start && end && (start > end || (Date.parse(end) - Date.parse(start)) / 86400000 > 366))) throw new BadRequestException('Выберите корректный период до 367 дней.');
+    const pageNumber = Number(page || 1);
+    if (!Number.isSafeInteger(pageNumber) || pageNumber < 1 || pageNumber > 100000) throw new BadRequestException('Некорректная страница.');
+    const where: Prisma.OrderWhereInput = start && end ? { createdAt: { gte: new Date(`${start}T00:00:00+06:00`), lt: new Date(new Date(`${end}T00:00:00+06:00`).getTime() + 86400000) } } : {};
+    const [count, groups, orders] = await Promise.all([
+      this.prisma.order.count({ where }),
+      this.prisma.order.groupBy({ by: ['status'], where, _count: { _all: true } }),
+      this.prisma.order.findMany({ where, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], skip: (pageNumber - 1) * 25, take: 25,
+        select: { id: true, orderNumber: true, createdAt: true, status: true, total: true, currency: true,
+          payments: { select: { status: true } } } }),
+    ]);
+    return { count, page: pageNumber, pages: Math.max(1, Math.ceil(count / 25)),
+      statuses: groups.map((group) => ({ status: group.status, count: group._count._all })),
+      orders: orders.map((order) => ({ ...order, total: Number(order.total), paymentStatuses: order.payments.map((payment) => payment.status), payments: undefined })) };
+  }
+
   async saleStock(search?: string, warehouseId?: string) {
     const query = (search ?? '').trim().slice(0, 100);
     const [warehouses, stocks] = await Promise.all([
