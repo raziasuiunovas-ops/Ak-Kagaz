@@ -39,6 +39,15 @@ export function HomePage() {
       setLoadSections(true);
       return;
     }
+    // Warm the next sections after the first paint, even on a fast scroll.
+    let cancelWarmup: () => void;
+    if (typeof window.requestIdleCallback === 'function') {
+      const idle = window.requestIdleCallback(() => setLoadSections(true), { timeout: 1500 });
+      cancelWarmup = () => window.cancelIdleCallback(idle);
+    } else {
+      const timer = setTimeout(() => setLoadSections(true), 400);
+      cancelWarmup = () => clearTimeout(timer);
+    }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry?.isIntersecting) {
         setLoadSections(true);
@@ -46,7 +55,10 @@ export function HomePage() {
       }
     }, { rootMargin: '400px 0px' });
     observer.observe(target);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelWarmup();
+    };
   }, []);
   const { t, locale } = useLocale();
   const catalogBannerRef = usePointerTilt<HTMLDivElement>(2.2);
@@ -144,8 +156,8 @@ export function HomePage() {
                 <ArrowRight className={styles.catalogBannerLinkIcon} aria-hidden="true" />
               </Link>
               <picture>
-                <source media="(max-width: 768px)" srcSet="/catalog/catalog-banner-720.png" />
-                <img src="/catalog/catalog-banner-1200.png" width={1200} height={676}
+                <source media="(max-width: 768px)" srcSet="/catalog/catalog-banner-720.webp" />
+                <img src="/catalog/catalog-banner-1200.webp" width={1200} height={676}
                   alt="" decoding="async" fetchPriority="low" aria-hidden="true" />
               </picture>
             </div>

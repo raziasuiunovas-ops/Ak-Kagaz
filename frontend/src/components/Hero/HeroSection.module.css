@@ -823,3 +823,6 @@
   .badge, .badgeIcon { animation: none; }
   .rightColumn { min-height: 0; }
 }
+
+.hero[data-offscreen] [data-ambient],
+.hero[data-offscreen] .badgeIcon { animation-play-state: paused !important; }

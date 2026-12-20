@@ -27,11 +27,19 @@ export function Header() {
 
   // Track scroll for header effects
   useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 768px)');
+    let lastScrolled = false;
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      if (!desktop.matches) return;
+      const next = window.scrollY > 20;
+      if (next !== lastScrolled) {
+        lastScrolled = next;
+        setIsScrolled(next);
+      }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 

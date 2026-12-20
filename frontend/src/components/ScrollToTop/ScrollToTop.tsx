@@ -10,16 +10,16 @@ export function ScrollToTop() {
   const { isOpen: isAIChatOpen } = useAIAssistant();
 
   useEffect(() => {
+    let visible = false;
     const toggleVisibility = () => {
-      // Show button when page is scrolled down 400px
-      if (window.pageYOffset > 400) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
+      const next = window.pageYOffset > 400;
+      if (next !== visible) {
+        visible = next;
+        setIsVisible(next);
       }
     };
 
-    window.addEventListener('scroll', toggleVisibility);
+    window.addEventListener('scroll', toggleVisibility, { passive: true });
 
     return () => {
       window.removeEventListener('scroll', toggleVisibility);

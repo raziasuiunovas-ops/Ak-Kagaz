@@ -1,4 +1,4 @@
-import { useState, useEffect, memo, useCallback } from 'react';
+import { useState, useEffect, useRef, memo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Play, Shield, Truck, Heart, Sparkles } from 'lucide-react';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -12,6 +12,8 @@ const HERO_PHRASES = {
 };
 
 export const HeroSection = memo(function HeroSection() {
+  const heroRef = useRef<HTMLElement>(null);
+  const [isInView, setIsInView] = useState(true);
   const { locale } = useLocale();
   const navigate = useNavigate();
   const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
@@ -25,22 +27,40 @@ export const HeroSection = memo(function HeroSection() {
     navigate('/about');
   }, [navigate]);
 
-  // Rotate phrases every 3.5 seconds
   useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry) setIsInView(entry.isIntersecting);
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
+
+  // Rotate phrases while the heading is visible.
+  useEffect(() => {
+    if (!isInView) {
+      setIsAnimating(false);
+      return;
+    }
+    let timeout: ReturnType<typeof setTimeout>;
     const interval = setInterval(() => {
       setIsAnimating(true);
       
-      setTimeout(() => {
+      timeout = setTimeout(() => {
         setCurrentPhraseIndex((prev) => (prev + 1) % phrases.length);
         setIsAnimating(false);
       }, 400);
     }, 3500);
 
-    return () => clearInterval(interval);
-  }, [phrases.length]);
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timeout);
+    };
+  }, [phrases.length, isInView]);
 
   return (
-    <section className={styles.hero}>
+    <section ref={heroRef} className={styles.hero} data-offscreen={!isInView || undefined}>
       <div className={styles.container}>
         <div className={styles.content}>
           {/* Left Column - Content */}

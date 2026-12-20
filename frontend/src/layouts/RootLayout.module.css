@@ -18,6 +18,7 @@
 
 /* Add padding for mobile bottom navigation */
 @media (max-width: 767px) {
+  .main { padding-top: 70px; }
   .root {
     padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
   }

@@ -15,6 +15,7 @@ function OptimizedHeroImage({ src, webpSrc, alt, className, fetchPriority }: Opt
       <source srcSet={webpSrc} type="image/webp" />
       <img
         src={src}
+        data-ambient=""
         alt={alt}
         className={className}
         decoding="async"

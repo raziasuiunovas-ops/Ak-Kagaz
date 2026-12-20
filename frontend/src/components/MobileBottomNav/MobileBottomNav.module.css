@@ -35,6 +35,11 @@
     inset 0 1px 1px rgba(255, 255, 255, 0.5);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+.bottomNav {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
 
 .navItem {
   flex: 1;
