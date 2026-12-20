@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { NavLink } from 'react-router-dom';
 import { Icon } from '@/components/Icon';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -13,26 +14,26 @@ export function NavigationMenu({ isOpen, onClose }: NavigationMenuProps) {
   const { t } = useLocale();
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', handleKey);
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKey);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <>
       {/* Overlay */}
-      <div className={styles.overlay} onClick={onClose} />
+      <div className={styles.overlay} onClick={onClose} aria-hidden="true" />
 
       {/* Sidebar */}
-      <aside className={styles.menu}>
+      <aside className={styles.menu} role="dialog" aria-modal="true" aria-label={t('header.menu')}>
         <div className={styles.header}>
           <h2 className={styles.title}>{t('header.menu')}</h2>
           <button
@@ -153,5 +154,6 @@ export function NavigationMenu({ isOpen, onClose }: NavigationMenuProps) {
 
       </aside>
     </>
+    , document.body
   );
 }

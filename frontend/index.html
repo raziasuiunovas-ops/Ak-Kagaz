@@ -2,6 +2,29 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
+    <style>
+      #boot-shell { display: none; }
+      @media (max-width: 767px) {
+        html.boot-home #boot-shell { display: block; }
+        #boot-shell .boot-header { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 3000; height: 54px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid #dbe4eb; border-radius: 14px; background: #f8fafb; color: #26577c; font: 600 15px system-ui, sans-serif; }
+        #boot-shell button { border: 1px solid #cad8e2; border-radius: 7px; background: transparent; color: inherit; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer; }
+        #boot-shell .boot-panel { display: none; position: fixed; inset: 0; z-index: 4000; background: #0007; }
+        #boot-shell[data-open="true"] .boot-panel { display: block; }
+        #boot-shell .boot-nav { width: min(320px, 85vw); height: 100%; overflow: auto; padding: 16px; background: #f8fafb; color: #214760; font: 500 16px system-ui, sans-serif; }
+        #boot-shell .boot-nav a { display: block; padding: 13px 8px; color: inherit; text-decoration: none; border-bottom: 1px solid #dbe4eb; }
+        #boot-shell .boot-close { margin-left: auto; }
+        #boot-shell .boot-title { display: flex; align-items: center; justify-content: space-between; }
+        body.boot-menu-open { overflow: hidden; }
+        html.boot-dark #boot-shell .boot-header, html.boot-dark #boot-shell .boot-nav { background: #1a2936; color: #e4edf4; border-color: #344a5c; }
+      }
+    </style>
+    <script>
+      if (location.pathname === '/') document.documentElement.classList.add('boot-home');
+      try {
+        const theme = localStorage.getItem('ak-kagaz-theme');
+        if (theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('boot-dark');
+      } catch {}
+    </script>
 <!-- BUILD VERSION: 5.0.0 - RESET TO /assets/ -->
 <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/kans-optom.svg" />
@@ -13,12 +36,15 @@
 
     <!-- Load the largest first-screen illustration before the React bundle. -->
     <link rel="preload" as="image" href="/herosection/optimized/hero-platform.webp" type="image/webp" fetchpriority="high" />
+    <script>
+      // Start the public home data request while the application is downloading.
+      if (location.pathname === '/') {
+        let locale = 'ru';
+        try { if (localStorage.getItem('ak-kagaz-locale') === 'ky') locale = 'ky'; } catch {}
+        window.__storefrontSnapshot = { locale, response: fetch('/storefront-snapshot-' + locale + '.json', { credentials: 'omit' }).catch(() => null) };
+      }
+    </script>
     
-    <!-- Google Fonts - Premium Typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
     
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="KANS OPTOM — оптовый магазин канцелярских товаров в Бишкеке. Доставка по Кыргызстану." />
@@ -47,6 +73,40 @@
     <title>KANS OPTOM — канцелярия оптом в Бишкеке</title>
   </head>
   <body>
+    <div id="boot-shell" data-open="false">
+      <div class="boot-header">
+        <button type="button" id="boot-menu-toggle" aria-label="Меню" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <img src="/kans-optom.svg" width="28" height="28" alt=""> KANS OPTOM
+      </div>
+      <div class="boot-panel" id="boot-panel">
+        <nav class="boot-nav" aria-label="Меню">
+          <div class="boot-title"><strong>Меню</strong><button type="button" class="boot-close" id="boot-menu-close" aria-label="Закрыть">×</button></div>
+          <a href="/">Главная</a><a href="/catalog">Каталог</a><a href="/campaigns">Акции</a><a href="/favorites">Избранное</a><a href="/cart">Корзина</a><a href="/profile">Профиль</a><a href="/about">О магазине</a><a href="/delivery">Доставка</a><a href="/contacts">Контакты</a>
+        </nav>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const shell = document.getElementById('boot-shell');
+        const toggle = document.getElementById('boot-menu-toggle');
+        try {
+          if (localStorage.getItem('ak-kagaz-locale') === 'ky') {
+            const labels = ['Башкы бет', 'Каталог', 'Акциялар', 'Тандалмалар', 'Себет', 'Профиль', 'Дүкөн жөнүндө', 'Жеткирүү', 'Байланыштар'];
+            shell.querySelectorAll('.boot-nav a').forEach((link, index) => { link.textContent = labels[index]; });
+            shell.querySelector('.boot-title strong').textContent = 'Меню';
+          }
+        } catch {}
+        const setOpen = (open) => {
+          shell.dataset.open = String(open);
+          toggle.setAttribute('aria-expanded', String(open));
+          document.body.classList.toggle('boot-menu-open', open);
+        };
+        toggle.addEventListener('click', () => setOpen(true));
+        document.getElementById('boot-menu-close').addEventListener('click', () => setOpen(false));
+        document.getElementById('boot-panel').addEventListener('click', (event) => { if (event.target.id === 'boot-panel') setOpen(false); });
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setOpen(false); });
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

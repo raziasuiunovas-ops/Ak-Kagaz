@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { loadPublicStorefrontSnapshot } from '@/app/publicStorefrontCache';
+import { useCompactViewport } from '@/hooks/useCompactViewport';
 import { ArrowRight, Gift, MapPin } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { CategoryCard } from '@/components/CategoryCard/CategoryCard';
@@ -45,6 +46,8 @@ export function HomePage() {
     };
   }, []);
   const { t, locale } = useLocale();
+  const compact = useCompactViewport();
+  const [showAllPromotions, setShowAllPromotions] = useState(false);
   const queryClient = useQueryClient();
   useEffect(() => loadPublicStorefrontSnapshot(queryClient, locale), [queryClient, locale]);
   const catalogBannerRef = usePointerTilt<HTMLDivElement>(2.2);
@@ -170,10 +173,15 @@ export function HomePage() {
               <LoadingState message={t('common.loading')} variant="section" skeletonCount={8} />
             ) : (
               <div className={styles.promotionsGrid}>
-                {activePromotions.map((promotion) => (
+                {(compact && !showAllPromotions ? activePromotions.slice(0, 4) : activePromotions).map((promotion) => (
                   <PromotionCard key={promotion.id} promotion={promotion} variant="compact" />
                 ))}
               </div>
+            )}
+            {compact && activePromotions.length > 4 && !showAllPromotions && (
+              <button type="button" className={styles.morePromotions} onClick={() => setShowAllPromotions(true)}>
+                {t('common.showMore')}
+              </button>
             )}
           </Container>
         </section>
@@ -205,7 +213,7 @@ export function HomePage() {
             products={popularList}
             isLoading={popularLoading}
             loadingCount={8}
-            initialCount={8}
+            initialCount={compact ? 4 : 8}
             error={popularError}
             linkTo="/catalog?sort=popular"
             linkText={t('common.showMore')}
@@ -248,7 +256,7 @@ export function HomePage() {
             products={trendingList}
             isLoading={trendingLoading}
             loadingCount={6}
-            initialCount={6}
+            initialCount={compact ? 4 : 6}
             error={trendingError}
             linkTo="/catalog?sort=trending"
             linkText={t('common.showMore')}

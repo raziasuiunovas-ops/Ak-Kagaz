@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Heart, ShoppingCart } from 'lucide-react';
 import type { ProductPromotion } from '@/types/promotion';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useToast } from '@/contexts/ToastContext';
+import { productThumbnail } from '@/utils/productThumbnail';
 import { useAddProductToCart, useFavorites } from '@/hooks';
 import styles from './PromotionCard.module.css';
 
@@ -119,7 +120,7 @@ export function PromotionCard({
           {currentPhoto && failedImage !== currentPhoto.src && (
             <img
               key={currentPhotoIndex}
-              src={currentPhoto.src}
+              src={productThumbnail(currentPhoto.src)}
               alt={currentPhoto.alt || name}
               className={styles.image}
               loading="lazy"

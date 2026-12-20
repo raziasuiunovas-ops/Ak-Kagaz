@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ShoppingCart, Package } from 'lucide-react';
 import type { Bundle } from '@/types';
 import { useLocale } from '@/contexts/LocaleContext';
+import { productThumbnail } from '@/utils/productThumbnail';
 import styles from './BundleCard.module.css';
 
 interface BundleCardProps {
@@ -44,10 +45,10 @@ export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, showInclu
       <div className={styles.imageContainer}>
         {previewImages.length ? (
           <div className={styles.bundlePreview} aria-label={translation?.name || 'Bundle'}>
-            <img src={bundle.imageUrl || previewImages[0]} alt={translation?.name || 'Bundle'} className={styles.image} loading="lazy" decoding="async" />
+            <img src={productThumbnail(bundle.imageUrl || previewImages[0] || '')} alt={translation?.name || 'Bundle'} className={styles.image} loading="lazy" decoding="async" />
             {showImageProductTiles && previewImages.slice(1).map((image, index) => (
               <span className={`${styles.previewTile} ${styles[`previewTile${index + 2}`]}`} key={`${image}-${index}`}>
-                <img src={image} alt="" loading="lazy" decoding="async" />
+                <img src={productThumbnail(image)} alt="" loading="lazy" decoding="async" />
               </span>
             ))}
           </div>
@@ -94,7 +95,7 @@ export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, showInclu
                 return (
                   <span className={styles.includedProduct} key={item.id} role="listitem" title={`${productName} × ${item.quantity}`}>
                     <span className={styles.includedProductImage}>
-                      {productImage ? <img src={productImage} alt="" loading="lazy" /> : <Package aria-hidden="true" />}
+                      {productImage ? <img src={productThumbnail(productImage)} alt="" loading="lazy" decoding="async" /> : <Package aria-hidden="true" />}
                     </span>
                     <span className={styles.includedProductName}>{productName}</span>
                   </span>

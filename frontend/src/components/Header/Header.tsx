@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useLayoutEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, Heart, ShoppingCart, User, ChevronDown, Menu } from 'lucide-react';
 import { isAuthenticated } from '@/hooks/useAuth';
@@ -15,11 +15,20 @@ import { brand } from '@/config/brand';
 export function Header() {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setIsMenuOpen(false), []);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const { t, locale } = useLocale();
   const cart = useCart();
   const cartCount = cart.data?.totalItems ?? 0;
+
+  useLayoutEffect(() => {
+    const shell = document.getElementById('boot-shell');
+    if (!shell) return;
+    if (shell.dataset.open === 'true') setIsMenuOpen(true);
+    shell.remove();
+    document.body.classList.remove('boot-menu-open');
+  }, []);
 
   const handleProfileClick = () => {
     navigate(isAuthenticated() ? '/profile' : '/login');
@@ -105,6 +114,7 @@ export function Header() {
                 className={styles.mobileMenuButton}
                 onClick={() => setIsMenuOpen(true)}
                 aria-label={t('header.menu')}
+                aria-expanded={isMenuOpen}
               >
                 <Menu size={24} />
               </button>
@@ -176,7 +186,7 @@ export function Header() {
     
 
       {/* Navigation Menu (Sidebar for mobile) */}
-      <NavigationMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+      <NavigationMenu isOpen={isMenuOpen} onClose={closeMenu} />
 
       {/* Search Overlay */}
       {isSearchOpen && <SearchBar onClose={() => setIsSearchOpen(false)} />}

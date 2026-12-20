@@ -52,8 +52,8 @@ const PrivacyPage = lazyRetry(() => import('@/pages/LegalPages/PrivacyPage').the
 const WriteReviewPage = lazyRetry(() => import('@/pages/WriteReviewPage').then((module) => ({ default: module.WriteReviewPage })));
 const NotFoundPage = lazyRetry(() => import('@/pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })));
 const AdminVerify2FAPage = lazyRetry(() => import('@/pages/AdminVerify2FAPage').then((module) => ({ default: module.AdminVerify2FAPage })));
-import { AdminLayout } from '@/layouts/AdminLayout';
-import { AdminRoute } from '@/components/AdminRoute';
+const AdminLayout = lazyRetry(() => import('@/layouts/AdminLayout').then((module) => ({ default: module.AdminLayout })));
+const AdminRoute = lazyRetry(() => import('@/components/AdminRoute').then((module) => ({ default: module.AdminRoute })));
 import { AuthRoute } from '@/components/AuthRoute/AuthRoute';
 import { PaymentResultPage } from '@/pages/PaymentResultPage';
 

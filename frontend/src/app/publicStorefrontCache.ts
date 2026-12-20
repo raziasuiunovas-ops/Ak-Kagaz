@@ -63,12 +63,20 @@ export function installPublicStorefrontCache(client: QueryClient) {
 
 const requestedLocales = new Set<string>();
 
+declare global {
+  interface Window {
+    __storefrontSnapshot?: { locale: string; response: Promise<Response | null> };
+  }
+}
+
 export function loadPublicStorefrontSnapshot(client: QueryClient, locale: string) {
   if (!['ru', 'ky'].includes(locale) || requestedLocales.has(locale)) return;
   requestedLocales.add(locale);
   // Never replace data already returned by the API or restored from storage.
-  void fetch(`/storefront-snapshot-${locale}.json`, { credentials: 'omit' })
-    .then((response) => response.ok ? response.json() : null)
+  const early = window.__storefrontSnapshot;
+  const response = early?.locale === locale ? early.response : fetch(`/storefront-snapshot-${locale}.json`, { credentials: 'omit' });
+  void response
+    .then((response) => response?.ok ? response.json() : null)
     .then((snapshot: { generatedAt: number; entries: Entry[] } | null) => {
       if (!snapshot || !Array.isArray(snapshot.entries) ||
           !Number.isFinite(snapshot.generatedAt) || Date.now() - snapshot.generatedAt > SNAPSHOT_MAX_AGE) return;

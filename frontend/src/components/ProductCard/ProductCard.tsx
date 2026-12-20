@@ -7,6 +7,7 @@ import { useLocale } from '@/contexts/LocaleContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useAddProductToCart, useFavorites } from '@/hooks';
 import { getCurrentDisplayPrice } from '@/utils/productPrice';
+import { productThumbnail } from '@/utils/productThumbnail';
 import styles from './ProductCard.module.css';
 
 interface ProductCardProps {
@@ -100,7 +101,7 @@ export function ProductCard({
         <Link to={`/product/${product.slug}`} className={styles.imageLink} aria-label={translation?.name}>
           {currentPhoto && failedImage !== currentPhoto.src ? (
             <img 
-              src={currentPhoto.src} 
+              src={productThumbnail(currentPhoto.src)}
               alt={currentPhoto.alt || translation?.name || ''} 
               className={styles.image} 
               loading="lazy"
