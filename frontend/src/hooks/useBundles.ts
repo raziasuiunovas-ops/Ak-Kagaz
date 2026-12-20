@@ -17,7 +17,7 @@ export function useBundles(params: UseBundlesParams = {}) {
     enabled: params.enabled ?? true,
     queryKey: ['bundles', { locale, type, isActive }],
     queryFn: async () => {
-      const response = await apiClient.get<{ data: Bundle[]; meta: { total: number } }>('/bundles', {
+      const response = await apiClient.getPublic<{ data: Bundle[]; meta: { total: number } }>('/bundles', {
         params: {
           locale,
           ...(type && { type }),

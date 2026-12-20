@@ -28,7 +28,7 @@ export function useProducts(params: UseProductsParams = {}) {
     enabled: params.enabled ?? true,
     queryKey: ['products', { page, limit, locale, categoryId, brandId, status, search }],
     queryFn: () =>
-      apiClient.get<PaginatedResponse<Product>>('/products', {
+      apiClient.getPublic<PaginatedResponse<Product>>('/products', {
         params: {
           page,
           limit,

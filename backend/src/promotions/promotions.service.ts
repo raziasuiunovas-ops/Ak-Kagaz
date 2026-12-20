@@ -382,21 +382,13 @@ export class PromotionsService {
         orderBy: { sortOrder: 'asc' },
       });
 
-      // Fetch product slugs for each promotion
-      const promotionsWithSlugs = await Promise.all(
-        promotions.map(async (promotion) => {
-          const product = await this.prisma.product.findUnique({
-            where: { id: promotion.productId },
-            select: { slug: true },
-          });
-          return {
-            ...promotion,
-            productSlug: product?.slug,
-          };
-        })
-      );
-
-      return promotionsWithSlugs;
+      // Resolve all slugs in one query for the storefront cards.
+      const products = await this.prisma.product.findMany({
+        where: { id: { in: [...new Set(promotions.map((promotion) => promotion.productId))] } },
+        select: { id: true, slug: true },
+      });
+      const slugs = new Map(products.map((product) => [product.id, product.slug]));
+      return promotions.map((promotion) => ({ ...promotion, productSlug: slugs.get(promotion.productId) }));
     } catch (error) {
       console.error('Error fetching active promotions:', error);
       return [];

@@ -51,6 +51,18 @@
   gap: 24px;
 }
 
+.moreButton {
+  display: block;
+  margin: 1.25rem auto 0;
+  padding: 0.65rem 1.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
   .grid {

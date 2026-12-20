@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Heart, ShoppingCart } from 'lucide-react';
 import type { Product } from '@/types';
@@ -31,8 +31,7 @@ export function ProductCard({
   const favorites = useFavorites();
   const addToCart = useAddProductToCart();
   const [photoIndex, setPhotoIndex] = useState(0);
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const [imageError, setImageError] = useState(false);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   
   const translation = product.translations.find((item) => item.locale === locale) ?? product.translations[0];
   const photos = useMemo(() => {
@@ -57,24 +56,6 @@ export function ProductCard({
   const canAdd = product.status === 'ACTIVE' && !addToCart.isPending;
   const currentPhotoIndex = photos.length ? photoIndex % photos.length : 0;
   const currentPhoto = photos[currentPhotoIndex];
-  
-  // Reset image loaded state when photo changes
-  useEffect(() => {
-    setImageLoaded(false);
-    setImageError(false);
-  }, [currentPhotoIndex, currentPhoto?.src]);
-  
-  // Preload next image on hover or after current image loads
-  useEffect(() => {
-    if (photos.length > 1 && imageLoaded) {
-      const nextIndex = (currentPhotoIndex + 1) % photos.length;
-      const nextPhoto = photos[nextIndex];
-      if (nextPhoto?.src) {
-        const img = new Image();
-        img.src = nextPhoto.src;
-      }
-    }
-  }, [photos, currentPhotoIndex, imageLoaded]);
   
   const movePhoto = (offset: number) => setPhotoIndex((current) => photos.length > 1
     ? (current + offset + photos.length) % photos.length
@@ -115,9 +96,9 @@ export function ProductCard({
 
   return (
     <article className={styles.card}>
-      <div className={styles.imageContainer} aria-busy={!imageLoaded && !imageError && Boolean(currentPhoto)}>
+      <div className={styles.imageContainer}>
         <Link to={`/product/${product.slug}`} className={styles.imageLink} aria-label={translation?.name}>
-          {currentPhoto ? (
+          {currentPhoto && failedImage !== currentPhoto.src ? (
             <img 
               src={currentPhoto.src} 
               alt={currentPhoto.alt || translation?.name || ''} 
@@ -125,20 +106,10 @@ export function ProductCard({
               loading="lazy"
               fetchPriority="auto"
               decoding="async"
-              onLoad={() => setImageLoaded(true)}
-              onError={() => setImageError(true)}
-              style={{ 
-                opacity: imageLoaded ? 1 : 0,
-                transition: 'opacity 0.3s ease'
-              }}
+              onError={() => setFailedImage(currentPhoto.src)}
             />
           ) : (
             <span className={styles.imagePlaceholder} aria-hidden="true" />
-          )}
-          {!imageLoaded && !imageError && currentPhoto && (
-            <div className={styles.imageLoading}>
-              <LoadingState variant="inline" message={t('common.loading')} />
-            </div>
           )}
         </Link>
         {photos.length > 1 && <span className={styles.photoCounter} aria-live="polite">{currentPhotoIndex + 1} / {photos.length}</span>}

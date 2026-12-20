@@ -6,6 +6,7 @@ export const API_BASE_URL = '/api';
 
 export interface FetchOptions extends RequestInit {
   params?: Record<string, string | number | boolean>;
+  anonymous?: boolean;
 }
 
 /**
@@ -51,16 +52,17 @@ class ApiClient {
   }
 
   async request<T>(endpoint: string, options: FetchOptions = {}): Promise<T> {
-    const { params, ...fetchOptions } = options;
+    const { params, anonymous, ...fetchOptions } = options;
 
     const url = this.buildURL(endpoint, params);
-    const headers = this.getHeaders();
+    const headers = anonymous ? {} : this.getHeaders();
     const requestHeaders = new Headers(headers);
     if (fetchOptions.body instanceof FormData) requestHeaders.delete('Content-Type');
     new Headers(fetchOptions.headers).forEach((value, key) => requestHeaders.set(key, value));
 
     const response = await fetch(url, {
       ...fetchOptions,
+      ...(anonymous && { credentials: 'omit' as const }),
       headers: requestHeaders,
     });
 
@@ -81,7 +83,7 @@ class ApiClient {
 
       // При 401 очищаем токены, но НЕ редиректим автоматически
       // Пусть компоненты (AdminRoute, AuthRoute) сами решают что делать
-      if (response.status === 401) {
+      if (response.status === 401 && !anonymous) {
         localStorage.removeItem('auth_token');
         localStorage.removeItem('access_token');
       }
@@ -108,6 +110,10 @@ class ApiClient {
 
   async get<T>(endpoint: string, options?: FetchOptions): Promise<T> {
     return this.request<T>(endpoint, { ...options, method: 'GET' });
+  }
+
+  async getPublic<T>(endpoint: string, options?: FetchOptions): Promise<T> {
+    return this.request<T>(endpoint, { ...options, method: 'GET', anonymous: true });
   }
 
   async post<T>(endpoint: string, data?: unknown, options?: FetchOptions): Promise<T> {

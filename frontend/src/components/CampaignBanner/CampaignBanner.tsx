@@ -33,6 +33,8 @@ export function CampaignBanner({ campaign, size = 'medium' }: CampaignBannerProp
           src={campaign.bannerUrl}
           alt={translation?.name || 'Campaign'}
           className={styles.image}
+          loading="lazy"
+          decoding="async"
         />
       ) : (
         <div className={styles.imagePlaceholder} />

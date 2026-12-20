@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { apiClient } from '@/services/api';
 import { ProductPromotion } from '../types/promotion';
 
 // Use relative path for production, full URL for development
@@ -57,36 +59,23 @@ export function useActivePromotions(params?: {
   take?: number;
   enabled?: boolean;
 }): UsePromotionsResult {
-  const [promotions, setPromotions] = useState<ProductPromotion[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchPromotions = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const queryParams = new URLSearchParams();
-      if (params?.take) queryParams.append('take', params.take.toString());
-
-      const response = await fetch(`${API_URL}/promotions/active?${queryParams}`);
-      const result = await response.json();
-      
-      // Handle both wrapped and unwrapped responses
-      const data = result.data || result;
-      setPromotions(Array.isArray(data) ? data : []);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch active promotions');
-    } finally {
-      setLoading(false);
-    }
+  const query = useQuery({
+    queryKey: ['promotions', 'active', params?.take],
+    enabled: params?.enabled !== false,
+    staleTime: 30_000,
+    queryFn: async () => {
+      const data = await apiClient.getPublic<ProductPromotion[]>('/promotions/active', {
+        params: params?.take ? { take: params.take } : undefined,
+      });
+      return Array.isArray(data) ? data : [];
+    },
+  });
+  const promotions = query.data ?? [];
+  return {
+    promotions, total: promotions.length, loading: query.isLoading,
+    error: query.error?.message ?? null,
+    refetch: async () => { await query.refetch(); },
   };
-
-  useEffect(() => {
-    if (params?.enabled !== false) void fetchPromotions();
-  }, [params?.take, params?.enabled]);
-
-  return { promotions, total: promotions.length, loading, error, refetch: fetchPromotions };
 }
 
 export function usePromotionById(id: string) {

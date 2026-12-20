@@ -29,7 +29,7 @@ export function useActiveCampaigns(locale: string = 'ru', enabled = true) {
     enabled,
     queryKey: ['campaigns', 'active', locale],
     queryFn: () =>
-      apiClient.get<Campaign[]>('/campaigns/active', {
+      apiClient.getPublic<Campaign[]>('/campaigns/active', {
         params: { locale },
       }),
   });

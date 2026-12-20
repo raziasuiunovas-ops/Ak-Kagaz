@@ -1,8 +1,7 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Heart, ShoppingCart } from 'lucide-react';
 import type { ProductPromotion } from '@/types/promotion';
-import { LoadingState } from '@/components/LoadingState';
 import { useLocale } from '@/contexts/LocaleContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useAddProductToCart, useFavorites } from '@/hooks';
@@ -27,8 +26,7 @@ export function PromotionCard({
   const favorites = useFavorites();
   const addToCart = useAddProductToCart();
   const [photoIndex, setPhotoIndex] = useState(0);
-  const [imageLoaded, setImageLoaded] = useState(false);
-  const [imageError, setImageError] = useState(false);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   
   // Log product link for debugging
   if (process.env.NODE_ENV === 'development') {
@@ -59,22 +57,6 @@ export function PromotionCard({
 
   const name = locale === 'ru' ? promotion.nameRu : promotion.nameKy;
   const description = locale === 'ru' ? promotion.shortDescriptionRu : promotion.shortDescriptionKy;
-
-  useEffect(() => {
-    setImageLoaded(false);
-    setImageError(false);
-  }, [currentPhotoIndex, currentPhoto?.src]);
-
-  useEffect(() => {
-    if (photos.length > 1 && imageLoaded) {
-      const nextIndex = (currentPhotoIndex + 1) % photos.length;
-      const nextPhoto = photos[nextIndex];
-      if (nextPhoto?.src) {
-        const img = new Image();
-        img.src = nextPhoto.src;
-      }
-    }
-  }, [photos, currentPhotoIndex, imageLoaded]);
 
   const movePhoto = (offset: number) => setPhotoIndex((current) => photos.length > 1
     ? (current + offset + photos.length) % photos.length
@@ -126,12 +108,7 @@ export function PromotionCard({
 
         {/* Image Section */}
         <div className={styles.imageContainer}>
-          {!imageLoaded && !imageError && (
-            <div className={styles.imagePlaceholder}>
-              <LoadingState />
-            </div>
-          )}
-          {imageError && (
+          {currentPhoto && failedImage === currentPhoto.src && (
             <div className={styles.imagePlaceholder}>
               <div className={styles.imageErrorState}>
                 <span className={styles.imageErrorIcon}>📷</span>
@@ -139,20 +116,20 @@ export function PromotionCard({
               </div>
             </div>
           )}
-          {currentPhoto && (
+          {currentPhoto && failedImage !== currentPhoto.src && (
             <img
               key={currentPhotoIndex}
               src={currentPhoto.src}
               alt={currentPhoto.alt || name}
-              className={`${styles.image} ${imageLoaded ? styles.imageLoaded : ''}`}
+              className={styles.image}
               loading="lazy"
-              onLoad={() => setImageLoaded(true)}
-              onError={() => { setImageError(true); setImageLoaded(false); }}
+              decoding="async"
+              onError={() => setFailedImage(currentPhoto.src)}
             />
           )}
           
           {/* Photo Navigation */}
-          {photos.length > 1 && imageLoaded && (
+          {photos.length > 1 && (
             <div className={styles.photoNav}>
               <button
                 type="button"

@@ -44,10 +44,10 @@ export function BundleCard({ bundle, onAddToCart, showQuickAdd = true, showInclu
       <div className={styles.imageContainer}>
         {previewImages.length ? (
           <div className={styles.bundlePreview} aria-label={translation?.name || 'Bundle'}>
-            <img src={bundle.imageUrl || previewImages[0]} alt={translation?.name || 'Bundle'} className={styles.image} />
+            <img src={bundle.imageUrl || previewImages[0]} alt={translation?.name || 'Bundle'} className={styles.image} loading="lazy" decoding="async" />
             {showImageProductTiles && previewImages.slice(1).map((image, index) => (
               <span className={`${styles.previewTile} ${styles[`previewTile${index + 2}`]}`} key={`${image}-${index}`}>
-                <img src={image} alt="" loading="lazy" />
+                <img src={image} alt="" loading="lazy" decoding="async" />
               </span>
             ))}
           </div>

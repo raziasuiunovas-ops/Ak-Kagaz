@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ProductCard } from '@/components/ProductCard';
@@ -22,6 +23,7 @@ interface RecommendationsBlockProps {
   onRetry?: () => void;
   className?: string;
   loadingCount?: number;
+  initialCount?: number;
 }
 
 export function RecommendationsBlock({
@@ -38,8 +40,10 @@ export function RecommendationsBlock({
   onRetry,
   className,
   loadingCount = 8,
+  initialCount,
 }: RecommendationsBlockProps) {
   const { t } = useLocale();
+  const [expanded, setExpanded] = useState(false);
 
   if (isLoading) {
     return (
@@ -88,7 +92,7 @@ export function RecommendationsBlock({
       </div>
 
       <div className={styles.grid}>
-        {products.map((product) => (
+        {(initialCount && !expanded ? products.slice(0, initialCount) : products).map((product) => (
           <ProductCard
             key={product.id}
             product={product}
@@ -98,6 +102,11 @@ export function RecommendationsBlock({
           />
         ))}
       </div>
+      {initialCount && products.length > initialCount && !expanded && (
+        <button type="button" className={styles.moreButton} onClick={() => setExpanded(true)}>
+          {t('common.showMore')}
+        </button>
+      )}
     </section>
   );
 }

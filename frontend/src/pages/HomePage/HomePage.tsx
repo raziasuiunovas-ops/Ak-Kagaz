@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Gift, MapPin } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { CategoryCard } from '@/components/CategoryCard/CategoryCard';
@@ -17,7 +17,6 @@ import { usePageMetadata } from '@/hooks/usePageMetadata';
 import { useActivePromotions } from '@/hooks/usePromotions';
 import {
   usePersonalRecommendations,
-  useGuestRecommendations,
   usePopularProducts,
   useTrendingProducts,
   useActiveCampaigns,
@@ -25,39 +24,22 @@ import {
   useProducts,
   useBundles,
 } from '@/hooks';
-import { isAuthenticated, getSessionId } from '@/utils/session';
+import { isAuthenticated } from '@/utils/session';
 import { usePointerTilt } from '@/hooks/usePointerTilt';
 import styles from './HomePage.module.css';
 import { brand } from '@/config/brand';
 
 export function HomePage() {
-  const deferredSections = useRef<HTMLDivElement>(null);
   const [loadSections, setLoadSections] = useState(false);
   useEffect(() => {
-    const target = deferredSections.current;
-    if (!target || !('IntersectionObserver' in window)) {
-      setLoadSections(true);
-      return;
-    }
-    // Warm the next sections after the first paint, even on a fast scroll.
-    let cancelWarmup: () => void;
-    if (typeof window.requestIdleCallback === 'function') {
-      const idle = window.requestIdleCallback(() => setLoadSections(true), { timeout: 1500 });
-      cancelWarmup = () => window.cancelIdleCallback(idle);
-    } else {
-      const timer = setTimeout(() => setLoadSections(true), 400);
-      cancelWarmup = () => clearTimeout(timer);
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) {
-        setLoadSections(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: '400px 0px' });
-    observer.observe(target);
+    // Start section requests immediately after the first paint.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const frame = window.requestAnimationFrame(() => {
+      timer = setTimeout(() => setLoadSections(true), 0);
+    });
     return () => {
-      observer.disconnect();
-      cancelWarmup();
+      window.cancelAnimationFrame(frame);
+      clearTimeout(timer);
     };
   }, []);
   const { t, locale } = useLocale();
@@ -70,20 +52,12 @@ export function HomePage() {
     path: '/',
   });
   const authenticated = isAuthenticated();
-  const sessionId = getSessionId();
 
   // Fetch recommendations based on auth status
   const personalRecommendations = usePersonalRecommendations({
     enabled: loadSections && authenticated,
     limit: 8,
     locale,
-  });
-
-  const guestRecommendations = useGuestRecommendations({
-    enabled: loadSections && !authenticated,
-    limit: 8,
-    locale,
-    sessionId,
   });
 
   const popularProducts = usePopularProducts({
@@ -110,7 +84,7 @@ export function HomePage() {
   });
 
   // Choose which recommendations to show
-  const recommendations = authenticated ? personalRecommendations : guestRecommendations;
+  const recommendations = personalRecommendations;
   const popularCandidates = Array.from(new Map((popularProducts.data ?? []).map((product) => [product.id, product])).values());
   const popularIds = new Set(popularCandidates.map((product) => product.id));
   const popularList = [
@@ -158,7 +132,7 @@ export function HomePage() {
               <picture>
                 <source media="(max-width: 768px)" srcSet="/catalog/catalog-banner-720.webp" />
                 <img src="/catalog/catalog-banner-1200.webp" width={1200} height={676}
-                  alt="" decoding="async" fetchPriority="low" aria-hidden="true" />
+                  alt="" loading="lazy" decoding="async" fetchPriority="low" aria-hidden="true" />
               </picture>
             </div>
           </div>
@@ -176,7 +150,6 @@ export function HomePage() {
         </Container>
       </section>
 
-      <div ref={deferredSections} aria-hidden="true" style={{ height: 1, marginTop: '-1px' }} />
       {/* Promotional Products Section */}
       {activePromotions.length > 0 && (
         <section className={styles.section}>
@@ -227,7 +200,8 @@ export function HomePage() {
             title={t('home.popular.title')}
             products={popularList}
             isLoading={popularLoading}
-            loadingCount={20}
+            loadingCount={8}
+            initialCount={8}
             error={popularError}
             linkTo="/catalog?sort=popular"
             linkText={t('common.showMore')}
@@ -269,7 +243,8 @@ export function HomePage() {
             title={t('recommendations.trending')}
             products={trendingList}
             isLoading={trendingLoading}
-            loadingCount={10}
+            loadingCount={6}
+            initialCount={6}
             error={trendingError}
             linkTo="/catalog?sort=trending"
             linkText={t('common.showMore')}

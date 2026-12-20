@@ -16,10 +16,10 @@ export function useCategories(params: UseCategoriesParams = {}) {
   return useQuery<PaginatedResponse<Category>>({
     queryKey: ['categories', { page, limit, locale, parentId, isActive }],
     staleTime: 30 * 1000,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    refetchOnWindowFocus: false,
     queryFn: () =>
-      apiClient.get<PaginatedResponse<Category>>('/categories', {
+      apiClient.getPublic<PaginatedResponse<Category>>('/categories', {
         params: {
           page,
           limit,

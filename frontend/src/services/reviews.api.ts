@@ -114,7 +114,7 @@ export interface ReviewStats {
 export const reviewsApi = {
   // Public endpoints
   getApprovedReviews: (limit = 10): Promise<Review[]> => {
-    return apiClient.get<Review[]>('reviews/approved', { params: { limit } });
+      return apiClient.getPublic<Review[]>('reviews/approved', { params: { limit } });
   },
 
   getProductReviews: (productId: string): Promise<ProductReviewsResponse> => {

@@ -100,10 +100,10 @@ export function usePopularProducts(params: RecommendationParams = {}) {
     enabled: params.enabled ?? true,
     queryKey: ['recommendations', 'popular', { limit, locale }],
     staleTime: 30 * 1000,
-    refetchOnMount: false,
+    refetchOnMount: true,
     refetchOnWindowFocus: false,
     queryFn: () =>
-      apiClient.get<Product[]>('/recommendations/popular', {
+      apiClient.getPublic<Product[]>('/recommendations/popular', {
         params: { limit, locale },
       }),
   });
@@ -116,7 +116,7 @@ export function useTrendingProducts(params: RecommendationParams = {}) {
     enabled: params.enabled ?? true,
     queryKey: ['recommendations', 'trending', { limit, locale }],
     queryFn: () =>
-      apiClient.get<Product[]>('/recommendations/trending', {
+      apiClient.getPublic<Product[]>('/recommendations/trending', {
         params: { limit, locale },
       }),
   });

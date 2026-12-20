@@ -10,6 +10,7 @@ import { ValidationPipe } from '@nestjs/common';
 import helmet from 'helmet';
 
 let cachedApp = null;
+let bootstrapPromise = null;
 
 // Vercel configuration for body size limit
 export const config = {
@@ -23,7 +24,7 @@ export const config = {
 /**
  * Bootstrap NestJS application with serverless-compatible configuration
  */
-async function bootstrap() {
+async function createApp() {
   if (cachedApp) {
     return cachedApp;
   }
@@ -81,11 +82,33 @@ async function bootstrap() {
   }
 }
 
+function bootstrap() {
+  if (cachedApp) return Promise.resolve(cachedApp);
+  if (!bootstrapPromise) {
+    bootstrapPromise = createApp().catch((error) => {
+      bootstrapPromise = null;
+      throw error;
+    });
+  }
+  return bootstrapPromise;
+}
+
 /**
  * Vercel serverless function handler
  */
 export default async function handler(req, res) {
   try {
+    // Only identical, public storefront responses may be shared by the CDN.
+    const pathname = new URL(req.url, 'http://localhost').pathname;
+    const publicPaths = new Set([
+      '/api/categories', '/api/products', '/api/bundles',
+      '/api/campaigns/active', '/api/promotions/active', '/api/reviews/approved',
+      '/api/recommendations/popular', '/api/recommendations/trending',
+    ]);
+    if (req.method === 'GET' && publicPaths.has(pathname) &&
+        !req.headers.authorization && !req.headers.cookie) {
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=120');
+    }
     const app = await bootstrap();
     const httpAdapter = app.getHttpAdapter();
     const instance = httpAdapter.getInstance();
@@ -94,6 +117,7 @@ export default async function handler(req, res) {
     return instance(req, res);
   } catch (error) {
     console.error('❌ Error handling request:', error);
+    res.setHeader('Cache-Control', 'no-store');
     res.status(500).json({
       statusCode: 500,
       message: 'Internal server error',
