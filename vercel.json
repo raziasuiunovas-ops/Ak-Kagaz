@@ -16,7 +16,7 @@
       "destination": "/api/index.js"
     },
     {
-      "source": "/:path((?!assets|icons|opengraph|manifest\\.json).*)",
+      "source": "/:path((?!assets|icons|opengraph|storefront-snapshot-|manifest\\.json).*)",
       "destination": "/index.html"
     }
   ],

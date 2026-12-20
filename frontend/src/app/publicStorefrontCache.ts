@@ -3,6 +3,7 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query';
 const STORAGE_KEY = 'kans-optom-public-home-v1';
 const MAX_AGE = 120_000;
 const MAX_LENGTH = 700_000;
+const SNAPSHOT_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 
 type Entry = { key: QueryKey; data: unknown; updatedAt: number };
 
@@ -58,4 +59,25 @@ export function installPublicStorefrontCache(client: QueryClient) {
     unsubscribe();
     window.removeEventListener('pagehide', save);
   };
+}
+
+const requestedLocales = new Set<string>();
+
+export function loadPublicStorefrontSnapshot(client: QueryClient, locale: string) {
+  if (!['ru', 'ky'].includes(locale) || requestedLocales.has(locale)) return;
+  requestedLocales.add(locale);
+  // Never replace data already returned by the API or restored from storage.
+  void fetch(`/storefront-snapshot-${locale}.json`, { credentials: 'omit' })
+    .then((response) => response.ok ? response.json() : null)
+    .then((snapshot: { generatedAt: number; entries: Entry[] } | null) => {
+      if (!snapshot || !Array.isArray(snapshot.entries) ||
+          !Number.isFinite(snapshot.generatedAt) || Date.now() - snapshot.generatedAt > SNAPSHOT_MAX_AGE) return;
+      for (const entry of snapshot.entries) {
+        if (Array.isArray(entry.key) && isPublicHomeKey(entry.key) && entry.data !== undefined &&
+            client.getQueryData(entry.key) === undefined) {
+          client.setQueryData(entry.key, entry.data, { updatedAt: 0 });
+        }
+      }
+    })
+    .catch(() => { /* Live requests remain available if the snapshot cannot be loaded. */ });
 }

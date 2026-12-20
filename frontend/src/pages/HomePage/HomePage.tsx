@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { loadPublicStorefrontSnapshot } from '@/app/publicStorefrontCache';
 import { ArrowRight, Gift, MapPin } from 'lucide-react';
 import { Container } from '@/components/Container';
 import { CategoryCard } from '@/components/CategoryCard/CategoryCard';
@@ -43,6 +45,8 @@ export function HomePage() {
     };
   }, []);
   const { t, locale } = useLocale();
+  const queryClient = useQueryClient();
+  useEffect(() => loadPublicStorefrontSnapshot(queryClient, locale), [queryClient, locale]);
   const catalogBannerRef = usePointerTilt<HTMLDivElement>(2.2);
   
   // Set page metadata with Open Graph support
