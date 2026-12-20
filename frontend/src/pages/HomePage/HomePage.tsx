@@ -143,7 +143,11 @@ export function HomePage() {
                 <span>{t('home.categories.viewCatalog')}</span>
                 <ArrowRight className={styles.catalogBannerLinkIcon} aria-hidden="true" />
               </Link>
-              <img src="/catalog/Баннер каталог товаров.png" alt="" loading="lazy" aria-hidden="true" />
+              <picture>
+                <source media="(max-width: 768px)" srcSet="/catalog/catalog-banner-720.png" />
+                <img src="/catalog/catalog-banner-1200.png" width={1200} height={676}
+                  alt="" decoding="async" fetchPriority="low" aria-hidden="true" />
+              </picture>
             </div>
           </div>
           <div className={styles.categoriesGrid}>

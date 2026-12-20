@@ -853,6 +853,12 @@
   object-position: center;
   filter: drop-shadow(0 16px 19px rgb(38 87 124 / 12%));
 }
+.catalogBannerVisual picture {
+  display: block;
+  width: 100%;
+  max-width: 38rem;
+  min-width: 0;
+}
 .catalogBannerContent { transform: translateZ(12px); }
 .catalogBanner.pointer-tilt-active {
   border-color: rgb(38 87 124 / 20%);
