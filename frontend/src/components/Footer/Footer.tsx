@@ -20,6 +20,7 @@ export function Footer() {
   const settings = parseBrandSettings(settingsData);
   const phones = settings?.phones.length ? settings.phones : brand.phones;
   const whatsapp = settings?.social.whatsapp || brand.whatsapp;
+  const instagram = brand.instagram;
 
   return (
     <footer className={styles.footer}>
@@ -39,9 +40,9 @@ export function Footer() {
               {/* Social Links */}
               <div className={styles.socialLinks}>
                 {/* Instagram */}
-                {settings?.social?.instagram && (
+                {instagram && (
                   <a
-                    href={settings.social.instagram}
+                    href={instagram}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={`${styles.socialLink} ${styles.instagramLink}`}
